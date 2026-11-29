@@ -444,5 +444,6 @@ h1, h2, h3, h4 { color: var(--pd-ink); }
 .pd-search-excerpt mark { background: var(--pd-panel); color: var(--pd-ink); padding: 0 2px; }
 @media (max-width: 700px) {
   .pd-search-form { order: 3; width: 100%; margin-left: 0; }
+  .pd-nav { width: 100%; justify-content: space-between; gap: 8px 12px; font-size: 13px; }
   .pd-search-form input { width: 100%; box-sizing: border-box; }
 }

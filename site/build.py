@@ -63,11 +63,15 @@ PAGE_META = {
     },
     "theory.html": {
         "title": "Towards a theory of data engineering • Principles of Data Engineering",
-        "description": "Data is a fragment of reality captured by process.",
+        "description": "The need for an understanding of data engineering that transcends technology.",
     },
     "contract.html": {
         "title": "The data engineering contract • Principles of Data Engineering",
-        "description": "What every runtime should provide, in any language. A table is a table.",
+        "description": "What a runtime should provide once a table’s keys are declared, whatever the language or engine.",
+    },
+    "open-source.html": {
+        "title": "Open-source implementation • Principles of Data Engineering",
+        "description": "The need to implement engineering standards on industry platforms.",
     },
     "book.html": {
         "title": "The book • Principles of Data Engineering",
