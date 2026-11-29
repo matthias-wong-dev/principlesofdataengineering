@@ -8,7 +8,7 @@ lede: Data is a fragment of reality.
 
 ## The central premise
 
-The aim of data engineering is to create information—first for sight, then for insight. However, the data engineer starts one step further back than information. Data engineering starts with data.
+The aim of data engineering is to create information—first for sight, then insight. However, the data engineer starts one step further back than information. Data engineering starts with data.
 
 Data is what is given before interpretation. It has no fixed meaning by itself, and is not yet information. More precisely:
 

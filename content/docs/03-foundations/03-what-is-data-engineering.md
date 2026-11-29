@@ -6,21 +6,19 @@ weight: 4
 lede: The aim of data engineering is first sight, then insight.
 ---
 
-## First sight, then insight
+## Sight and insight
 
 The aim of data engineering is first sight, then insight.
 
-Sight is the ability to see anything at all. Insight is the ability to see interesting things.
-
-But neither is possible without a direction. In an organisation, this direction is intent.
+Sight is the ability to see anything at all. Insight is the ability to see interesting things. But neither is possible without a direction. In an organisation, this direction is intent.
 
 Thus, insight is information analysed in the light of intent.
 
-> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then for insight.
+> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then insight.
 
 ## Why is it engineering
 
-There are other activities besides data engineering that seek insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
+There are other activities besides data engineering that provide insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
 
 Data engineering distinguishes itself from other means of gaining insight through the nature of its methodology. 
 
@@ -95,7 +93,7 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 >
 > The aim of data engineering is first sight, then insight.
 >
-> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then for insight.
+> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight.
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >
