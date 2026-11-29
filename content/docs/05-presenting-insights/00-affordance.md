@@ -42,7 +42,11 @@ Metadata descriptions, too, are therefore organised through affordance. A descri
 
 Affordance is closely related to the principle of [expressive entities](/docs/creating-information/expressiveness-and-fragment-modelling/), but distinct. Expressiveness means that the data carries business meaning: its tables represent the entities the business recognises, faithfully and in reusable form. Affordance means that the product tells the user, through its names, how it is meant to be used.
 
-A model can be expressive without affordance. Every table may represent a genuine business entity and every column may be accurate, yet the user may still not know where to start, which of two dates to use, or which measure answers the question. Expressiveness is about what the data means. Affordance is about whether the user can find that meaning and act on it.
+A model can have affordance without being expressive. A table called `Statistic`, with columns `[Statistic type]` and `[Statistic value]`, has strong affordance. The names alone invite you to sum or aggregate the values. But they say little of what any of it means.
+
+A model can be expressive without having affordance. A table called `Employee history`, with `[Valid from]` and `[Valid to]` on every row, faithfully records every change to every employee. But a user who counts its rows counts versions, not people, and nothing in the names tells them to filter to the current version first.
+
+A model that is both expressive and has affordance is useful, and obvious to use. That is the aim of every data engineer.
 
 Affordance is the organising principle of a data product. It is also the least studied. Data engineers are trained to make data correct, and rarely to make it usable. Affordance requires standing in the user's shoes: setting aside what the engineer knows about the pipeline, and meeting the model as the newcomer meets the lift lobby.
 
@@ -50,11 +54,9 @@ Affordance is the organising principle of a data product. It is also the least s
 
 A rising trend is to supplement semantic models with ontologies and knowledge graphs. The aim is to give AI agents a formal account of what things are and how they relate, so that they can reason about the data.
 
-Ontologies have their place. Establishing what is the same across systems is real work, and the chapter [Integrating systems](/docs/creating-information/conforming-systems/) is about exactly that.
+Ontologies have their place. But at the point of use, an ontology is becoming a new kind of manual, written for machines. It sits beside the model, describing it, rather than in the model, guiding it. An AI agent that must consult an ontology to understand a column called `[Valid]` is in the same position as a person reading a manual. It may find the answer, or it may guess.
 
-But at the point of use, an ontology is becoming a new kind of manual, written for machines. It sits beside the model, describing it, rather than in the model, guiding it. An AI agent that must consult an ontology to understand a column called `[Valid]` is in the same position as a person reading a manual. It may find the answer, or it may guess.
-
-Through an ontology, the user learns what things are. Through affordance, the user sees what to do. When the names already carry meaning and direction, an ontology has little left to explain. When they do not, no ontology will fully rescue them.
+Through an ontology, the user learns what things are. Through affordance, the user sees what to do. When the names already carry meaning and direction, an ontology has little left to explain.
 
 If names are not clear enough to guide, users will not consult a manual, or even know which manual to consult. The outcome is inevitable. They guess.
 
@@ -75,7 +77,7 @@ That is why the principle is:
 >
 > Descriptions and documentation are subordinate to names. A name gives the direction; the description explains it.
 >
-> Expressiveness is about what the data means. Affordance is about whether the user can find that meaning and act on it.
+> A model with affordance is obvious to use. A model that is both expressive and has affordance is useful, and obvious to use.
 >
 > Affordance is the organising principle of a data product, and the least studied. It requires standing in the user's shoes.
 >
