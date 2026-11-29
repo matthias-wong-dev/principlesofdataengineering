@@ -3,7 +3,7 @@ title: "Opening essay: Unglamorous data"
 url: /docs/foundations/unglamorous-data/
 description: Data as a way of organisational seeing. Glamorous data is the ability to see interesting things; unglamorous data is the ability to see anything at all.
 lede: Data as a way of organisational seeing.
-label: Opening essay
+label: Chapter 0
 weight: 1
 ---
 
