@@ -70,9 +70,29 @@ Moreover, compared to other engineering contexts, the non-technical capabilities
 
 The search for business insights is both demanding in complexity and fluid in nature. This dual aspect makes data engineering one of the most engaging and rewarding disciplines.
 
+## The enemy of data engineering
+
+The enemy of data engineering is *shallow curation*.
+
+Because data engineering is fluid, a shortcut is always available. With easy substitutes, the business may be satisfied with less. With open-ended questions, the work is never visibly finished. With ambiguous goals, there is rarely a clear standard to fall short of.
+
+A data engineer who takes the shortcut practises shallow curation:
+
+1. take the source system and map it into the target environment, adjusting names and data types;
+2. receive a list of business requirements for reporting from stakeholders;
+3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
+
+Each step is reasonable on its own. Together, they leave the source system's view of the world in place and stack the business's questions on top of it.
+
+The cost appears later. As questions change and sources change, each new requirement is met with another rule in another large table, until the work is tangled up in a mess.
+
+Shallow curation cannot be overcome by working harder. It is overcome by discipline. The chapter [The six principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/) sets out six disciplines that guard against it.
+
 > [!NOTE]
 > **Key ideas**
 >
 > Data engineering is an activity in which business intent is applied to data to create first information, then insight.
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
+>
+> The enemy of data engineering is shallow curation: the shortcut that the fluid nature of data engineering always makes available.

@@ -27,11 +27,7 @@ But throughout this book, we will see that the business is not the problem.
 
 The business will often ask for the fastest and easiest outcome. This is to be expected. It is the data engineer who must decide how to respond.
 
-Many data engineers, new or experienced, respond through what we may call *shallow curation*:
-
-1. take the source system and map it into the target environment, adjusting names and data types;
-2. receive a list of business requirements for reporting from stakeholders;
-3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
+Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](/docs/foundations/what-is-data-engineering/#the-enemy-of-data-engineering).
 
 In this way, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
 
@@ -79,7 +75,7 @@ The book closes with the essay [Hallmarks of quality](/docs/judgement-under-ambi
 >
 > The data engineer’s greatest enemy is not the stakeholder asking for shortcuts, but the engineer’s own willingness to provide them.
 >
-> Shallow curation reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
+> Shallow curation, the enemy of data engineering, reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
 >
 > The six principles guard against the temptation of easy substitutes.
 >
