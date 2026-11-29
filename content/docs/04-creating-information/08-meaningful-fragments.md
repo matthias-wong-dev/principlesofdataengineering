@@ -8,7 +8,7 @@ weight: 8
 
 ## Fragment modelling
 
-The earlier chapters introduced [entity processing](/docs/creating-information/entity-processing/), [entity tracking](/docs/creating-information/entity-tracking/), [reference data](/docs/creating-information/reference-data/), [conforming systems](/docs/creating-information/conforming-systems/), and [storytelling](/docs/creating-information/storytelling/). Each depended on the same discipline: break complexity into individual fragments and connect them deliberately. 
+The earlier chapters introduced [entity processing](/docs/creating-information/entity-processing/), [entity tracking](/docs/creating-information/entity-tracking/), [reference data](/docs/creating-information/reference-data/), [integrating systems](/docs/creating-information/conforming-systems/), and [storytelling](/docs/creating-information/storytelling/). Each depended on the same discipline: break complexity into individual fragments and connect them deliberately. 
 
 This approach is **fragment modelling**.
 
