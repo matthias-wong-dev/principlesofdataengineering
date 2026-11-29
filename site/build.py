@@ -296,7 +296,8 @@ def render_chapter_markdown(body: str, source: Path, markdown: MarkdownIt) -> tu
     toc = []
     for index, token in enumerate(tokens):
         if token.type == "heading_open" and token.tag == "h2":
-            toc.append({"id": token.attrGet("id"), "title": tokens[index + 1].content.strip()})
+            title = re.sub(r"<[^>]+>", "", tokens[index + 1].content).strip()  # inline HTML, e.g. the I ♥ Gov heart
+            toc.append({"id": token.attrGet("id"), "title": title})
     html = markdown.renderer.render(tokens, markdown.options, {})
     html = html.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
     for number, svg in enumerate(figures):
@@ -395,10 +396,19 @@ def build(out: Path, base_url: str) -> list[str]:
     if "/" not in urls and LANDING_SOURCE.exists():
         _, body = split_front_matter(LANDING_SOURCE)
         body = body.replace("](../docs/", "](/docs/")  # the Hugo home page linked relatively
-        landing_html, _ = render_chapter_markdown(body, LANDING_SOURCE, markdown)
+        landing_html, landing_toc = render_chapter_markdown(body, LANDING_SOURCE, markdown)
         meta = PAGE_META["index.html"]
         html = env.get_template("landing.html").render(
-            **page_context("/", meta["title"], meta["description"], current_url="/", landing_html=landing_html)
+            **page_context(
+                "/",
+                meta["title"],
+                meta["description"],
+                current_url="/",
+                body_class="site-page chapter-page",
+                landing_html=landing_html,
+                landing_toc=landing_toc,
+                nav=[{"title": p.title, "chapters": [{"title": c.title, "url": c.url} for c in p.chapters]} for p in parts],
+            )
         )
         write_page(out, "/", html)
         urls.append("/")
