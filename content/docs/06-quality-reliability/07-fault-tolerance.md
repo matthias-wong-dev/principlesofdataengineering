@@ -3,7 +3,7 @@ title: Fault tolerance
 url: /docs/quality-reliability/fault-tolerance/
 description: Explains how fault-tolerant pipelines contain record, table, and load failures before they spread through the data product.
 lede: Good engineering contains errors before they spread through the pipeline.
-weight: 5
+weight: 7
 # draft: true
 ---
 ## Containing failure

@@ -3,7 +3,7 @@ title: Anticipating questions
 url: /docs/presenting-insights/anticipating-questions/
 description: Shows how to design a Power BI dimensional model that preserves enough business structure to answer future questions, not only current requirements.
 lede: A strong dimensional model preserves the structure needed to answer questions before they are formally asked.
-weight: 8
+weight: 9
 # draft: true
 ---
 

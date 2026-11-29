@@ -3,7 +3,7 @@ title: Tests and assumptions
 url: /docs/quality-reliability/tests-and-assumptions/
 description: Explains how tests and monitored assumptions make failure visible before errors undermine trust in a data product.
 lede: Good engineering makes failure visible before it reaches the user.
-weight: 4
+weight: 5
 # draft: true
 ---
 
