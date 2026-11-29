@@ -13,7 +13,7 @@ AI agents can now write pipelines, queries, tests, and semantic models in minute
 
 This changes the speed of implementation. It does not change the nature of the work.
 
-As [The six principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
+As [The principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
 
 It does not need to be told, more often, to "double-check its work". It needs to be steered: given the same judgement this book asks of the data engineer, and placed in a way of working where that judgement is applied and checked.
 
@@ -83,7 +83,7 @@ Because the architect is separate from the author and reviewer, it can hold the 
 
 The **author** owns the implementation. Its aim is to create a useful model of the business, not a cleaned copy of the source data. Its instructions state the standard up front: an implementation is not justified because it works. It is justified because, in light of the business intent, the author cannot identify a better way to achieve the same purpose.
 
-The author works by the six principles, with an index in the skill file pointing to the relevant chapters for specific problems and patterns.
+The author works by the principles of data engineering, with an index in the skill file pointing to the relevant chapters for specific problems and patterns.
 
 By default, the author would still write source-in, source-out, defensive code. The review is where this is corrected.
 

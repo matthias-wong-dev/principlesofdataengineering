@@ -1,7 +1,7 @@
 ---
-title: The six principles of data engineering
+title: The principles of data engineering
 url: /docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/
-description: "Introduces the six principles of data engineering as disciplines for resisting shallow curation and exercising judgement under ambiguity."
+description: "Introduces the principles of data engineering as disciplines for resisting shallow curation and exercising judgement under ambiguity."
 lede: The epitome of data engineering is judgement under ambiguity.
 weight: 5
 # draft: true
@@ -37,11 +37,11 @@ Real data engineering refuses easy answers that simplify the genuine complexity 
 
 This means the mark of the best data engineer is **sustained judgement under ambiguity**.
 
-## The six principles
+## The principles
 
-The principles of data engineering can be seen in this light. This chapter introduces all six. The rest of the book develops them.
+The principles of data engineering can be seen in this light. This chapter introduces them. The rest of the book develops them.
 
-The six principles are:
+The principles are:
 
 - Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
 - Instead of building giant tables, create **meaningful fragments**.
@@ -52,7 +52,7 @@ The six principles are:
 
 Instead of applying quick fixes to what is visibly wrong, the expert data engineer asks what must be right for business intent—now and into the future.
 
-The six principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
+The principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
 
 It is not a matter of fast workaround versus slow and proper. It is the difference between what gets tangled up in a mess and what remains usable under change.
 
@@ -77,8 +77,8 @@ The book closes with the essay [Hallmarks of quality](/docs/judgement-under-ambi
 >
 > Shallow curation, the enemy of data engineering, reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
 >
-> The six principles guard against the temptation of easy substitutes.
+> The principles guard against the temptation of easy substitutes.
 >
-> The six principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
+> The principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
 >
 > These principles help the data engineer keep working until data has been shaped into information that can serve business intent.
