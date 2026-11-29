@@ -441,7 +441,7 @@ It is not a matter of fast workaround versus slow and proper. It is the differen
 Each part of the book develops the principles in turn:
 
 - [Creating information](#docs-creating-information) develops **expressive entities** and **meaningful fragments**.
-- [Presenting insights](#docs-presenting-insights) develops **affordance**. Information does not become insight until users can see it, touch it, and ask it questions.
+- [Presenting insights](#docs-presenting-insights) develops **affordance**.
 - [Quality & reliability](#docs-quality-reliability) develops **anticipate errors**.
 - [Efficient & stable pipeline](#docs-efficient-stable-pipeline) develops **proportionate change**.
 - [Judgement under ambiguity](#docs-judgement-under-ambiguity) develops **illuminate ambiguity** and diagnose the **root cause**.
