@@ -93,4 +93,4 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >
-> The enemy of data engineering is shallow curation: the shortcut that the fluid nature of data engineering always makes available.
+> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the six principles.
