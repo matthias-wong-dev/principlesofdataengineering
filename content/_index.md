@@ -31,6 +31,10 @@ The book is organised around [six principles](../docs/judgement-under-ambiguity/
 
 Data representations that make reality visible. Data representations that survive real systems. Data representations that stop organisations from guessing.
 
+## Read the opening essay
+
+[Unglamorous data](/docs/foundations/unglamorous-data/): data as a way of organisational seeing.
+
 ## Download the book
 
 <ul>
@@ -102,6 +106,6 @@ It, too, is built on Weaver, using the same AI agent skills published with this 
 
 ## Data Without Guessing
 
-This book is provided as part of [Data Without Guessing](https://datawithoutguessing.com). If you are a senior leader, read [Unglamorous data](/docs/foundations/unglamorous-data/) for a three-minute summary of the book.
+This book is provided as part of [Data Without Guessing](https://datawithoutguessing.com).
 
 Comments and questions are welcome: contact [matthias@datawithoutguessing.com](mailto:matthias@datawithoutguessing.com).
