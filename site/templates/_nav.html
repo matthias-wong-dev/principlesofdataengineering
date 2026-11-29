@@ -1,0 +1,9 @@
+<header class="pd-header">
+  <div class="pd-header-inner">
+    <a class="pd-brand" href="/">Principles of Data Engineering</a>
+    <nav class="pd-nav" aria-label="Primary">
+      <a href="/book/"{% if current_url is defined and current_url.startswith('/docs/') %} aria-current="page"{% endif %}>Book</a>
+      <a href="{{ main_url('/') }}">Data Without Guessing</a>
+    </nav>
+  </div>
+</header>

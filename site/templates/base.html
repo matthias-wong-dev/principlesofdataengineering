@@ -1,0 +1,27 @@
+{% extends "_layout.html" %}
+
+{# Principles of Data Engineering site chrome. The shared skeleton lives in the
+   site kit; this site owns its stylesheet, nav, footer and analytics. #}
+
+{% block styles %}
+    {{ super() }}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="{{ asset_url('/assets/css/main.css') }}">
+{% endblock %}
+
+{% block head_extra %}
+    <link rel="icon" type="image/svg+xml" href="{{ site_url('/favicon.svg') }}">
+    <link rel="manifest" href="{{ site_url('/site.webmanifest') }}">
+    <!-- Privacy-friendly analytics by Plausible -->
+    <script async src="https://plausible.io/js/pa-SuxEeQ1H6kPIzBsFZpkSE.js"></script>
+    <script>
+      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+      plausible.init()
+    </script>
+{% endblock %}
+
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+
+{% block footer %}{% include "_footer.html" %}{% endblock %}

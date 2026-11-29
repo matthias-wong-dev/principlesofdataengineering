@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-book-hero pd-split">
+    <div style="flex:3 1 520px;min-width:0">
+      <div class="pd-label">The book</div>
+      <h1>Principles of Data Engineering</h1>
+      <p class="pd-book-sub">A guide to building data representations that make business reality visible.</p>
+      <div class="pd-book-intro">
+        <p style="margin:0">Most data engineering books teach pipelines, platforms and tools. This book is about something more fundamental: turning fragments of reality into reliable information that organisations can use to understand, decide and act.</p>
+      </div>
+      <div class="pd-actions">
+        {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Start reading</a>{% endif %}
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
+      </div>
+    </div>
+    <aside class="pd-book-contents" aria-label="Contents" style="flex:2 1 320px;min-width:0">
+      <div class="pd-label" style="margin-bottom:16px">Contents</div>
+      {% for p in book_parts %}
+      <div class="pd-part">
+        <div class="pd-label">Part {{ loop.index }}</div>
+        <a href="{{ p.chapters[0].url if p.chapters else '#' }}">{{ p.title }}</a>
+      </div>
+      {% endfor %}
+    </aside>
+  </section>
+
+  <section class="pd-section pd-split" aria-label="Premise">
+    <div class="pd-label">The premise</div>
+    <div class="pd-split-body">
+      <p class="pd-definition">Data is a fragment of reality captured by process.</p>
+      <p style="font-family:var(--pd-book);font-size:21px;line-height:1.6;color:var(--pd-ink-2);margin:0">The aim of data engineering is sight and insight. It is not moving records from point A to point B. It is making reality legible to the business.</p>
+    </div>
+  </section>
+
+  <section class="pd-section pd-split" aria-label="The six principles">
+    <div class="pd-label"><a href="/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/" style="color:inherit">The six principles</a></div>
+    <ol class="pd-principles pd-split-body">
+      <li><span>01</span>Expressive entities</li>
+      <li><span>02</span>Meaningful fragments</li>
+      <li><span>03</span>Anticipate errors</li>
+      <li><span>04</span>Proportionate change</li>
+      <li><span>05</span>Illuminate ambiguity</li>
+      <li><span>06</span>Diagnose root causes</li>
+    </ol>
+  </section>
+
+  <section style="padding:72px 0 0" aria-label="Chapters">
+    <div class="pd-carousel-head">
+      <div>
+        <div class="pd-label">Inside the book</div>
+        <h2>Each chapter in one line</h2>
+      </div>
+      <div class="pd-carousel-controls">
+        <button type="button" aria-label="Previous chapters" data-carousel="prev">←</button>
+        <button type="button" aria-label="Next chapters" data-carousel="next">→</button>
+      </div>
+    </div>
+    <div class="pd-carousel" id="pd-carousel" tabindex="0" aria-label="Chapters">
+      {% for c in book_chapters if c.lede and c.part != 'About' %}
+      <a class="pd-chapter-card" href="{{ c.url }}">
+        <span class="pd-label">{{ c.part }}</span>
+        <h3>{{ c.title }}</h3>
+        <p>{{ c.lede }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="pd-band" aria-label="Beyond the book">
+    <div class="pd-label">Beyond the book</div>
+    <div class="pd-band-grid">
+      <div class="pd-band-card">
+        <div class="pd-label">For AI agents</div>
+        <h3>The book as agent skills</h3>
+        <p>The principles show why human guidance makes AI agents effective. The book is available as skills, for example for Claude Code.</p>
+        <a class="pd-button pd-button-solid" href="/downloads/data-engineering-skill.zip">Download the skill →</a>
+      </div>
+      <div class="pd-band-card">
+        <div class="pd-label">Applied</div>
+        <h3>Microsoft Fabric</h3>
+        <p>The principles are technology-agnostic. The book applies them to Microsoft Fabric, with its core patterns automated in an open-source implementation.</p>
+        <a class="pd-button pd-button-solid" href="https://weaverstack.dev/">The open-source implementation →</a>
+      </div>
+      <div class="pd-band-card">
+        <div class="pd-label">Demonstrated</div>
+        <h3>I ♥ Gov</h3>
+        <p>Public data from every department in one connected view of government, refreshed every night. It demonstrates every principle in the book.</p>
+        <a class="pd-button pd-button-solid" href="{{ ilovegov_url('/au/how-its-built/') }}">See how it is built →</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  (function () {
+    var track = document.getElementById("pd-carousel");
+    if (!track) return;
+    document.querySelectorAll("[data-carousel]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var direction = button.getAttribute("data-carousel") === "next" ? 1 : -1;
+        track.scrollBy({ left: direction * track.clientWidth, behavior: "smooth" });
+      });
+    });
+  })();
+</script>
+{% endblock %}
