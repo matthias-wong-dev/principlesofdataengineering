@@ -1,63 +1,33 @@
 {% extends "base.html" %}
-{#- The home page when there is no site/pages/index.html: content/_index.md in the chapter layout. -#}
+{#- The home page when there is no site/pages/index.html: content/_index.md in the book's layout. -#}
 
 {% block content %}
-<div class="pd-chapter-layout">
-
-  <aside class="pd-contents" aria-label="Contents">
-    <div class="pd-label">Contents</div>
-    {% for p in nav %}
-    <div class="pd-contents-part">
-      <div class="pd-label pd-contents-part-title">{{ p.title }}</div>
-      <ul>
-        {% for c in p.chapters %}
-        <li><a href="{{ c.url }}">{{ c.title }}</a></li>
-        {% endfor %}
-      </ul>
+<div class="pd-wrap">
+  <section class="pd-book-hero pd-split">
+    <div style="flex:3 1 520px;min-width:0">
+      <div class="pd-label">The book</div>
+      <h1>Principles of Data Engineering</h1>
+      <div class="pd-actions">
+        {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Start reading</a>{% endif %}
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
+      </div>
     </div>
-    {% endfor %}
-  </aside>
-
-  <article class="pd-chapter">
-    <details class="pd-contents-mobile">
-      <summary>Contents</summary>
-      {% for p in nav %}
-      <div class="pd-label">{{ p.title }}</div>
-      <ul>
-        {% for c in p.chapters %}
-        <li><a href="{{ c.url }}">{{ c.title }}</a></li>
-        {% endfor %}
-      </ul>
+    <aside class="pd-book-contents" aria-label="Contents" style="flex:2 1 320px;min-width:0">
+      <div class="pd-label" style="margin-bottom:16px">Contents</div>
+      {% for p in book_parts %}
+      <div class="pd-part">
+        <div class="pd-label">Part {{ loop.index }}</div>
+        <a href="{{ p.chapters[0].url if p.chapters else '#' }}">{{ p.title }}</a>
+      </div>
       {% endfor %}
-    </details>
+    </aside>
+  </section>
 
-    <div class="pd-kicker"><span>The book</span></div>
-    <h1 class="pd-chapter-title">Principles of Data Engineering</h1>
-    <div class="pd-actions" style="margin-top:24px">
-      {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Start reading</a>{% endif %}
-      <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
-      <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
-    </div>
-    <div class="pd-rule" style="margin-top:36px"></div>
-
+  <section class="pd-landing">
     <div class="pd-prose">
       {{ landing_html | safe }}
     </div>
-  </article>
-
-  <aside class="pd-onpage" aria-label="On this page">
-    {% if landing_toc %}
-    <div class="pd-label">On this page</div>
-    <ul>
-      {% for item in landing_toc %}
-      <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
-      {% endfor %}
-    </ul>
-    {% endif %}
-    <div class="pd-onpage-meta pd-label">
-      <a href="/downloads/Principles%20of%20Data%20Engineering.pdf">PDF</a> · <a href="/downloads/Principles%20of%20Data%20Engineering.epub">ePub</a>
-    </div>
-  </aside>
-
+  </section>
 </div>
 {% endblock %}

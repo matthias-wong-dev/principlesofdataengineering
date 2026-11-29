@@ -396,19 +396,10 @@ def build(out: Path, base_url: str) -> list[str]:
     if "/" not in urls and LANDING_SOURCE.exists():
         _, body = split_front_matter(LANDING_SOURCE)
         body = body.replace("](../docs/", "](/docs/")  # the Hugo home page linked relatively
-        landing_html, landing_toc = render_chapter_markdown(body, LANDING_SOURCE, markdown)
+        landing_html, _ = render_chapter_markdown(body, LANDING_SOURCE, markdown)
         meta = PAGE_META["index.html"]
         html = env.get_template("landing.html").render(
-            **page_context(
-                "/",
-                meta["title"],
-                meta["description"],
-                current_url="/",
-                body_class="site-page chapter-page",
-                landing_html=landing_html,
-                landing_toc=landing_toc,
-                nav=[{"title": p.title, "chapters": [{"title": c.title, "url": c.url} for c in p.chapters]} for p in parts],
-            )
+            **page_context("/", meta["title"], meta["description"], current_url="/", landing_html=landing_html)
         )
         write_page(out, "/", html)
         urls.append("/")
