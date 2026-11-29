@@ -76,6 +76,7 @@ class Chapter:
     source: Path
     body: str
     label: str = ""
+    aliases: list[str] = field(default_factory=list)
     part: "Part | None" = None
     html: str = ""
     toc: list[dict[str, str]] = field(default_factory=list)
@@ -141,6 +142,7 @@ def load_book(content_dir: Path = CONTENT_DIR) -> list[Part]:
                 description=str(meta.get("description", meta.get("lede", ""))),
                 source=path,
                 label=str(meta.get("label", "")),
+                aliases=[normalise_url(a, path) for a in (meta.get("aliases") or [])],
                 body=body,
                 part=part,
             )
@@ -315,6 +317,23 @@ def copy_tree(source: Path, destination: Path) -> None:
             shutil.copy2(path, target)
 
 
+REDIRECT_PAGE = """<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Moved: {title}</title>
+    <link rel="canonical" href="{canonical}">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="0; url={target}">
+    <script>location.replace("{target}" + location.hash);</script>
+  </head>
+  <body>
+    <p>This page has moved to <a href="{target}">{title}</a>.</p>
+  </body>
+</html>
+"""
+
+
 def write_page(out: Path, url: str, html: str) -> None:
     target = out / url.strip("/") / "index.html" if url != "/" else out / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -423,6 +442,20 @@ def build(out: Path, base_url: str) -> list[str]:
         )
         write_page(out, url, contents_template.render(**context))
         urls.append(url)
+
+    # Redirects from a chapter's old URLs (front matter ``aliases``), keeping any #anchor.
+    for part in parts:
+        for chapter in part.chapters:
+            for alias in chapter.aliases:
+                write_page(
+                    out,
+                    alias,
+                    REDIRECT_PAGE.format(
+                        title=html_lib.escape(chapter.title),
+                        target=chapter.url,
+                        canonical=f"{base_url}{chapter.url}",
+                    ),
+                )
 
     # 404 page for GitHub Pages.
     not_found = env.get_template("404.html").render(
