@@ -23,6 +23,7 @@ import hashlib
 import html as html_lib
 import re
 import shutil
+import subprocess
 import sys
 import unicodedata
 from dataclasses import dataclass, field
@@ -49,6 +50,10 @@ PAGE_META = {
     "index.html": {
         "title": "Principles of Data Engineering",
         "description": "Data engineering needs a theory and a contract.",
+    },
+    "search.html": {
+        "title": "Search • Principles of Data Engineering",
+        "description": "Search Principles of Data Engineering.",
     },
     "book.html": {
         "title": "The book • Principles of Data Engineering",
@@ -420,15 +425,24 @@ def check_links(out: Path) -> list[str]:
     return sorted(errors)
 
 
+def build_search_index(out: Path) -> None:
+    """Index the chapters with Pagefind (only content marked data-pagefind-body)."""
+
+    subprocess.run([sys.executable, "-m", "pagefind", "--site", str(out)], check=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "public")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--check", action="store_true", help="fail if any internal link or anchor is broken")
+    parser.add_argument("--no-search", action="store_true", help="skip building the Pagefind search index")
     args = parser.parse_args(argv)
 
     urls = build(args.out, args.base_url)
     print(f"Built {len(urls)} pages into {args.out}")
+    if not args.no_search:
+        build_search_index(args.out)
     if args.check:
         errors = check_links(args.out)
         for error in errors:

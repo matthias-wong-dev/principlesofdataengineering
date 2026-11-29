@@ -1,6 +1,10 @@
 <header class="pd-header">
   <div class="pd-header-inner">
     <a class="pd-brand" href="/">Principles of Data Engineering</a>
+    <form class="pd-search-form" action="/search/" method="get" role="search">
+      <label class="pd-visually-hidden" for="pd-search-header">Search the book</label>
+      <input id="pd-search-header" type="search" name="q" placeholder="Search the book" autocomplete="off">
+    </form>
     <nav class="pd-nav" aria-label="Primary">
       <a href="/book/"{% if current_url is defined and current_url.startswith('/docs/') %} aria-current="page"{% endif %}>Book</a>
       <a href="https://datawithoutguessing.com/">Data Without Guessing</a>
