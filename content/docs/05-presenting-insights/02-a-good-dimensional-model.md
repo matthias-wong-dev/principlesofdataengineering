@@ -218,7 +218,7 @@ The Zen of Python is a useful guide to designing a dimensional model. Its emphas
 >
 > A good dimensional model lets users ask real business questions without guessing.
 >
-> A dimensional model is judged by the experience it creates for users, not only by whether has the technically correct information.
+> A dimensional model is judged by the experience it creates for users, not only by whether it has the technically correct information.
 >
 > It should resonate with the business view, feel intuitive and unambiguous, anticipate reasonable questions, support both summary and detail, and perform quickly.
 >
