@@ -1,24 +1,26 @@
 ---
 title: The craft of dimensional modelling
 url: /docs/presenting-insights/the-craft-of-dimensional-modelling/
-description: Learn dimensional modelling in Power BI and how to turn reusable data into analytical models business users can understand, explore, and trust.
+description: Dimensional modelling as a product interface, for people and AI agents alike, and why it remains central with the rise of AI.
 lede: Information does not become insight until users can see it, touch it, and ask it questions.
 weight: 2
 ---
 
 ## From information to insight
 
-Insight is information analysed in light of intent. The previous section, [Creating information](/docs/creating-information/expressiveness-and-fragment-modelling/), focused on building reusable blocks of information from data.
+The previous section, [Creating information](/docs/creating-information/expressiveness-and-fragment-modelling/), focused on building reusable blocks of information from data. This section, **Presenting insights**, asks the next question.
 
-This section, **Presenting insights**, asks the next question.
+How should that information be assembled into a product that users can explore, understand, and trust?
 
-How should that information be assembled into a product that business users can explore, understand, and trust?
+Data engineers may present information in a variety of ways. Yet one method has remained central: **dimensional modelling**. It is the traditional way of presenting information to people. Facts are what users measure; dimensions are how they slice, filter, and compare.
 
-Modern data engineers may present insights through a variety of ways. Yet one method has remained central: **dimensional modelling**.
+Today, dimensional models usually live in a semantic model, the layer through which business users query data. Power BI is one example.
 
-In the Microsoft ecosystem, Power BI semantic models make dimensional modelling especially important because they provide the layer through which many business users interact with data.
+With the rise of AI, that layer has a new kind of user. Business users increasingly ask their questions in natural language, and AI agents read the semantic model to answer them.
 
-> A dimensional model in Power BI is therefore best understood as a product interface.
+AI has not replaced the need for dimensional modelling. A data engineer building a model for AI still faces the same question. How should the model behave so that it is used correctly? An AI agent that meets an ambiguous name, or two routes to the same number, guesses, just as a person would.
+
+> A dimensional model is therefore best understood as a product interface, for people and AI agents alike.
 
 ## The craft
 
