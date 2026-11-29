@@ -8,7 +8,7 @@ weight: 6
 ---
 
 > [!NOTE]
-> This essay was written years before this book for the data science and engineering team at the Department of Agriculture, Fisheries and Forestry. It is reproduced mostly as it was originally written. Its terms do not always match the rest of the book, but it represents an accurate summary of its ideas.
+> This essay was written years before this book for the data science and engineering team at the Department of Agriculture, Fisheries and Forestry, Australia. It is reproduced mostly as it was originally written. Its terms do not always match the rest of the book, but it represents an accurate summary of its ideas.
 
 As developers, and broadly as a team with the goal of delivering products, we are under the constant temptation to build products that answer to the demands of the day.
 
