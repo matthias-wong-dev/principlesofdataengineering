@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-section">
+    <div class="pd-label"><a href="/book/" style="color:inherit">The book</a></div>
+    <h1 class="pd-chapter-title">{{ heading }}</h1>
+    {% for p in listed_parts %}
+    <div class="pd-contents-listing">
+      {% if listed_parts | length > 1 %}<h2 class="pd-label">{{ p.title }}</h2>{% endif %}
+      <ol>
+        {% for c in p.chapters %}
+        <li><a href="{{ c.url }}"><span class="pd-listing-title">{{ c.title }}</span>{% if c.lede %}<span class="pd-listing-lede">{{ c.lede }}</span>{% endif %}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

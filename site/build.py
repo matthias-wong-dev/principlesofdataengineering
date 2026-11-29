@@ -1,0 +1,444 @@
+"""Build principlesofdataengineering.org.
+
+A small standalone static-site builder, published by GitHub Pages:
+
+    python site/build.py                       # writes ./public
+    python site/build.py --out public --check  # also checks every internal link
+
+- ``site/pages/*.html`` are hand-authored Jinja pages (``index.html`` is ``/``,
+  ``book.html`` is ``/book/``).
+- Every chapter under ``content/docs`` (the same Markdown ``book/book.py`` reads
+  for the PDF and EPUB) is rendered with ``templates/chapter.html`` at the
+  ``url:`` in its front matter, so existing ``/docs/...`` links keep working.
+  Heading ids follow Hugo's rules, so existing ``#anchor`` links do too.
+- Part pages and ``/docs/`` are rendered as contents listings.
+- ``static/`` at the repository root (favicons, downloads, agent skill, robots)
+  is copied to the site root; ``site/static`` adds this site's CSS and scripts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html as html_lib
+import re
+import shutil
+import sys
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markdown_it import MarkdownIt
+
+SITE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SITE_DIR.parent
+CONTENT_DIR = REPO_ROOT / "content" / "docs"
+ROOT_STATIC_DIR = REPO_ROOT / "static"
+SITE_STATIC_DIR = SITE_DIR / "static"
+DEFAULT_BASE_URL = "https://principlesofdataengineering.org"
+
+SHORTCODE_LINE_RE = re.compile(r"^\s*\{\{<\s*/?\s*svg\s*>\}\}\s*$", re.MULTILINE)
+ANY_SHORTCODE_RE = re.compile(r"\{\{[<%].*?[%>]\}\}")
+CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
+
+PAGE_META = {
+    "index.html": {
+        "title": "Principles of Data Engineering",
+        "description": "Data engineering needs a theory and a contract.",
+    },
+    "book.html": {
+        "title": "The book • Principles of Data Engineering",
+        "description": "A guide to building data representations that make business reality visible.",
+    },
+}
+
+
+# --------------------------------------------------------------------------
+# The book's structure
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class Chapter:
+    title: str
+    url: str
+    weight: int
+    lede: str
+    description: str
+    source: Path
+    body: str
+    part: "Part | None" = None
+    html: str = ""
+    toc: list[dict[str, str]] = field(default_factory=list)
+    prev: "Chapter | None" = None
+    next: "Chapter | None" = None
+
+
+@dataclass
+class Part:
+    title: str
+    url: str
+    weight: int
+    chapters: list[Chapter] = field(default_factory=list)
+
+
+def split_front_matter(path: Path) -> tuple[dict[str, Any], str]:
+    source = path.read_text(encoding="utf-8")
+    if not source.startswith("---"):
+        raise ValueError(f"{path} is missing YAML front matter")
+    _, front_matter, body = source.split("---", 2)
+    metadata = yaml.safe_load(front_matter) or {}
+    if not isinstance(metadata, dict):
+        raise ValueError(f"{path} front matter must be a mapping")
+    return metadata, body
+
+
+def normalise_url(value: str, path: Path) -> str:
+    url = str(value).strip()
+    if not url.startswith("/docs/"):
+        raise ValueError(f"{path} url must start with /docs/: {url!r}")
+    return url if url.endswith("/") else f"{url}/"
+
+
+def load_book(content_dir: Path = CONTENT_DIR) -> list[Part]:
+    """Read parts (folders with ``_index.md``) and their chapters, in book order."""
+
+    parts: list[Part] = []
+    for part_dir in sorted(p for p in content_dir.iterdir() if p.is_dir()):
+        index = part_dir / "_index.md"
+        if not index.exists():
+            continue
+        meta, _ = split_front_matter(index)
+        if meta.get("draft"):
+            continue
+        part = Part(
+            title=str(meta["title"]),
+            url=normalise_url(meta["url"], index),
+            weight=int(meta.get("weight", 0)),
+        )
+        for path in sorted(part_dir.glob("*.md")):
+            if path.name == "_index.md":
+                continue
+            meta, body = split_front_matter(path)
+            if meta.get("draft"):
+                continue
+            if "url" not in meta:
+                raise ValueError(f"{path} must declare url in front matter")
+            chapter = Chapter(
+                title=str(meta["title"]),
+                url=normalise_url(meta["url"], path),
+                weight=int(meta.get("weight", 0)),
+                lede=str(meta.get("lede", "")),
+                description=str(meta.get("description", meta.get("lede", ""))),
+                source=path,
+                body=body,
+                part=part,
+            )
+            part.chapters.append(chapter)
+        part.chapters.sort(key=lambda c: (c.weight, c.source.name))
+        parts.append(part)
+    parts.sort(key=lambda p: (p.weight, p.url))
+
+    seen: dict[str, Path] = {}
+    ordered = [c for p in parts for c in p.chapters]
+    for chapter in ordered:
+        if chapter.url in seen:
+            raise ValueError(f"duplicate url {chapter.url}: {seen[chapter.url]} and {chapter.source}")
+        seen[chapter.url] = chapter.source
+    for previous, current in zip(ordered, ordered[1:]):
+        previous.next = current
+        current.prev = previous
+    return parts
+
+
+# --------------------------------------------------------------------------
+# Markdown, rendered the way the current Hugo site renders it
+# --------------------------------------------------------------------------
+
+
+def hugo_anchor(text: str) -> str:
+    """Heading id as Hugo/goldmark's default ("github") style produces it."""
+
+    out = []
+    for char in text.strip().lower():
+        if char in "-_":
+            out.append(char)
+        elif char.isspace():
+            out.append("-")
+        elif unicodedata.category(char)[0] in ("L", "N"):
+            out.append(char)
+    return "".join(out)
+
+
+def heading_ids_rule(state: Any) -> None:
+    used: dict[str, int] = {}
+    tokens = state.tokens
+    for index, token in enumerate(tokens):
+        if token.type != "heading_open":
+            continue
+        inline = tokens[index + 1]
+        custom = None
+        if inline.children:
+            last = inline.children[-1]
+            if last.type == "text":
+                match = CUSTOM_ID_RE.search(last.content)
+                if match:
+                    custom = match.group(1)
+                    last.content = last.content[: match.start()]
+                    inline.content = CUSTOM_ID_RE.sub("", inline.content)
+        if custom:
+            anchor = custom
+        else:
+            plain = "".join(
+                child.content for child in (inline.children or []) if child.type in ("text", "code_inline")
+            )
+            anchor = hugo_anchor(plain) or "heading"
+            if anchor in used:
+                used[anchor] += 1
+                anchor = f"{anchor}-{used[anchor]}"
+        used.setdefault(anchor, 0)
+        token.attrSet("id", anchor)
+
+
+def markdown_renderer() -> MarkdownIt:
+    markdown = MarkdownIt(
+        "commonmark",
+        {"html": True, "linkify": False, "typographer": True},
+    ).enable(["table", "strikethrough", "replacements", "smartquotes"])
+    markdown.core.ruler.push("hugo_heading_ids", heading_ids_rule)
+    markdown.add_render_rule("fence", render_fence)
+    return markdown
+
+
+def render_fence(renderer: Any, tokens: list[Any], idx: int, options: Any, env: Any) -> str:
+    """Code blocks as ``<pre><code class="language-x">``; the language is lower-cased
+    so ``DAX`` and ``SQL`` match the page script that highlights and wraps them."""
+
+    from markdown_it.common.utils import escapeHtml
+
+    token = tokens[idx]
+    language = (token.info.strip().split() or [""])[0].lower()
+    attrs = f' class="language-{escapeHtml(language)}" data-lang="{escapeHtml(language)}"' if language else ""
+    return f'<pre tabindex="0"><code{attrs}>{escapeHtml(token.content)}</code></pre>\n'
+
+
+def render_chapter_markdown(body: str, source: Path, markdown: MarkdownIt) -> tuple[str, list[dict[str, str]]]:
+    body = SHORTCODE_LINE_RE.sub("", body)
+    leftover = ANY_SHORTCODE_RE.search(body)
+    if leftover:
+        raise ValueError(f"{source} contains an unsupported Hugo shortcode {leftover.group(0)}")
+
+    tokens = markdown.parse(body)
+    toc = []
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open" and token.tag == "h2":
+            toc.append({"id": token.attrGet("id"), "title": tokens[index + 1].content.strip()})
+    html = markdown.renderer.render(tokens, markdown.options, {})
+    html = html.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    return html, toc
+
+
+
+# --------------------------------------------------------------------------
+# Site build
+# --------------------------------------------------------------------------
+
+
+def chapter_view(chapter: Chapter) -> dict[str, Any]:
+    return {
+        "title": chapter.title,
+        "url": chapter.url,
+        "lede": chapter.lede,
+        "description": chapter.description,
+        "part": chapter.part.title if chapter.part else "",
+    }
+
+
+def copy_tree(source: Path, destination: Path) -> None:
+    if not source.exists():
+        return
+    for path in source.rglob("*"):
+        if path.name == ".DS_Store":
+            continue
+        target = destination / path.relative_to(source)
+        if path.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+
+
+def write_page(out: Path, url: str, html: str) -> None:
+    target = out / url.strip("/") / "index.html" if url != "/" else out / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(html, encoding="utf-8")
+
+
+def build(out: Path, base_url: str) -> list[str]:
+    base_url = base_url.rstrip("/")
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    copy_tree(ROOT_STATIC_DIR, out)
+    copy_tree(SITE_STATIC_DIR, out)
+    cname = REPO_ROOT / "CNAME"
+    if cname.exists():
+        shutil.copy2(cname, out / "CNAME")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+
+    def asset_url(path: str) -> str:
+        file = out / path.lstrip("/")
+        digest = hashlib.md5(file.read_bytes()).hexdigest()[:8] if file.exists() else "missing"
+        return f"{path}?v={digest}"
+
+    env = Environment(
+        loader=FileSystemLoader([SITE_DIR / "pages", SITE_DIR / "templates"]),
+        autoescape=select_autoescape(["html", "xml"]),
+    )
+    env.globals["asset_url"] = asset_url
+    env.globals["absolute_url"] = lambda path="/": f"{base_url}{path}"
+
+    parts = load_book()
+    markdown = markdown_renderer()
+    for part in parts:
+        for chapter in part.chapters:
+            chapter.html, chapter.toc = render_chapter_markdown(chapter.body, chapter.source, markdown)
+
+    book_parts = [
+        {"title": p.title, "url": p.url, "chapters": [chapter_view(c) for c in p.chapters]} for p in parts
+    ]
+    shared = {
+        "book_parts": book_parts,
+        "book_chapters": [c for p in book_parts for c in p["chapters"]],
+    }
+    urls: list[str] = []
+
+    def page_context(url: str, title: str, description: str, **extra: Any) -> dict[str, Any]:
+        return {**shared, "title": title, "description": description, "canonical_url": f"{base_url}{url}", **extra}
+
+    # Hand-authored pages.
+    for source in sorted((SITE_DIR / "pages").glob("*.html")):
+        url = "/" if source.name == "index.html" else f"/{source.stem}/"
+        meta = PAGE_META.get(source.name, {"title": "Principles of Data Engineering", "description": ""})
+        html = env.get_template(source.name).render(**page_context(url, meta["title"], meta["description"]))
+        write_page(out, url, html)
+        urls.append(url)
+
+    # Chapters.
+    nav = [{"title": p.title, "chapters": [{"title": c.title, "url": c.url} for c in p.chapters]} for p in parts]
+    chapter_template = env.get_template("chapter.html")
+    for part in parts:
+        for number, chapter in enumerate(part.chapters, start=1):
+            context = page_context(
+                chapter.url,
+                f"{chapter.title} • Principles of Data Engineering",
+                chapter.description,
+                og_type="article",
+                body_class="site-page chapter-page",
+                chapter=chapter,
+                chapter_number=number,
+                part=part,
+                nav=nav,
+                current_url=chapter.url,
+            )
+            write_page(out, chapter.url, chapter_template.render(**context))
+            urls.append(chapter.url)
+
+    # Part pages and /docs/ (they existed on the Hugo site, so they keep a page).
+    contents_template = env.get_template("contents.html")
+    listings = [(part.url, part.title, [part]) for part in parts] + [("/docs/", "Contents", parts)]
+    for url, title, listed in listings:
+        context = page_context(
+            url,
+            f"{title} • Principles of Data Engineering",
+            "Contents of Principles of Data Engineering.",
+            body_class="site-page contents-page",
+            heading=title,
+            listed_parts=listed,
+        )
+        write_page(out, url, contents_template.render(**context))
+        urls.append(url)
+
+    # 404 page for GitHub Pages.
+    not_found = env.get_template("404.html").render(
+        **page_context("/404.html", "Page not found • Principles of Data Engineering", "Page not found.")
+    )
+    (out / "404.html").write_text(not_found, encoding="utf-8")
+
+    entries = "".join(f"  <url><loc>{html_lib.escape(base_url + u)}</loc></url>\n" for u in urls)
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}</urlset>\n",
+        encoding="utf-8",
+    )
+    return urls
+
+
+# --------------------------------------------------------------------------
+# Link check
+# --------------------------------------------------------------------------
+
+HREF_RE = re.compile(r'(?:href|src)="([^"]+)"')
+ID_RE = re.compile(r'\sid="([^"]+)"')
+
+
+def check_links(out: Path) -> list[str]:
+    """Every root-relative link and #anchor in the built site must resolve."""
+
+    pages: dict[str, set[str]] = {}
+    for path in out.rglob("*.html"):
+        rel = path.relative_to(out).as_posix()
+        url = "/" + rel.removesuffix("index.html") if rel.endswith("index.html") else "/" + rel
+        pages[url] = set(ID_RE.findall(path.read_text(encoding="utf-8")))
+
+    errors = []
+    for path in out.rglob("*.html"):
+        rel = path.relative_to(out).as_posix()
+        here = "/" + rel.removesuffix("index.html")
+        for raw in set(HREF_RE.findall(path.read_text(encoding="utf-8"))):
+            href = html_lib.unescape(raw)
+            if href == "#" or href.startswith(("http://", "https://", "mailto:", "data:")):
+                continue
+            target, _, fragment = href.partition("#")
+            target = target.split("?", 1)[0] or here
+            if not target.startswith("/"):
+                errors.append(f"{here}: relative link {href}")
+                continue
+            if target.endswith("/"):
+                if target not in pages:
+                    errors.append(f"{here}: missing page {href}")
+                elif fragment and fragment not in pages[target]:
+                    errors.append(f"{here}: missing anchor {href}")
+            elif not (out / unquote(target.lstrip("/"))).exists():
+                errors.append(f"{here}: missing file {href}")
+    return sorted(errors)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=REPO_ROOT / "public")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    parser.add_argument("--check", action="store_true", help="fail if any internal link or anchor is broken")
+    args = parser.parse_args(argv)
+
+    urls = build(args.out, args.base_url)
+    print(f"Built {len(urls)} pages into {args.out}")
+    if args.check:
+        errors = check_links(args.out)
+        for error in errors:
+            print(error, file=sys.stderr)
+        if errors:
+            print(f"{len(errors)} broken link(s)", file=sys.stderr)
+            return 1
+        print("All internal links and anchors resolve.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

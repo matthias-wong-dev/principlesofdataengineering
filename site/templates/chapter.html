@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="pd-chapter-layout">
+
+  <aside class="pd-contents" aria-label="Contents">
+    <div class="pd-label">Contents</div>
+    {% for p in nav %}
+    <div class="pd-contents-part">
+      <div class="pd-label pd-contents-part-title{% if p.title == part.title %} is-current{% endif %}">{{ p.title }}</div>
+      <ul>
+        {% for c in p.chapters %}
+        <li><a href="{{ c.url }}"{% if c.url == chapter.url %} aria-current="page"{% endif %}>{{ c.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </aside>
+
+  <article class="pd-chapter">
+    <details class="pd-contents-mobile">
+      <summary>Contents</summary>
+      {% for p in nav %}
+      <div class="pd-label">{{ p.title }}</div>
+      <ul>
+        {% for c in p.chapters %}
+        <li><a href="{{ c.url }}"{% if c.url == chapter.url %} aria-current="page"{% endif %}>{{ c.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </details>
+
+    <div class="pd-kicker"><span>{{ part.title }}</span><span class="pd-kicker-sep">/</span><span>Chapter {{ chapter_number }}</span></div>
+    <h1 class="pd-chapter-title">{{ chapter.title }}</h1>
+    {% if chapter.lede %}<p class="pd-lede">{{ chapter.lede }}</p>{% endif %}
+    <div class="pd-rule"></div>
+
+    <div class="pd-prose">
+      {{ chapter.html | safe }}
+    </div>
+
+    <nav class="pd-pager" aria-label="Chapter navigation">
+      {% if chapter.prev %}
+      <a class="pd-pager-prev" href="{{ chapter.prev.url }}"><span class="pd-label">← Previous</span><span class="pd-pager-title">{{ chapter.prev.title }}</span></a>
+      {% else %}<span></span>{% endif %}
+      {% if chapter.next %}
+      <a class="pd-pager-next" href="{{ chapter.next.url }}"><span class="pd-label">Next →</span><span class="pd-pager-title">{{ chapter.next.title }}</span></a>
+      {% endif %}
+    </nav>
+  </article>
+
+  <aside class="pd-onpage" aria-label="On this page">
+    {% if chapter.toc %}
+    <div class="pd-label">On this page</div>
+    <ul>
+      {% for item in chapter.toc %}
+      <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <div class="pd-onpage-meta pd-label">
+      <a href="/downloads/Principles%20of%20Data%20Engineering.pdf">PDF</a> · <a href="/downloads/Principles%20of%20Data%20Engineering.epub">ePub</a>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('/assets/js/clipboard.js') }}" defer></script>
+{% endblock %}
