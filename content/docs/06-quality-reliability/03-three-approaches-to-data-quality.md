@@ -1,5 +1,5 @@
 ---
-title: Three approaches to data quality
+title: Data quality
 url: /docs/quality-reliability/three-approaches-to-data-quality/
 description: "Explains how to close data quality gaps by choosing the right intervention: human curation, precise rules, or fuzzy logic."
 lede: When recorded data does not meet business intent, choose the right kind of intervention.
@@ -33,7 +33,7 @@ A dogmatic insistence on reflecting the real world perfectly is costly and often
 
 With that in mind, common data quality issues arise because digital systems and business processes were not built to honour the full intent of the business. This may be due to poor design, such as missing data type constraints. It may be due to bias in the business process, such as different incentives for reporting income. It may also be due to a mismatch of purpose, such as operational forms captured for one regulatory purpose but later analysed for another.
 
-The data engineer therefore needs a practical set of interventions. This chapter introduces thre broad approaches, with further methods for different scenarios.
+The data engineer therefore needs a practical set of interventions. This chapter introduces three broad approaches, with further methods for different scenarios.
 
 | Situation | Approach |
 |---|---|

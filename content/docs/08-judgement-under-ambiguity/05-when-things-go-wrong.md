@@ -27,7 +27,7 @@ What follows is a framework for troubleshooting failures. This explicit framewor
 
 But a production failure is only the clearest instance of a wider discipline. It is a moment when the engineer’s judgement is tested under pressure. In practice, all data engineering involves the same movement: seeing where and how the recorded data became misaligned with business intent, and then deciding where to intervene.
 
-The sixth and final principle of data engineering is this:
+This is a principle of data engineering:
 
 > Instead of stopping at the symptoms, diagnose the root cause.
 
@@ -296,7 +296,7 @@ Most importantly, the framework is not only for time-sensitive production failur
 > [!NOTE]
 > **Key ideas**
 >
-> The sixth principle of data engineering is diagnose the root cause.
+> One principle of data engineering is to diagnose the root cause.
 >
 > Data engineering is reconstructive because data begins as a fragment of reality captured by process.
 >

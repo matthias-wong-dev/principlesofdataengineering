@@ -2,21 +2,23 @@
 title: What is data engineering?
 url: /docs/foundations/what-is-data-engineering/
 description: A first-principles definition of data engineering as the application of business intent to data and why that makes it different from other engineering disciplines.
-weight: 1
-lede: The aim of data engineering is insight.
+weight: 4
+lede: The aim of data engineering is first sight, then insight.
 ---
 
-## The aim is insight
+## Sight and insight
 
-The aim of data engineering is insight.
+The aim of data engineering is first sight, then insight.
 
-But what is insight? Insight is information analysed in the light of intent. 
+Sight is the ability to see anything at all. Insight is the ability to see interesting things. But neither is possible without a direction. In an organisation, this direction is intent.
 
-> Data engineering, therefore, is an activity in which business intent is applied to data to create first information, then insight.
+Thus, insight is information analysed in the light of intent.
+
+> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then insight.
 
 ## Why is it engineering
 
-There are other activities besides data engineering that seek insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
+There are other activities besides data engineering that provide insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
 
 Data engineering distinguishes itself from other means of gaining insight through the nature of its methodology. 
 
@@ -70,9 +72,29 @@ Moreover, compared to other engineering contexts, the non-technical capabilities
 
 The search for business insights is both demanding in complexity and fluid in nature. This dual aspect makes data engineering one of the most engaging and rewarding disciplines.
 
+## The enemy of data engineering
+
+The enemy of data engineering is *shallow curation*.
+
+This is what shallow curation looks like:
+
+1. take the source system and map it into the target environment, adjusting names and data types;
+2. receive a list of business requirements for reporting from stakeholders;
+3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
+
+Each step is reasonable on its own. Together, at each step the data engineer tackles the technology problem while passing the deepest complexity of meaning further down the road, until the user has to do the untangling.
+
+Shallow curation is tempting because data engineering is fluid. Easy substitutes, open-ended questions and ambiguous goals mean that the easiest way to deliver something becomes what is delivered.
+
+Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [principles of data engineering](/docs/foundations/the-principles-of-data-engineering/).
+
 > [!NOTE]
 > **Key ideas**
 >
-> Data engineering is an activity in which business intent is applied to data to create first information, then insight.
+> The aim of data engineering is first sight, then insight.
+>
+> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight.
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
+>
+> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the principles of data engineering.

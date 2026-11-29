@@ -828,6 +828,7 @@ def render_section_break(page: Page, target: str) -> str:
             r"\thispagestyle{empty}",
             r"\phantomsection",
             f"\\hypertarget{{{anchor}}}{{}}",
+            f"\\label{{{anchor}}}",  # pandoc's internal links to a part resolve through \\label
             f"\\addcontentsline{{toc}}{{part}}{{{title}}}",
             r"\vspace*{0.34\textheight}",
             r"\begin{center}",

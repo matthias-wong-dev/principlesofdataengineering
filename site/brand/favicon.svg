@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The hero's frame and its captured rows, key column in navy. -->
+  <rect width="64" height="64" fill="#FFFFFF"/>
+  <rect x="12" y="10" width="40" height="44" fill="#FFFFFF" stroke="#092858" stroke-width="3.5"/>
+  <rect x="19" y="16.5" width="7" height="7" fill="#092858"/>
+  <rect x="29" y="16.5" width="16" height="7" fill="#A8BCD9"/>
+  <rect x="19" y="28.5" width="7" height="7" fill="#092858"/>
+  <rect x="29" y="28.5" width="16" height="7" fill="#A8BCD9"/>
+  <rect x="19" y="40.5" width="7" height="7" fill="#092858"/>
+  <rect x="29" y="40.5" width="16" height="7" fill="#A8BCD9"/>
+</svg>
