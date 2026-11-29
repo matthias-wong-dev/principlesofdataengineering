@@ -4,7 +4,7 @@ url: /docs/foundations/unglamorous-data/
 description: Data as a way of organisational seeing. Glamorous data is the ability to see interesting things; unglamorous data is the ability to see anything at all.
 lede: Data as a way of organisational seeing.
 label: Opening essay
-weight: 0
+weight: 1
 ---
 
 This book is born out of personal experience leading data teams in a complex government department.

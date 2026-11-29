@@ -1,5 +1,5 @@
 ---
-title: Three approaches to data quality
+title: Data quality
 url: /docs/quality-reliability/three-approaches-to-data-quality/
 description: "Explains how to close data quality gaps by choosing the right intervention: human curation, precise rules, or fuzzy logic."
 lede: When recorded data does not meet business intent, choose the right kind of intervention.

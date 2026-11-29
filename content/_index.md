@@ -104,4 +104,4 @@ It, too, is built on Weaver, using the same AI agent skills published with this 
 
 This book is provided as part of [Data Without Guessing](https://datawithoutguessing.com). If you are a senior leader, read [Unglamorous data](https://datawithoutguessing.com/articles/unglamorous-data/) for a three-minute summary of the book.
 
-Comments and questions are welcome: see [*Data Without Guessing*](https://datawithoutguessing.com/principles-of-data-engineering/) for contact information.
+Comments and questions are welcome: contact [matthias@datawithoutguessing.com](mailto:matthias@datawithoutguessing.com).
