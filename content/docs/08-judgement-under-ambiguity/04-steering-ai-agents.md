@@ -181,7 +181,7 @@ In the world of AI, the data engineer may seem redundant. An agent writes code f
 
 But the data engineer is redundant only if data engineering is writing code to move data from A to B.
 
-It is not. As [What is data engineering?](/docs/foundations/what-is-data-engineering/) set out at the start of this book, data engineering is an activity in which business intent is applied to data to create first information, then insight. Code is how that work is expressed. It was never the work itself.
+It is not. As [What is data engineering?](/docs/foundations/what-is-data-engineering/) set out at the start of this book, data engineering is an activity in which business intent is applied to data to create information: first sight, then insight. Code is how that work is expressed. It was never the work itself.
 
 This is why the book has focused on principles rather than tools. **Expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause** were true before AI agents, and they remain true now.
 

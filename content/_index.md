@@ -12,7 +12,7 @@ Most data engineering books teach pipelines, platforms, and tools. This book is 
 
 The recurring theme of the book is:
 
-> Data engineering is the process of applying business intent to data to create information, and then insight.
+> Data engineering is the process of applying business intent to data to create information: first sight, then insight.
 
 It is underpinned by a central premise:
 
