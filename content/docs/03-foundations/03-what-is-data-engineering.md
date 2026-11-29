@@ -3,18 +3,20 @@ title: What is data engineering?
 url: /docs/foundations/what-is-data-engineering/
 description: A first-principles definition of data engineering as the application of business intent to data and why that makes it different from other engineering disciplines.
 weight: 4
-lede: The aim of data engineering is sight and insight.
+lede: The aim of data engineering is first sight, then insight.
 ---
 
-## The aim is sight and insight
+## First sight, then insight
 
-The aim of data engineering is sight and insight.
+The aim of data engineering is first sight, then insight.
 
-Sight is the ability to see anything at all. Insight is the ability to see interesting things. More precisely, insight is information analysed in the light of intent.
+Sight is the ability to see anything at all. Insight is the ability to see interesting things.
 
-Sight comes first. As the opening essay, [Unglamorous data](/docs/foundations/unglamorous-data/), argues, an organisation cannot find what is interesting until it can see what is happening.
+But neither is possible without a direction. In an organisation, this direction is intent.
 
-> Data engineering, therefore, is an activity in which business intent is applied to data to create information: first sight, then insight.
+Thus, insight is information analysed in the light of intent.
+
+> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then for insight.
 
 ## Why is it engineering
 
@@ -91,9 +93,9 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 > [!NOTE]
 > **Key ideas**
 >
-> The aim of data engineering is sight and insight.
+> The aim of data engineering is first sight, then insight.
 >
-> Data engineering is an activity in which business intent is applied to data to create information: first sight, then insight.
+> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then for insight.
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >

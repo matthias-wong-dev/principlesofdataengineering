@@ -11,7 +11,7 @@ weight: 5
 
 In the chapter [What is data engineering?](/docs/foundations/what-is-data-engineering/), we began with the aim of data engineering, its task, and its challenges.
 
-The aim of data engineering is sight and insight.
+The aim of data engineering is first sight, then insight.
 
 The task is to reshape data in light of intent.
 
