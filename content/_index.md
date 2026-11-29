@@ -60,9 +60,11 @@ On the contrary. The principles of this book show why human guidance is critical
 
 The principles are technology-agnostic. This book applies them to Microsoft Fabric.
 
-Many of the book's core patterns need to be automated: [automated testing](../docs/quality-reliability/tests-and-assumptions/), [stage-and-merge loading](../docs/efficient-stable-pipeline/load-mechanics/), [fault tolerance](../docs/quality-reliability/fault-tolerance/), [incremental bookmarks](../docs/efficient-stable-pipeline/tracking-changes/), [dynamic measure selectors](../docs/presenting-insights/measure-of-measures/), [metadata as data](../docs/quality-reliability/quality-metadata/), and [dependency-aware load orchestration](../docs/efficient-stable-pipeline/load-orchestration/). These are fundamental, and data engineers should not have to hand-roll them on every project.
+Many of the book's core patterns need to be automated: [automated testing](../docs/quality-reliability/tests-and-assumptions/), [stage-and-merge loading](../docs/efficient-stable-pipeline/load-mechanics/), [fault tolerance](../docs/quality-reliability/fault-tolerance/), [incremental bookmarks](../docs/efficient-stable-pipeline/tracking-changes/), [dynamic measure selectors](../docs/presenting-insights/measure-of-measures/), [metadata as data](../docs/quality-reliability/quality-metadata/), and [dependency-aware load orchestration](../docs/efficient-stable-pipeline/load-orchestration/).
 
-That's why they are implemented in [Weaver](https://weaverstack.dev), an open-source framework that runs entirely on Microsoft Fabric. All you need is `pip install`.
+These are fundamental, and data engineers should not have to hand-roll them on every project.
+
+These are implemented in [Weaver](https://weaverstack.dev), an open-source framework for modern data engineering on Microsoft Fabric:
 
 - **Full parity between Lakehouses and Warehouses:** Python, Spark SQL and T-SQL load tables and files to one contract.
 - **A single DAG across Fabric:** Lakehouses, Warehouses, semantic models and reports, built, loaded and tested in order.
@@ -70,8 +72,6 @@ That's why they are implemented in [Weaver](https://weaverstack.dev), an open-so
 - **Production-grade CI/CD:** swap deployment targets with a config file, with no code change.
 - **Live observability:** a DirectLake report of estate health, lineage, bus matrices and load performance.
 - **Built for AI agents:** a Python API and CLI with structured JSON output.
-
-Moreover, a table is a table, whether it is loaded by SQL or by Python. Robust data engineering should not be limited to SQL transforms. Engineers loading files and tables in Python need the same guarantees.
 
 <p class="pd-cta"><a class="pd-button pd-button-solid" href="https://weaverstack.dev/">Explore Weaver →</a></p>
 

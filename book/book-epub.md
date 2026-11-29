@@ -43,7 +43,7 @@ Contact: [matthias@datawithoutguessing.com](mailto:matthias@datawithoutguessing.
 
 This book is dedicated to N.H. and G.H.
 
-It was born from years of ongoing dialogue with developers and business stakeholders at the Department of Agriculture, Fisheries and Forestry between 2017 and 2025.
+It was born from years of ongoing dialogue with developers and business stakeholders at the Department of Agriculture, Fisheries and Forestry, Australia, between 2017 and 2025.
 
 It would not have been possible without the many data engineers and analysts who contributed their thinking, challenged assumptions, and worked through complex problems in practice. Their experiences, questions, and solutions form the foundation of much of what is written here.
 
@@ -51,94 +51,82 @@ Special thanks to E.D. and M.T. for their contribution and support throughout th
 
 ## Origin and release {#docs-about-the-book-origin-and-release}
 
-*Principles of Data Engineering* was written in the Department of Agriculture, Fisheries and Forestry, and released under Freedom of Information.
+*Principles of Data Engineering* was written in the Department of Agriculture, Fisheries and Forestry, Australia, and released under Freedom of Information.
 
 The site [principlesofdataengineering.org](https://principlesofdataengineering.org/?utm_source=pde_book) is a web edition of that manuscript. It has been transcribed, edited, restructured, and supplemented for online publication by Matthias Wong.
 
 ## Attribution {#docs-about-the-book-attribution}
 
-Department of Agriculture, Fisheries and Forestry. 2026. *Principles of Data Engineering manual* [FOI Disclosure Log Reference 35670](https://www.agriculture.gov.au/sites/default/files/documents/35670.pdf).
+Department of Agriculture, Fisheries and Forestry, Australia. 2026. *Principles of Data Engineering manual* [FOI Disclosure Log Reference 35670](https://www.agriculture.gov.au/sites/default/files/documents/35670.pdf).
 
 The book *Principles of Data Engineering* includes adapted and additional material by Matthias Wong.
 
-© Department of Agriculture, Fisheries and Forestry 2026
+© Department of Agriculture, Fisheries and Forestry, Australia 2026
 Adaptation and additional material © Matthias Wong 2026
 
 # Foundations {#docs-foundations}
 
-## What is data engineering? {#docs-foundations-what-is-data-engineering}
+## Opening essay: Unglamorous data {#docs-foundations-unglamorous-data}
 
-*The aim of data engineering is insight.*
+*Data as a way of organisational seeing.*
 
-### The aim is insight {#docs-foundations-what-is-data-engineering-the-aim-is-insight}
+This book is born out of personal experience leading data teams in a complex government department.
 
-The aim of data engineering is insight.
+Throughout this time, senior leaders have approached me for what I call *glamorous data*—they see an opportunity to utilise data to obtain insights not otherwise possible, thus moving forward on a business problem.
 
-But what is insight? Insight is information analysed in the light of intent.
+I always give it a serious attempt. Even when it turns out differently than expected, the executive intuition is often genuine and worthwhile to pursue.
 
-> Data engineering, therefore, is an activity in which business intent is applied to data to create first information, then insight.
+Nevertheless, most of the value I have seen comes from what I call *unglamorous data*.
 
-### Why is it engineering {#docs-foundations-what-is-data-engineering-why-is-it-engineering}
+When an organisation has only 10 or 20 people, it is still possible for leadership to have a sense of what is happening. The situation changes when an organisation has 500, or 5000. At that scale, and in a rapidly changing environment, maintaining visibility through hierarchy becomes impractical. Scale alone is enough to prevent signals from the real-world from reaching decision makers.
 
-There are other activities besides data engineering that seek insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
+Leaders cannot govern what they cannot see. In this sense, data is the eyes and ears of modern organisations.
 
-Data engineering distinguishes itself from other means of gaining insight through the nature of its methodology.
+From this perspective, glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
 
-Like other engineering disciplines, it focuses on systematic rigour, efficiency, and reproducibility—achieving these through the application of scientific and mathematical principles. As with other engineering disciplines, data engineering arose in today's technological society as an effective tool to tackle complexity.
+I call this unglamorous because, like ordinary eyesight, it is only noticed when it is failing—no one pays attention to their eyes unless something is wrong. In the same way, when unglamorous data is missing, staff complain about disjointed processes, duplication of effort, and siloed information. But when it is operative, people are no longer talking about the data—they are too busy getting the work done.
 
-### Where data engineering is different {#docs-foundations-what-is-data-engineering-where-data-engineering-is-different}
+At the most fundamental level, this appears in small, unremarkable ways within workflows: the finance team receiving notice when invoices are due, medical teams in a hospital staying in sync about a patient condition.
 
-Despite similarities in method, data engineering differs from other engineering disciplines in crucial ways.
+One level higher, the organisation begins to see its business represented in forms it recognises, and can actively interrogate them through data representation. This interrogation is a slower form of seeing—like looking across different parts of a picture. What is seen may not be insightful, but it is a faithful reflection of what is happening.
 
-#### Easy substitutes {#docs-foundations-what-is-data-engineering-easy-substitutes}
+Once the business can see its processes encoded in stable form, it begins to ask: *Why are we doing this? What happened here? What caused this? What can we do differently?*
 
-There are easy substitutes to data engineering.
+Without this visibility, the answers to these questions are well-informed intuition at best.
 
-The business engaging a data engineer is seeking insight, and in many instances, there are seemingly simple alternatives to serious data engineering. For example, business clients may choose to rely on their own judgement or use one of the many available self-service data tools to rapidly create a visually stunning report with little effort.
+Therefore:
 
-This is not the case in other disciplines. The client who engages a bridge engineer needs a bridge. The client who engages a software engineer needs software. There are no easy alternatives to achieving these aims, and therefore no easy alternatives to the engineering effort.
+> The value of data is not that it provides answers; but that it stops people from guessing.
 
-#### Open-ended questions {#docs-foundations-what-is-data-engineering-open-ended-questions}
+In this vein, an under-appreciated ability of data is not its capacity to tell stories, but to eliminate false ones.
 
-The search for business insight is open-ended.
+More than once, I have seen leadership groups commit to a false assumption. Reality is complex, and when things are complex, simple narratives are attractive—they describe the symptoms, feel coherent, and are not obviously wrong. But they do not match what is actually happening. Even experienced leaders are not immune.
 
-If a client asks for a bridge, the bridge is the end of the engagement. A bridge is not likely to extend into a longer bridge, nor is the client likely to settle for half a bridge. This is not the case with business insight: a question provokes another question, and a question may be half answered.
+In those moments, the work is not to produce deep insight, but eliminate false ones—locate the source of confusion, and present the data in a way that dissolves the assumption and reopens the question of cause.
 
-This interminability of aim means that a data engineering project is likewise open-ended. In no other engineering discipline is the engineer working with such a degree of open-endedness.
+There is no glamour in removing a false narrative.
 
-#### Ambiguous goals {#docs-foundations-what-is-data-engineering-ambiguous-goals}
+Nor is it easy. Simple-but-false narratives are attractive because they are simple. Moving people from a simple idea to a less obvious explanation, which they may already have committed to, is a capability most organisations have not even named.
 
-The search for business insight is ambiguous.
+It is the ability to detect: *this is not what is happening*—and to show why—before the organisation commits to costly mistakes. This is what expert use of data allows.
 
-Quite often, when stakeholders begin a data engineering project, they do not know what business insights they are after. Partly this is because business areas first need to discover the information before they know what questions to ask. Partly it is due to the wide-ranging and sometimes conflicting business intents—are we concerned about profit, cost, market share, or negative externalities?
+Without this ability, an organisation will inevitably drift from error to error without ever knowing it.
 
-And partly it is because of the wide range of stakeholders who need to be engaged—senior executives and operational staff have valid but different concerns—yet the data engineer is expected to meet all interests.
+Misunderstanding unglamorous data is where many organisations go astray.
 
-This ambiguity of aim is akin to the challenge of planning a new city suburb to satisfy the needs of all residents. Again, this is a unique challenge for a data engineer.
+Organisations invest significantly in data capability, yet find the value slow to materialise. This is often because data is being asked to be *insightful*, whereas the deeper work is to make it *faithful,* *legible*, and *operable*.
 
-### The fluid nature of data engineering {#docs-foundations-what-is-data-engineering-the-fluid-nature-of-data-engineering}
+> Data does not need to be impressive to be important.
 
-The search for business insights is shaped by three intrinsic characteristics:
+This also explains why even strong data initiatives can falter over time. In the early stages, there is a sense of progress as organisations gain visibility. But as those outputs become integrated into everyday workflows, what once appeared impressive begins to look ordinary—even as it becomes more critical. Sustained value becomes harder to recognise.
 
-- the availability of easy substitutes
-- the open-endedness of the search
-- the ambiguity of aim
+Paradoxically, the more capable the team, the more likely this transition occurs.
 
-We summarise these as the **fluid nature** of data engineering.
+This is not to suggest that glamorous data is unimportant—insight remains one of the clearest paths to business breakthrough. Rather, the risk is confusing insight with visibility.
 
-Certainly, the data engineering team can shut its eyes to these problems and insist on hard-and-fast requirements from stakeholders. This approach is unlikely to lead to quality outcomes. Instead, the data engineer's approach must adapt to the fluid nature of business insights.
+Data is the eyes and ears of modern organisations. At scale, it is the means by which reality remains visible.
 
-At the end of the day, technical approach alone is insufficient. Instead, the data engineering team has an unparalleled need to combine flexibility, endurance of vision, and the ability to negotiate.
-
-Moreover, compared to other engineering contexts, the non-technical capabilities sit in a small team—sometimes within a sole data engineer. A data engineering team must confidently wield these non-technical capabilities if it is to achieve excellence in an organisation.
-
-The search for business insights is both demanding in complexity and fluid in nature. This dual aspect makes data engineering one of the most engaging and rewarding disciplines.
-
-> **Key ideas.**
->
-> Data engineering is an activity in which business intent is applied to data to create first information, then insight.
->
-> The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
+*First published on 13 April 2026 at [Data Without Guessing](https://datawithoutguessing.com/articles/).*
 
 ## What is data? {#docs-foundations-what-is-data}
 
@@ -146,7 +134,7 @@ The search for business insights is both demanding in complexity and fluid in na
 
 ### The central premise {#docs-foundations-what-is-data-the-central-premise}
 
-Insight is information analysed in the light of intent. However, the data engineer starts one step further back than information. Data engineering starts with data.
+The aim of data engineering is to create information—first for sight, then insight. However, the data engineer starts one step further back than information. Data engineering starts with data.
 
 Data is what is given before interpretation. It has no fixed meaning by itself, and is not yet information. More precisely:
 
@@ -241,6 +229,181 @@ The agency cycle therefore shows why no part of data work is neutral. The busine
 > What the organisation does is shaped by what it sees; what it sees is shaped by what it does. Data is the medium of this loop.
 >
 > Organisations do not simply use data; data is also where meaning is negotiated.
+
+## What is data engineering? {#docs-foundations-what-is-data-engineering}
+
+*The aim of data engineering is first sight, then insight.*
+
+### Sight and insight {#docs-foundations-what-is-data-engineering-sight-and-insight}
+
+The aim of data engineering is first sight, then insight.
+
+Sight is the ability to see anything at all. Insight is the ability to see interesting things. But neither is possible without a direction. In an organisation, this direction is intent.
+
+Thus, insight is information analysed in the light of intent.
+
+> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then insight.
+
+### Why is it engineering {#docs-foundations-what-is-data-engineering-why-is-it-engineering}
+
+There are other activities besides data engineering that provide insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
+
+Data engineering distinguishes itself from other means of gaining insight through the nature of its methodology.
+
+Like other engineering disciplines, it focuses on systematic rigour, efficiency, and reproducibility—achieving these through the application of scientific and mathematical principles. As with other engineering disciplines, data engineering arose in today's technological society as an effective tool to tackle complexity.
+
+### Where data engineering is different {#docs-foundations-what-is-data-engineering-where-data-engineering-is-different}
+
+Despite similarities in method, data engineering differs from other engineering disciplines in crucial ways.
+
+#### Easy substitutes {#docs-foundations-what-is-data-engineering-easy-substitutes}
+
+There are easy substitutes to data engineering.
+
+The business engaging a data engineer is seeking insight, and in many instances, there are seemingly simple alternatives to serious data engineering. For example, business clients may choose to rely on their own judgement or use one of the many available self-service data tools to rapidly create a visually stunning report with little effort.
+
+This is not the case in other disciplines. The client who engages a bridge engineer needs a bridge. The client who engages a software engineer needs software. There are no easy alternatives to achieving these aims, and therefore no easy alternatives to the engineering effort.
+
+#### Open-ended questions {#docs-foundations-what-is-data-engineering-open-ended-questions}
+
+The search for business insight is open-ended.
+
+If a client asks for a bridge, the bridge is the end of the engagement. A bridge is not likely to extend into a longer bridge, nor is the client likely to settle for half a bridge. This is not the case with business insight: a question provokes another question, and a question may be half answered.
+
+This interminability of aim means that a data engineering project is likewise open-ended. In no other engineering discipline is the engineer working with such a degree of open-endedness.
+
+#### Ambiguous goals {#docs-foundations-what-is-data-engineering-ambiguous-goals}
+
+The search for business insight is ambiguous.
+
+Quite often, when stakeholders begin a data engineering project, they do not know what business insights they are after. Partly this is because business areas first need to discover the information before they know what questions to ask. Partly it is due to the wide-ranging and sometimes conflicting business intents—are we concerned about profit, cost, market share, or negative externalities?
+
+And partly it is because of the wide range of stakeholders who need to be engaged—senior executives and operational staff have valid but different concerns—yet the data engineer is expected to meet all interests.
+
+This ambiguity of aim is akin to the challenge of planning a new city suburb to satisfy the needs of all residents. Again, this is a unique challenge for a data engineer.
+
+### The fluid nature of data engineering {#docs-foundations-what-is-data-engineering-the-fluid-nature-of-data-engineering}
+
+The search for business insights is shaped by three intrinsic characteristics:
+
+- the availability of easy substitutes
+- the open-endedness of the search
+- the ambiguity of aim
+
+We summarise these as the **fluid nature** of data engineering.
+
+Certainly, the data engineering team can shut its eyes to these problems and insist on hard-and-fast requirements from stakeholders. This approach is unlikely to lead to quality outcomes. Instead, the data engineer's approach must adapt to the fluid nature of business insights.
+
+At the end of the day, technical approach alone is insufficient. Instead, the data engineering team has an unparalleled need to combine flexibility, endurance of vision, and the ability to negotiate.
+
+Moreover, compared to other engineering contexts, the non-technical capabilities sit in a small team—sometimes within a sole data engineer. A data engineering team must confidently wield these non-technical capabilities if it is to achieve excellence in an organisation.
+
+The search for business insights is both demanding in complexity and fluid in nature. This dual aspect makes data engineering one of the most engaging and rewarding disciplines.
+
+### The enemy of data engineering {#docs-foundations-what-is-data-engineering-the-enemy-of-data-engineering}
+
+The enemy of data engineering is *shallow curation*.
+
+This is what shallow curation looks like:
+
+1. take the source system and map it into the target environment, adjusting names and data types;
+2. receive a list of business requirements for reporting from stakeholders;
+3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
+
+Each step is reasonable on its own. Together, at each step the data engineer tackles the technology problem while passing the deepest complexity of meaning further down the road, until the user has to do the untangling.
+
+Shallow curation is tempting because data engineering is fluid. Easy substitutes, open-ended questions and ambiguous goals mean that the easiest way to deliver something becomes what is delivered.
+
+Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [six principles of data engineering](#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering).
+
+> **Key ideas.**
+>
+> The aim of data engineering is first sight, then insight.
+>
+> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight.
+>
+> The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
+>
+> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the six principles.
+
+## The six principles of data engineering {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering}
+
+*The epitome of data engineering is judgement under ambiguity.*
+
+### Judgement under ambiguity {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-judgement-under-ambiguity}
+
+In the chapter [What is data engineering?](#docs-foundations-what-is-data-engineering), we began with the aim of data engineering, its task, and its challenges.
+
+The aim of data engineering is first sight, then insight.
+
+The task is to reshape data in light of intent.
+
+The challenge is the fluid nature of data engineering:
+
+- Easy substitutes—business areas have access to quick alternatives to insight that avoid the hard work of data engineering.
+- Open-endedness—business areas may pursue new or different questions as they see more data.
+- Ambiguity of aim—business areas may not be clear about how they want to use data, or different areas may have different aims.
+
+But throughout this book, we will see that the business is not the problem.
+
+> The data engineer’s greatest enemy is not the stakeholder asking for shortcuts, but the engineer’s own willingness to provide them.
+
+The business will often ask for the fastest and easiest outcome. This is to be expected. It is the data engineer who must decide how to respond.
+
+Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](#docs-foundations-what-is-data-engineering-the-enemy-of-data-engineering).
+
+Through shallow curation, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
+
+The result may look technically correct. It may even be appreciated. But it remains a substitute for real data engineering.
+
+Real data engineering refuses easy answers that simplify the genuine complexity of business and data reality. It requires accepting, and operating within, the fluid nature of data engineering.
+
+This means the mark of the best data engineer is **sustained judgement under ambiguity**.
+
+### The six principles {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-the-six-principles}
+
+The principles of data engineering can be seen in this light. This chapter introduces all six. The rest of the book develops them.
+
+The six principles are:
+
+- Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
+- Instead of building giant tables, create **meaningful fragments**.
+- Instead of stopping with what works now, **anticipate errors** that may occur.
+- Instead of wholesale response, maintain **proportionate change**.
+- Instead of waiting for clarity, **illuminate ambiguity**.
+- Instead of stopping at the symptoms, diagnose the **root cause**.
+
+Instead of applying quick fixes to what is visibly wrong, the expert data engineer asks what must be right for business intent—now and into the future.
+
+The six principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
+
+It is not a matter of fast workaround versus slow and proper. It is the difference between what gets tangled up in a mess and what remains usable under change.
+
+### The rest of the book {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-the-rest-of-the-book}
+
+Each part of the book develops the principles in turn:
+
+- [Creating information](#docs-creating-information) develops **expressive entities** and **meaningful fragments**.
+- [Presenting insights](#docs-presenting-insights) carries that information to the user. Information does not become insight until users can see it, touch it, and ask it questions.
+- [Quality & reliability](#docs-quality-reliability) develops **anticipate errors**.
+- [Efficient & stable pipeline](#docs-efficient-stable-pipeline) develops **proportionate change**.
+- [Judgement under ambiguity](#docs-judgement-under-ambiguity) develops the last two. The chapters [Working with stakeholders](#docs-judgement-under-ambiguity-working-with-stakeholders) and [Construction planning](#docs-judgement-under-ambiguity-construction-planning) apply **illuminate ambiguity**. The chapter [When things go wrong](#docs-judgement-under-ambiguity-when-things-go-wrong) applies **root cause**. The chapter [Steering AI agents](#docs-judgement-under-ambiguity-steering-ai-agents) applies all six principles together, through an agent skill.
+
+The book closes with the essay [Hallmarks of quality](#docs-judgement-under-ambiguity-closing-essay-hallmarks-of-quality). This essay was written years before this text and is reproduced with minimal edits. It guided the years of work that preceded this book. Although it is written in a different register and uses different terms, it can be read as a summary of the book.
+
+> **Key ideas.**
+>
+> The epitome of data engineering is judgement under ambiguity.
+>
+> The data engineer’s greatest enemy is not the stakeholder asking for shortcuts, but the engineer’s own willingness to provide them.
+>
+> Shallow curation, the enemy of data engineering, reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
+>
+> The six principles guard against the temptation of easy substitutes.
+>
+> The six principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
+>
+> These principles help the data engineer keep working until data has been shaped into information that can serve business intent.
 
 # Creating information {#docs-creating-information}
 
@@ -1142,7 +1305,7 @@ Above all, it is a discipline of separation, not a mechanical implementation rec
 >
 > Changes to shared references can amplify across the warehouse; delay the dependency until presentation when possible.
 
-## Conforming systems {#docs-creating-information-conforming-systems}
+## Integrating systems {#docs-creating-information-conforming-systems}
 
 *Systems should be integrated only after the nature of their sameness is understood.*
 
@@ -1151,6 +1314,8 @@ Above all, it is a discipline of separation, not a mechanical implementation rec
 Integration is common, tempting, and dangerous because it invites the data engineer to connect tables before clarifying what kind of sameness is involved.
 
 Business often needs to see multiple systems together. A legacy system may be replaced by a new platform, but the business still needs to analyse across both systems. Different business processes may also need to be compared through common references. A company may want to compare production and sales by region and month. A government agency may want to compare applications, inspections, and enforcement actions by location or program.
+
+This is sometimes called *conforming systems*. It is conforming because integration happens along the axis of what is comparable between two systems.
 
 New engineers often fall into two traps: forcing a union of tables that do not naturally fit, or performing large joins that create ambiguous grain and duplicated data. Both approaches can produce outputs that run but no longer mean what they appear to mean.
 
@@ -1852,7 +2017,7 @@ This involves decisions and compromise: details to discard, or journeys to empha
 
 ### Fragment modelling {#docs-creating-information-meaningful-fragments-fragment-modelling}
 
-The earlier chapters introduced [entity processing](#docs-creating-information-entity-processing), [entity tracking](#docs-creating-information-entity-tracking), [reference data](#docs-creating-information-reference-data), [conforming systems](#docs-creating-information-conforming-systems), and [storytelling](#docs-creating-information-storytelling). Each depended on the same discipline: break complexity into individual fragments and connect them deliberately.
+The earlier chapters introduced [entity processing](#docs-creating-information-entity-processing), [entity tracking](#docs-creating-information-entity-tracking), [reference data](#docs-creating-information-reference-data), [integrating systems](#docs-creating-information-conforming-systems), and [storytelling](#docs-creating-information-storytelling). Each depended on the same discipline: break complexity into individual fragments and connect them deliberately.
 
 This approach is **fragment modelling**.
 
@@ -2451,7 +2616,7 @@ The Zen of Python is a useful guide to designing a dimensional model. Its emphas
 >
 > A good dimensional model lets users ask real business questions without guessing.
 >
-> A dimensional model is judged by the experience it creates for users, not only by whether has the technically correct information.
+> A dimensional model is judged by the experience it creates for users, not only by whether it has the technically correct information.
 >
 > It should resonate with the business view, feel intuitive and unambiguous, anticipate reasonable questions, support both summary and detail, and perform quickly.
 >
@@ -5498,7 +5663,7 @@ This section introduces the third principle of data engineering: anticipate erro
 
 This principle follows from the nature of quality and reliability. Data is an imperfect projection of complex reality, and pipelines are mechanical systems that operate in a changing world.
 
-Because of these changes, a trustworthy data product cannot depend on everything continuing as expected. The data engineer does not stop with what works now, but anticipate errors that may occur.
+Because of these changes, a trustworthy data product cannot depend on everything continuing as expected. The data engineer does not stop with what works now, but anticipates errors that may occur.
 
 > **Key ideas.**
 >
@@ -5716,7 +5881,7 @@ Instead of recording metadata only in diagrams, specialist tools, or database co
 >
 > Metadata should be stored and treated as data.
 
-## Three approaches to data quality {#docs-quality-reliability-three-approaches-to-data-quality}
+## Data quality {#docs-quality-reliability-three-approaches-to-data-quality}
 
 *When recorded data does not meet business intent, choose the right kind of intervention.*
 
@@ -5746,7 +5911,7 @@ A dogmatic insistence on reflecting the real world perfectly is costly and often
 
 With that in mind, common data quality issues arise because digital systems and business processes were not built to honour the full intent of the business. This may be due to poor design, such as missing data type constraints. It may be due to bias in the business process, such as different incentives for reporting income. It may also be due to a mismatch of purpose, such as operational forms captured for one regulatory purpose but later analysed for another.
 
-The data engineer therefore needs a practical set of interventions. This chapter introduces thre broad approaches, with further methods for different scenarios.
+The data engineer therefore needs a practical set of interventions. This chapter introduces three broad approaches, with further methods for different scenarios.
 
 | Situation | Approach |
 |---|---|
@@ -7762,10 +7927,6 @@ That history is valuable for troubleshooting, setting stability thresholds, capa
 At first glance, the three-step load pattern looks like overhead.
 
 For one target table, the pattern may create several temporary or supporting artefacts: staging, upsert, delete, reject, and history tables. It also creates architectural columns such as `[Row insert datetime]`, `[Row update datetime]`, and `[Row delete datetime]`. The logic is much more complex than dropping a table and replacing it.
-
-In a small environment, this may be unnecessary. If there are few tables, little downstream dependency, and low business risk, a simpler approach may be enough.
-
-But as the pipeline grows, the calculation changes.
 
 The extra work is necessary because the warehouse needs to know and control every change that happens within it. Each artefact preserves a distinction that the warehouse needs in order to achieve this.
 
@@ -10262,81 +10423,6 @@ The implication is that the data engineer must plan far ahead. Power BI’s effi
 
 # Judgement under ambiguity {#docs-judgement-under-ambiguity}
 
-## The six principles of data engineering {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering}
-
-*The epitome of data engineering is judgement under ambiguity.*
-
-### Judgement under ambiguity {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-judgement-under-ambiguity}
-
-In the chapter [What is data engineering?](#docs-foundations-what-is-data-engineering), we began with the aim of data engineering, its task, and its challenges.
-
-The aim of data engineering is insight.
-
-The task is to reshape data in light of intent.
-
-The challenge is the fluid nature of data engineering:
-
-- Easy substitutes—business areas have access to quick alternatives to insight that avoid the hard work of data engineering.
-- Open-endedness—business areas may pursue new or different questions as they see more data.
-- Ambiguity of aim—business areas may not be clear about how they want to use data, or different areas may have different aims.
-
-But throughout this book, we have seen that the business is not the problem.
-
-> The data engineer’s greatest enemy is not the stakeholder asking for shortcuts, but the engineer’s own willingness to provide them.
-
-The business will often ask for the fastest and easiest outcome. This is to be expected. It is the data engineer who must decide how to respond.
-
-Many data engineers, new or experienced, respond through what we may call *shallow curation*:
-
-1. take the source system and map it into the target environment, adjusting names and data types;
-2. receive a list of business requirements for reporting from stakeholders;
-3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
-
-In this way, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
-
-The result may look technically correct. It may even be appreciated. But it remains a substitute for real data engineering.
-
-Real data engineering refuses easy answers that simplify the genuine complexity of business and data reality. It requires accepting, and operating within, the fluid nature of data engineering.
-
-This means the mark of the best data engineer is **sustained judgement under ambiguity**.
-
-### The six principles {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-the-six-principles}
-
-The principles of data engineering can be seen in this light. We introduced four in the preceding sections. This final section introduces the last two.
-
-The six principles are:
-
-- Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
-- Instead of building giant tables, create **meaningful fragments**.
-- Instead of stopping with what works now, **anticipate errors** that may occur.
-- Instead of wholesale response, maintain **proportionate change**.
-- Instead of waiting for clarity, **illuminate ambiguity**.
-- Instead of stopping at the symptoms, diagnose the **root cause**.
-
-Instead of applying quick fixes to what is visibly wrong, the expert data engineer asks what must be right for business intent—now and into the future.
-
-The six principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
-
-It is not a matter of fast workaround versus slow and proper. It is the difference between what gets tangled up in a mess and what remains usable under change.
-
-The chapters [Working with stakeholders](#docs-judgement-under-ambiguity-working-with-stakeholders) and [Construction planning](#docs-judgement-under-ambiguity-construction-planning) apply the principle **illuminate ambiguity**. The chapter [Steering AI agents](#docs-judgement-under-ambiguity-steering-ai-agents) applies all six principles together, through an agent skill. The chapter [When things go wrong](#docs-judgement-under-ambiguity-when-things-go-wrong) applies the principle **root cause**.
-
-The final chapter is the essay [Hallmarks of quality](#docs-judgement-under-ambiguity-closing-essay-hallmarks-of-quality). This essay was written years before this text and is reproduced with minimal edits. It guided the years of work that preceded this book. Although it is written in a different register and uses different terms, it can be read as a summary of the book.
-
-> **Key ideas.**
->
-> The epitome of data engineering is judgement under ambiguity.
->
-> The data engineer’s greatest enemy is not the stakeholder asking for shortcuts, but the engineer’s own willingness to provide them.
->
-> Shallow curation reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
->
-> The six principles guard against the temptation of easy substitutes.
->
-> The six principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
->
-> These principles help the data engineer keep working until data has been shaped into information that can serve business intent.
-
 ## Working with stakeholders {#docs-judgement-under-ambiguity-working-with-stakeholders}
 
 *Ambiguity is not a defect.*
@@ -11086,7 +11172,7 @@ In the world of AI, the data engineer may seem redundant. An agent writes code f
 
 But the data engineer is redundant only if data engineering is writing code to move data from A to B.
 
-It is not. As [What is data engineering?](#docs-foundations-what-is-data-engineering) set out at the start of this book, data engineering is an activity in which business intent is applied to data to create first information, then insight. Code is how that work is expressed. It was never the work itself.
+It is not. As [What is data engineering?](#docs-foundations-what-is-data-engineering) set out at the start of this book, data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight. Code is how that work is expressed. It was never the work itself.
 
 This is why the book has focused on principles rather than tools. **Expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause** were true before AI agents, and they remain true now.
 
@@ -11336,7 +11422,7 @@ Most importantly, the framework is not only for time-sensitive production failur
 
 > **Note.**
 >
-> This essay was written years before this book for the data science and engineering team at the Department of Agriculture, Fisheries and Forestry. It is reproduced mostly as it was originally written. Its terms do not always match the rest of the book, but it represents an accurate summary of its ideas.
+> This essay was written years before this book for the data science and engineering team at the Department of Agriculture, Fisheries and Forestry, Australia. It is reproduced mostly as it was originally written. Its terms do not always match the rest of the book, but it represents an accurate summary of its ideas.
 
 As developers, and broadly as a team with the goal of delivering products, we are under the constant temptation to build products that answer to the demands of the day.
 
