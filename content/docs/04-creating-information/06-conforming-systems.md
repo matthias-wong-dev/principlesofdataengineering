@@ -1,5 +1,5 @@
 ---
-title: Conforming systems
+title: Integrating systems
 url: /docs/creating-information/conforming-systems/
 description: Explains how to integrate multiple systems through conformed reference data without losing clarity of grain or business meaning.
 lede: Systems should be integrated only after the nature of their sameness is understood.

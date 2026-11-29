@@ -2,7 +2,7 @@
 title: Data and organisations
 url: /docs/foundations/data-and-organisations/
 description: "Explains how data helps organisations understand both their environment and themselves, and why data definitions become sites of organisational meaning."
-weight: 3
+weight: 4
 lede: Data helps organisations see themselves.
 ---
 
