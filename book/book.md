@@ -445,7 +445,7 @@ Each part of the book develops the principles in turn:
 - [Presenting insights](#docs-presenting-insights) carries that information to the user. Information does not become insight until users can see it, touch it, and ask it questions.
 - [Quality & reliability](#docs-quality-reliability) develops **anticipate errors**.
 - [Efficient & stable pipeline](#docs-efficient-stable-pipeline) develops **proportionate change**.
-- [Judgement under ambiguity](#docs-judgement-under-ambiguity) develops the last two. The chapters [Working with stakeholders](#docs-judgement-under-ambiguity-working-with-stakeholders) and [Construction planning](#docs-judgement-under-ambiguity-construction-planning) apply **illuminate ambiguity**. The chapter [When things go wrong](#docs-judgement-under-ambiguity-when-things-go-wrong) applies **root cause**. The chapter [Steering AI agents](#docs-judgement-under-ambiguity-steering-ai-agents) applies all six principles together, through an agent skill.
+- [Judgement under ambiguity](#docs-judgement-under-ambiguity) develops **illuminate ambiguity** and diagnose the **root cause**.
 
 The book closes with the essay [Hallmarks of quality](#docs-judgement-under-ambiguity-closing-essay-hallmarks-of-quality). This essay was written years before this text and is reproduced with minimal edits. It guided the years of work that preceded this book. Although it is written in a different register and uses different terms, it can be read as a summary of the book.
 
