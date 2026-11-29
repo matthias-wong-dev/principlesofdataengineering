@@ -10,7 +10,8 @@ python site/build.py --check        # writes ./public and checks every internal 
 python -m http.server -d public     # preview at http://localhost:8000
 ```
 
-- `pages/` holds hand-authored Jinja pages: `index.html` is the book page at `/`.
+- `pages/` holds hand-authored Jinja pages: `content/_index.md` is the home page at `/`,
+  unless `pages/index.html` exists.
 - `templates/` holds `base.html`, the nav and footer, `chapter.html`, `contents.html` and `404.html`.
 - `static/` holds this site's CSS and scripts. The repository's root `static/`
   (favicons, downloads, the agent skill, `robots.txt`) is copied to the site root.
