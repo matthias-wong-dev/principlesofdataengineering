@@ -3,20 +3,22 @@ title: What is data engineering?
 url: /docs/foundations/what-is-data-engineering/
 description: A first-principles definition of data engineering as the application of business intent to data and why that makes it different from other engineering disciplines.
 weight: 4
-lede: The aim of data engineering is insight.
+lede: The aim of data engineering is first sight, then insight.
 ---
 
-## The aim is insight
+## Sight and insight
 
-The aim of data engineering is insight.
+The aim of data engineering is first sight, then insight.
 
-But what is insight? Insight is information analysed in the light of intent. 
+Sight is the ability to see anything at all. Insight is the ability to see interesting things. But neither is possible without a direction. In an organisation, this direction is intent.
 
-> Data engineering, therefore, is an activity in which business intent is applied to data to create first information, then insight.
+Thus, insight is information analysed in the light of intent.
+
+> Data engineering, therefore, is an activity in which business intent is applied to data to create information—first for sight, then insight.
 
 ## Why is it engineering
 
-There are other activities besides data engineering that seek insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
+There are other activities besides data engineering that provide insight. These include staff consultation, customer feedback, and market research. In the case of government agencies, these activities include overt and covert means such as diplomacy and espionage.
 
 Data engineering distinguishes itself from other means of gaining insight through the nature of its methodology. 
 
@@ -89,7 +91,9 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 > [!NOTE]
 > **Key ideas**
 >
-> Data engineering is an activity in which business intent is applied to data to create first information, then insight.
+> The aim of data engineering is first sight, then insight.
+>
+> Data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight.
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >
