@@ -58,21 +58,11 @@ On the contrary. The principles of this book show why human guidance is critical
 
 The principles are technology-agnostic. This book applies them to Microsoft Fabric.
 
-Many of the book's core patterns need to be automated: [automated testing](../docs/quality-reliability/tests-and-assumptions/), [stage-and-merge loading](../docs/efficient-stable-pipeline/load-mechanics/), [fault tolerance](../docs/quality-reliability/fault-tolerance/), [incremental bookmarks](../docs/efficient-stable-pipeline/tracking-changes/), [dynamic measure selectors](../docs/presenting-insights/measure-of-measures/), [metadata as data](../docs/quality-reliability/quality-metadata/), and [dependency-aware load orchestration](../docs/efficient-stable-pipeline/load-orchestration/).
+Many of the book's core patterns need to be automated: [automated testing](../docs/quality-reliability/tests-and-assumptions/), [stage-and-merge loading](../docs/efficient-stable-pipeline/load-mechanics/), [fault tolerance](../docs/quality-reliability/fault-tolerance/), [incremental bookmarks](../docs/efficient-stable-pipeline/tracking-changes/), [dynamic measure selectors](../docs/presenting-insights/measure-of-measures/), [metadata as data](../docs/quality-reliability/quality-metadata/), and [dependency-aware load orchestration](../docs/efficient-stable-pipeline/load-orchestration/). These are fundamental, and data engineers should not have to hand-roll them on every project.
+
+That's why they are implemented in [Weaver](https://weaverstack.dev), an open-source framework for Microsoft Fabric.
 
 Moreover, a table is a table, whether it is loaded by SQL or by Python. Robust data engineering should not be limited to SQL transforms. Engineers loading files and tables in Python need the same guarantees.
-
-These are fundamental, and data engineers should not have to hand-roll them on every project.
-
-That's why they are implemented in [Weaver](https://weaverstack.dev), an open-source framework for Microsoft Fabric:
-
-- **Testing:** data and calculation tests in Python, SQL and DAX.
-- **Stage and merge:** a SELECT becomes a managed Warehouse table, reconciled on a declared key.
-- **Fault tolerance:** rejected rows are kept, and unusually large updates or deletes are stopped.
-- **Incremental loading:** every table and folder comes with bookmarks and update datetimes.
-- **Measure selectors:** created from standard TMDL annotations.
-- **Metadata as data:** descriptions and keys are stored as metadata tables.
-- **Orchestration:** one dependency graph across Python, SQL, semantic models and reports.
 
 <p class="pd-cta"><a class="pd-button pd-button-solid" href="https://weaverstack.dev/">Explore Weaver →</a></p>
 
