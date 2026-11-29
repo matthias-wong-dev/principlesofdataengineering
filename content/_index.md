@@ -66,13 +66,15 @@ These are fundamental, and data engineers should not have to hand-roll them on e
 
 That's why they are implemented in [Weaver](https://weaverstack.dev), an open-source framework for Microsoft Fabric:
 
-- **Testing:** data and calculation tests in Python, SQL and DAX, including unit tests of semantic model measures against independently calculated results.
-- **Stage and merge:** a SELECT becomes a managed Warehouse table, with a load procedure, staging and reconciliation on a declared key.
-- **Fault tolerance:** rejected rows are kept, unusually large updates or deletes are stopped before they reach your tables, and a failed step does not stop unrelated work.
-- **Incremental loading:** every table and folder comes with bookmarks and update datetimes, so it can handle true incremental problems.
-- **Measure selectors:** created from standard TMDL annotations, alongside shared modelling standards across semantic models.
-- **Metadata as data:** table, column and measure descriptions, primary keys and foreign keys are all stored as metadata tables.
-- **Orchestration:** one dependency graph across Python, Spark SQL, T-SQL, semantic models and reports, loaded in the right order.
+- **Testing:** data and calculation tests in Python, SQL and DAX.
+- **Stage and merge:** a SELECT becomes a managed Warehouse table, reconciled on a declared key.
+- **Fault tolerance:** rejected rows are kept, and unusually large updates or deletes are stopped.
+- **Incremental loading:** every table and folder comes with bookmarks and update datetimes.
+- **Measure selectors:** created from standard TMDL annotations.
+- **Metadata as data:** descriptions and keys are stored as metadata tables.
+- **Orchestration:** one dependency graph across Python, SQL, semantic models and reports.
+
+<p class="pd-cta"><a class="pd-button pd-button-solid" href="https://weaverstack.dev/">Explore Weaver →</a></p>
 
 ## Demonstrated on I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov
 
@@ -84,7 +86,9 @@ I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov bri
 
 From making government easy to understand through expressive entities, to dealing with breaking changes in government sources, I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov demonstrates every principle in this book.
 
-It, too, is built on Weaver, using the same AI agent skills published with this book. See [how it's built](https://ilovegov.datawithoutguessing.com/au/how-its-built/).
+It, too, is built on Weaver, using the same AI agent skills published with this book.
+
+<p class="pd-cta"><a class="pd-button pd-button-solid" href="https://ilovegov.datawithoutguessing.com/">Visit I <span class="pd-heart" aria-hidden="true">♥</span><span class="pd-visually-hidden">love</span> Gov →</a></p>
 
 ## Some ideas inside
 
