@@ -2077,6 +2077,7 @@ Visual checks are therefore not merely validation. They are part of the iterativ
 Complex business processes may require multiple storytelling dimensions.
 
 A help desk workflow may need one dimension describing escalation behaviour and another describing service-level agreement outcomes. A production process may need one dimension describing inspection outcomes and another describing manufacturing quality.
+
 ## Storytelling and the organisation {#docs-creating-information-storytelling-storytelling-and-the-organisation}
 
 Storytelling is important because correctness is not enough. A table can be accurate and still fail to show the business what happened.
