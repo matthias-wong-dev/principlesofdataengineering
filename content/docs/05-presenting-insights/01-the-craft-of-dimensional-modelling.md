@@ -8,21 +8,15 @@ weight: 2
 
 ## From information to insight
 
-Insight is information analysed in light of intent. The previous section, [Creating information](/docs/creating-information/expressiveness-and-fragment-modelling/), focused on building reusable blocks of information from data.
+The previous section, [Creating information](/docs/creating-information/expressiveness-and-fragment-modelling/), built reusable blocks of information from data. The next question is how to assemble that information into a product that business users can explore, understand, and trust.
 
-This section, **Presenting insights**, asks the next question.
-
-How should that information be assembled into a product that business users can explore, understand, and trust?
-
-Modern data engineers may present insights in a variety of ways. Yet one method has remained central: **dimensional modelling through a semantic model**.
+One method has remained central: **dimensional modelling through a semantic model**.
 
 A semantic model is one in which the business meaning of data has been resolved and organised for use, with its tables, relationships, measures, names, and descriptions arranged around the questions users ask. A dimensional model is one approach to semantic modelling. It organises information into facts, which users measure, and dimensions, which users touch to filter, group, and compare.
 
-This has only become more important with the rise of AI agents. Through AI agents, semantic models are now the source of resolved meaning and the means by which data is provided to the organisation. AI agents, acting on behalf of users, retrieve answers from the semantic model without the user ever seeing a table.
+This has only become more important with the rise of AI agents. Semantic models are now the source of resolved meaning in an organisation, and AI agents, acting on behalf of users, retrieve answers from them without the user ever seeing a table.
 
-There are many types of products that expose a semantic model to users, but one is especially important—Power BI.
-
-Power BI semantic models are especially important because they provide a free range of filtering and interaction possibilities. A data engineer needs to anticipate how users click, drag and drop, and how the model responds.
+Many products expose a semantic model to users. Power BI is especially important because it offers a free range of filtering and interaction. A data engineer needs to anticipate how users click, drag, and drop, and how the model responds.
 
 > A dimensional model in Power BI is therefore best understood as a product.
 
