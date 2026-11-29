@@ -14,7 +14,7 @@ This work must be done efficiently, reproducibly, and over sustained periods of 
 
 How does the data engineer do this effectively?
 
-This book introduces six principles of data engineering. The first two are **expressiveness** and **fragment modelling**. The two principles are:
+This book introduces the principles of data engineering. The first two are **expressiveness** and **fragment modelling**. The two principles are:
 
 > Instead of accepting garbage-in, garbage-out with raw data, add value through expressive entities.
 > 
