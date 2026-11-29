@@ -6,7 +6,7 @@ A small standalone static-site builder, published by GitHub Pages:
     python site/build.py --out public --check  # also checks every internal link
 
 - ``site/pages/*.html`` are hand-authored Jinja pages (``index.html`` is ``/``,
-  ``book.html`` is ``/book/``).
+  ``book.html`` is ``/book/``). Without ``index.html``, ``content/_index.md`` is ``/``.
 - Every chapter under ``content/docs`` (the same Markdown ``book/book.py`` reads
   for the PDF and EPUB) is rendered with ``templates/chapter.html`` at the
   ``url:`` in its front matter, so existing ``/docs/...`` links keep working.
@@ -38,6 +38,7 @@ from markdown_it import MarkdownIt
 SITE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SITE_DIR.parent
 CONTENT_DIR = REPO_ROOT / "content" / "docs"
+LANDING_SOURCE = REPO_ROOT / "content" / "_index.md"
 ROOT_STATIC_DIR = REPO_ROOT / "static"
 SITE_STATIC_DIR = SITE_DIR / "static"
 DEFAULT_BASE_URL = "https://principlesofdataengineering.org"
@@ -389,6 +390,18 @@ def build(out: Path, base_url: str) -> list[str]:
         html = env.get_template(source.name).render(**page_context(url, meta["title"], meta["description"], current_url=url))
         write_page(out, url, html)
         urls.append(url)
+
+    # The landing page: content/_index.md, unless site/pages/index.html takes "/".
+    if "/" not in urls and LANDING_SOURCE.exists():
+        _, body = split_front_matter(LANDING_SOURCE)
+        body = body.replace("](../docs/", "](/docs/")  # the Hugo home page linked relatively
+        landing_html, _ = render_chapter_markdown(body, LANDING_SOURCE, markdown)
+        meta = PAGE_META["index.html"]
+        html = env.get_template("landing.html").render(
+            **page_context("/", meta["title"], meta["description"], current_url="/", landing_html=landing_html)
+        )
+        write_page(out, "/", html)
+        urls.append("/")
 
     # Chapters.
     nav = [{"title": p.title, "chapters": [{"title": c.title, "url": c.url} for c in p.chapters]} for p in parts]
