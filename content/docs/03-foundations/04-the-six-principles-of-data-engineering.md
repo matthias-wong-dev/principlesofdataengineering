@@ -29,7 +29,7 @@ The business will often ask for the fastest and easiest outcome. This is to be e
 
 Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](/docs/foundations/what-is-data-engineering/#the-enemy-of-data-engineering).
 
-In this way, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
+Through shallow curation, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
 
 The result may look technically correct. It may even be appreciated. But it remains a substitute for real data engineering.
 
