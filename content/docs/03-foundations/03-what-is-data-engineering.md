@@ -86,7 +86,7 @@ Each step is reasonable on its own. Together, at each step the data engineer tac
 
 Shallow curation is tempting because data engineering is fluid. Easy substitutes, open-ended questions and ambiguous goals mean that the easiest way to deliver something becomes what is delivered.
 
-Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [six principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/).
+Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/).
 
 > [!NOTE]
 > **Key ideas**
@@ -97,4 +97,4 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >
-> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the six principles.
+> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the principles of data engineering.

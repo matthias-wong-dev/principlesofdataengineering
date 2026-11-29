@@ -20,14 +20,14 @@ It is underpinned by a central premise:
 
 That's why data engineering is not about moving records from point A to point B. It is to make reality legible to business.
 
-The book is organised around [six principles](../docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/):
+The book is organised around its [principles](../docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/):
 
-1. **Expressive entities**
-2. **Meaningful fragments**
-3. **Anticipate errors**
-4. **Proportionate change**
-5. **Illuminate ambiguity**
-6. **Diagnose root causes**
+- **Expressive entities**
+- **Meaningful fragments**
+- **Anticipate errors**
+- **Proportionate change**
+- **Illuminate ambiguity**
+- **Diagnose root causes**
 
 Data representations that make reality visible. Data representations that survive real systems. Data representations that stop organisations from guessing.
 
