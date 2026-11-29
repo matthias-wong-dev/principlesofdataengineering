@@ -314,7 +314,7 @@ Each step is reasonable on its own. Together, at each step the data engineer tac
 
 Shallow curation is tempting because data engineering is fluid. Easy substitutes, open-ended questions and ambiguous goals mean that the easiest way to deliver something becomes what is delivered.
 
-Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [six principles of data engineering](#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering).
+Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [principles of data engineering](#docs-foundations-the-principles-of-data-engineering).
 
 > **Key ideas.**
 >
@@ -324,13 +324,13 @@ Shallow curation cannot be overcome through better tools or technology. It is ov
 >
 > The availability of easy substitutes, the open-endedness of the search, and the ambiguity of aim define the fluid nature of data engineering.
 >
-> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the six principles.
+> The enemy of data engineering is shallow curation. It is overcome by a data engineer restless for business reality, and equipped with the principles of data engineering.
 
-## The six principles of data engineering {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering}
+## The principles of data engineering {#docs-foundations-the-principles-of-data-engineering}
 
 *The epitome of data engineering is judgement under ambiguity.*
 
-### Judgement under ambiguity {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-judgement-under-ambiguity}
+### Judgement under ambiguity {#docs-foundations-the-principles-of-data-engineering-judgement-under-ambiguity}
 
 In the chapter [What is data engineering?](#docs-foundations-what-is-data-engineering), we began with the aim of data engineering, its task, and its challenges.
 
@@ -350,7 +350,7 @@ But throughout this book, we will see that the business is not the problem.
 
 The business will often ask for the fastest and easiest outcome. This is to be expected. It is the data engineer who must decide how to respond.
 
-Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](#docs-foundations-what-is-data-engineering-the-enemy-of-data-engineering).
+Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](#docs-foundations-what-is-data-engineering-the-enemy-of-data-engineering)—taking the source data, carefully preserving all the information as-is, and presenting it to users under new names and visualisations.
 
 Through shallow curation, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
 
@@ -360,14 +360,13 @@ Real data engineering refuses easy answers that simplify the genuine complexity 
 
 This means the mark of the best data engineer is **sustained judgement under ambiguity**.
 
-### The six principles {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-the-six-principles}
+### The principles {#docs-foundations-the-principles-of-data-engineering-the-principles}
 
-The principles of data engineering can be seen in this light. This chapter introduces all six. The rest of the book develops them.
-
-The six principles are:
+The principles of data engineering can be seen in this light:
 
 - Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
 - Instead of building giant tables, create **meaningful fragments**.
+- Instead of leaving users to guess, create **affordance**.
 - Instead of stopping with what works now, **anticipate errors** that may occur.
 - Instead of wholesale response, maintain **proportionate change**.
 - Instead of waiting for clarity, **illuminate ambiguity**.
@@ -375,16 +374,16 @@ The six principles are:
 
 Instead of applying quick fixes to what is visibly wrong, the expert data engineer asks what must be right for business intent—now and into the future.
 
-The six principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
+The principles are disciplines that guard against the temptation of easy substitutes. They help the data engineer keep working until data has been shaped into information that can serve business intent.
 
 It is not a matter of fast workaround versus slow and proper. It is the difference between what gets tangled up in a mess and what remains usable under change.
 
-### The rest of the book {#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering-the-rest-of-the-book}
+### The rest of the book {#docs-foundations-the-principles-of-data-engineering-the-rest-of-the-book}
 
 Each part of the book develops the principles in turn:
 
 - [Creating information](#docs-creating-information) develops **expressive entities** and **meaningful fragments**.
-- [Presenting insights](#docs-presenting-insights) carries that information to the user. Information does not become insight until users can see it, touch it, and ask it questions.
+- [Presenting insights](#docs-presenting-insights) develops **affordance**. Information does not become insight until users can see it, touch it, and ask it questions.
 - [Quality & reliability](#docs-quality-reliability) develops **anticipate errors**.
 - [Efficient & stable pipeline](#docs-efficient-stable-pipeline) develops **proportionate change**.
 - [Judgement under ambiguity](#docs-judgement-under-ambiguity) develops **illuminate ambiguity** and diagnose the **root cause**.
@@ -399,9 +398,9 @@ The book closes with the essay [Hallmarks of quality](#docs-judgement-under-ambi
 >
 > Shallow curation, the enemy of data engineering, reproduces source data in a cleaner environment, applies stated requirements, and produces reporting tables without doing the deeper work of shaping data toward business intent.
 >
-> The six principles guard against the temptation of easy substitutes.
+> The principles guard against the temptation of easy substitutes.
 >
-> The six principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
+> The principles are **expressive entities**, **meaningful fragments**, **affordance**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
 >
 > These principles help the data engineer keep working until data has been shaped into information that can serve business intent.
 
@@ -419,7 +418,7 @@ This work must be done efficiently, reproducibly, and over sustained periods of 
 
 How does the data engineer do this effectively?
 
-This book introduces six principles of data engineering. The first two are **expressiveness** and **fragment modelling**. The two principles are:
+This book introduces the principles of data engineering. Two of them are **expressiveness** and **fragment modelling**. The two principles are:
 
 > Instead of accepting garbage-in, garbage-out with raw data, add value through expressive entities.
 >
@@ -485,7 +484,7 @@ Fragment modelling can be disorienting for an engineer used to traditional wareh
 
 > **Key ideas.**
 >
-> The first two principles of data engineering are **expressive entities** and **meaningful fragments**.
+> Two principles of data engineering are **expressive entities** and **meaningful fragments**.
 >
 > Expressiveness is the principle that data models should recognisably correspond to the business world they represent.
 >
@@ -2023,7 +2022,7 @@ This approach is **fragment modelling**.
 
 This chapter closes the section on creating information by making fragment modelling explicit. It steps back from those specific patterns and names the broader practice. It then introduces additional fragment patterns that commonly appear in real business pipelines: milestones, current-version selectors, timelines, mappings, distribution weights, and hubs.
 
-The key idea is summarised by the [second principle of data engineering](#docs-creating-information-expressiveness-and-fragment-modelling-fragment-modelling):
+The key idea is summarised by the principle [meaningful fragments](#docs-creating-information-expressiveness-and-fragment-modelling-fragment-modelling):
 
 > Instead of building giant tables, create meaningful fragments.
 
@@ -2348,7 +2347,7 @@ This is one of the hallmarks of mature data engineering: the ability to see a da
 
 > **Key ideas.**
 >
-> The second principle of data engineering—Instead of building giant tables, create meaningful fragments.
+> The principle of meaningful fragments—Instead of building giant tables, create meaningful fragments.
 >
 > A meaningful fragment is a narrow table with a specific informational purpose.
 >
@@ -2360,23 +2359,105 @@ This is one of the hallmarks of mature data engineering: the ability to see a da
 
 # Presenting insights {#docs-presenting-insights}
 
+## Affordance {#docs-presenting-insights-affordance}
+
+*Users don't read manuals.*
+
+### A concept from design {#docs-presenting-insights-affordance-a-concept-from-design}
+
+Affordance is a concept from the psychology of perception, made familiar by product design. Its idea is that a well-designed object shows how it should be used.
+
+Consider a door handle. You do not need instructions to open a door. A handle invites a pull; a flat plate invites a push. You know what to do.
+
+Or consider a lift button. You press the arrow for the direction you want, and when the lift arrives, you press the button for your floor. This can be bewildering in buildings where lifts are centrally assigned in the lobby. There are no floor buttons inside the lift, and a first-time visitor steps in looking for a way to choose a floor.
+
+The latter case is a reminder that affordance is contextual to the user. A regular visitor knows to choose the floor in the lobby. A newcomer has no such cue.
+
+The opposite of affordance is a technical manual. For many products, a manual still exists and needs to exist. But its very use can be considered a failure of design.
+
+> A product with affordance is obvious to use.
+
+### Affordance in data engineering {#docs-presenting-insights-affordance-affordance-in-data-engineering}
+
+Applied to data engineering:
+
+> A name, read together with the names around it, should be enough to prompt users what to do with the product.
+
+Consider a column called `[Valid]`. Valid for what? Valid now, or valid at creation? Does `false` mean expired, rejected, or never approved? The name gives no direction, so the user must guess. Renamed `[Is current name]`, the same column tells the user that it is a yes-or-no flag, and what a yes means.
+
+Or consider `[Last inspection date]`. Does it mean the previous inspection or the final one? A user who reads it one way will build a report on it without ever knowing they were wrong.
+
+A data product has many kinds of names: schema names, table names, column names, measure names, and folder names. Users never see them one at a time. They see them together, and they all need to be read together.
+
+Often, names work with other names to create affordance. A user who consistently sees `[Days to process]`, `[Days to arrival]`, and `[Days to approve]` learns how the family works, and comes to expect a `[Days to ...]` measure wherever a duration matters. Like the central lift lobby, the pattern only needs to be learned once.
+
+Does that mean that metadata descriptions and documentation are not necessary?
+
+Not at all. But they are subordinate to names. A name should prompt the user where to look and give the general direction. The [description](#docs-quality-reliability-quality-metadata) needs to be there to explain it.
+
+Metadata descriptions, too, are therefore organised through affordance. A description is only read when a name has led the user to it.
+
+### Affordance and expressiveness {#docs-presenting-insights-affordance-affordance-and-expressiveness}
+
+Affordance is closely related to the principle of [expressive entities](#docs-creating-information-expressiveness-and-fragment-modelling), but distinct. Expressiveness means that the data carries business meaning: its tables represent the entities the business recognises, faithfully and in reusable form. Affordance means that the product tells the user, through its names, how it is meant to be used.
+
+A model can have affordance without being expressive. A table called `Statistic`, with columns `[Statistic type]` and `[Statistic value]`, has strong affordance. The names alone invite you to sum or aggregate the values. But they say little of what any of it means.
+
+A model can be expressive without having affordance. This is most common in semantic models where a column name appears twice. If there is one `'Current employee'[Name]`, then all is well. But if there is also `'Employee'[Current name]`, then the model is asking for trouble.
+
+A model that is both expressive and has affordance is useful, and obvious to use. That is the aim of every data engineer.
+
+Affordance is the organising principle of a data product. It is also the least studied. Data engineers are trained to make data correct, and rarely to make it usable. Affordance requires standing in the user's shoes: setting aside what the engineer knows about the pipeline, and meeting the model as the newcomer meets the lift lobby.
+
+### Affordance over ontology {#docs-presenting-insights-affordance-affordance-over-ontology}
+
+A rising trend is to supplement semantic models with ontologies and knowledge graphs. The aim is to give AI agents a formal account of what things are and how they relate, so that they can reason about the data.
+
+Ontologies have their place. But at the point of use, an ontology is becoming a new kind of manual, written for machines. It sits beside the model, describing it, rather than in the model, guiding it. An AI agent that must consult an ontology to understand a column called `[Valid]` is in the same position as a person reading a manual. It may find the answer, or it may guess.
+
+If names are not clear enough to guide, users will not consult a manual, or even know which manual to consult. The outcome is inevitable. They guess.
+
+That is why the principle is:
+
+> Instead of leaving users to guess, create **affordance**.
+
+> **Key ideas.**
+>
+> Affordance is the idea that a well-designed object shows how it should be used.
+>
+> Affordance is contextual to the user.
+>
+> The opposite of affordance is a technical manual. Its very use can be considered a failure of design.
+>
+> In data engineering, a name, read together with the names around it, should be enough to prompt users what to do with the product.
+>
+> Descriptions and documentation are subordinate to names. A name gives the direction; the description explains it.
+>
+> A product with affordance is obvious to use. A model that is both expressive and has affordance is useful, and obvious to use.
+>
+> Affordance is the organising principle of a data product, and the least studied. It requires standing in the user's shoes.
+>
+> An ontology is becoming a new kind of manual, written for machines.
+>
+> Instead of leaving users to guess, create **affordance**.
+
 ## The craft of dimensional modelling {#docs-presenting-insights-the-craft-of-dimensional-modelling}
 
 *Information does not become insight until users can see it, touch it, and ask it questions.*
 
 ### From information to insight {#docs-presenting-insights-the-craft-of-dimensional-modelling-from-information-to-insight}
 
-Insight is information analysed in light of intent. The previous section, [Creating information](#docs-creating-information-expressiveness-and-fragment-modelling), focused on building reusable blocks of information from data.
+The previous section, [Creating information](#docs-creating-information-expressiveness-and-fragment-modelling), built reusable blocks of information from data. The next question is how to assemble that information into a product that business users can explore, understand, and trust.
 
-This section, **Presenting insights**, asks the next question.
+One method has remained central: **dimensional modelling through a semantic model**.
 
-How should that information be assembled into a product that business users can explore, understand, and trust?
+A semantic model is one in which the business meaning of data has been resolved and organised for use, with its tables, relationships, measures, names, and descriptions arranged around the questions users ask. A dimensional model is one approach to semantic modelling. It organises information into facts, which users measure, and dimensions, which users touch to filter, group, and compare.
 
-Modern data engineers may present insights through a variety of ways. Yet one method has remained central: **dimensional modelling**.
+This has only become more important with the rise of AI agents. Semantic models are now the source of resolved meaning in an organisation, and AI agents, acting on behalf of users, retrieve answers from them without the user ever seeing a table.
 
-In the Microsoft ecosystem, Power BI semantic models make dimensional modelling especially important because they provide the layer through which many business users interact with data.
+Many products expose a semantic model to users. Power BI is especially important because it offers a free range of filtering and interaction. A data engineer needs to anticipate how users click, drag, and drop, and how the model responds.
 
-> A dimensional model in Power BI is therefore best understood as a product interface.
+> A dimensional model in Power BI is therefore best understood as a product.
 
 ### The craft {#docs-presenting-insights-the-craft-of-dimensional-modelling-the-craft}
 
@@ -2388,9 +2469,9 @@ The central difficulty of dimensional modelling lies elsewhere.
 
 When building a pipeline, the data engineer is mainly concerned with informational value: how data can be transformed into faithful, reusable, business-relevant information. When building a dimensional model, the data engineer must also anticipate how users will think, ask, filter, drill, and otherwise use the model.
 
-The model must not only be correct. It must feel natural to use and intuitively aligned to business intent.
+The model must not only be correct. It must feel natural to use and intuitively aligned to business intent, without needing a manual to be used.
 
-This is why dimensional modelling is a craft.
+This is why dimensional modelling is a craft, and why it requires the principle of [affordance](#docs-presenting-insights-affordance).
 
 In practice, this craft appears in modelling decisions, many of which are not questions of correctness alone: which tables should be visible, which columns should be hidden, which measures should be defined, which relationships should be active, and how the model should guide the user’s attention.
 
@@ -2447,13 +2528,13 @@ Metadata also plays a key role. Descriptions should speak the business language,
 
 As a self-service data model, a Power BI model should let users drag and drop fields to get answers. For this purpose, the model should just work.
 
-If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model behaves in a way that matches expectation without requiring a heavy manual.
+If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model offers clear [affordances](#docs-presenting-insights-affordance), behaving in a way that matches expectation without requiring a heavy manual.
 
 A related issue is ambiguity. An ambiguous model gives users multiple apparent ways to get the same information, or presents the same information in ways open to interpretation.
 
 For example, ambiguity can occur when a column has been denormalised into multiple fact tables, leaving the user unsure which version to use. It can also occur when a column name such as `[Calendar date]` is too generic, making it unclear which business date the column refers to.
 
-An unambiguous model gives the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
+An unambiguous model affords the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
 
 #### Anticipate questions {#docs-presenting-insights-a-good-dimensional-model-anticipate-questions}
 
@@ -2675,7 +2756,7 @@ This is the main problem with degenerate dimensions. They may work technically, 
 
 For this chapter, we stick with the simpler view of dimensions as tables.
 
-But the wider principle is more general. A dimension is not merely a lookup table. It is anything in the model the user interacts with to produce an effect.
+But the wider principle is more general. A dimension is not merely a lookup table. It is any [affordance](#docs-presenting-insights-affordance) in the model that the user interacts with to produce an effect.
 
 In more advanced scenarios, a dimension may function more like a button than a filter. The user clicks or selects it, and the model responds. The fact tables contain the ingredients that make the response possible.
 
@@ -3188,7 +3269,7 @@ That is not enough.
 
 > A self-service model is not a puzzle for the user to solve.
 
-The user should not have to discover the one valid route through the model. They should be able to approach the model from different directions—starting with a date, a product, an ID, a measure, or a business process—and still receive sensible results at each step.
+The user should not have to discover the one valid route through the model. A good model [affords](#docs-presenting-insights-affordance) many routes, so that the user can approach it from different directions—starting with a date, a product, an ID, a measure, or a business process—and still receive sensible results at each step.
 
 The data engineer’s task is therefore not only to make the correct answer possible. It is to anticipate how users will try to reach that answer. More generally, it is to anticipate what buttons the user will click, and what effects the model should produce.
 
@@ -4177,7 +4258,7 @@ A technical measure such as `[_Employee count]` and `[_Employee count end of per
 
 ##### Names {#docs-presenting-insights-designing-measures-names}
 
-Measure names should be explicit, grammatical, and able to stand alone.
+Measure names should be explicit, grammatical, and able to stand alone, because the name is often the measure's only [affordance](#docs-presenting-insights-affordance).
 
 Measures can be dragged anywhere on the canvas. Their names should carry enough context to remain meaningful outside their original folder or visual.
 
@@ -4745,7 +4826,7 @@ This chapter extends that idea.
 
 When the measures themselves have dimensional structure, that structure should be modelled.
 
-The main idea is that a family of measures may have business dimensions of its own. Measures may vary by process stage, metric type, or reporting perspective. If these dimensions exist only inside measure names, the structure is hidden from the model.
+The main idea is that a family of measures may have business dimensions of its own. Measures may vary by process stage, metric type, or reporting perspective. If these dimensions exist only inside measure names, the structure is hidden from the model, and the user loses the [affordance](#docs-presenting-insights-affordance) of slicing by it.
 
 A measure of measures makes this structure explicit.
 
@@ -5657,9 +5738,9 @@ When both are available, users can use the product without second-guessing. Thus
 | Quality | Does this data product represent the business reality well enough for the decision? | “This does not match the world I know.” |
 | Reliability | Does the pipeline consistently produce the data product without hidden breakage? | “This number might be broken.” |
 
-### The third principle: anticipate errors {#docs-quality-reliability-the-foundations-of-trust-the-third-principle-anticipate-errors}
+### Anticipate errors {#docs-quality-reliability-the-foundations-of-trust-anticipate-errors}
 
-This section introduces the third principle of data engineering: anticipate errors.
+This section introduces the principle **anticipate errors**.
 
 This principle follows from the nature of quality and reliability. Data is an imperfect projection of complex reality, and pipelines are mechanical systems that operate in a changing world.
 
@@ -5667,7 +5748,7 @@ Because of these changes, a trustworthy data product cannot depend on everything
 
 > **Key ideas.**
 >
-> The third principle of data engineering is to **anticipate errors**.
+> One principle of data engineering is to **anticipate errors**.
 >
 > Trust is produced when a data product is fit for decision.
 >
@@ -5711,7 +5792,7 @@ Without good names, artefacts become unrecognisable. Without descriptions, artef
 
 ### Names answer: what is this thing? {#docs-quality-reliability-quality-metadata-names-answer-what-is-this-thing}
 
-Names make artefacts recognisable.
+Names make artefacts recognisable, and they are the principal source of [affordance](#docs-presenting-insights-affordance) in a data product.
 
 A table, column, measure, calculation group, or display folder may be technically visible but still unrecognisable in business terms. If a user cannot recognise what business thing an artefact represents, the artefact cannot be used.
 
@@ -6753,7 +6834,7 @@ Useful drift statistics may include:
 
 A data product is not trustworthy merely because it is correct today. It is trustworthy when users are not caught unawares by eventual failures.
 
-This is the third principle of data engineering:
+This is a principle of data engineering:
 
 > Instead of stopping with what works now, anticipate errors that may occur.
 
@@ -7202,7 +7283,7 @@ New engineers naturally spend more time choosing patterns and building their imp
 >
 > Data engineering is not only building the transformation that works. It is building the means by which failure becomes visible.
 >
-> The third principle of data engineering is to **anticipate errors**.
+> One principle of data engineering is to **anticipate errors**.
 >
 > Tests check the same result in two independent ways.
 >
@@ -7236,7 +7317,7 @@ For this reason, fault tolerance requires judgement. Some errors should abort a 
 
 This is fault tolerance.
 
-Fault tolerance is therefore an extension of the third principle of data engineering: anticipate errors.
+Fault tolerance is therefore an extension of the principle **anticipate errors**.
 
 This chapter introduces three common fault patterns:
 
@@ -7498,7 +7579,7 @@ This chapter introduces efficiency and stability as two disciplines for preservi
 | Efficiency | Is the pipeline doing more computational work than the information change requires? |
 | Stability | Is the data world changing in proportion to the business world? |
 
-This is also the fourth principle of data engineering:
+This is also a principle of data engineering:
 
 > Instead of wholesale response, maintain proportionate change.
 
@@ -7567,7 +7648,7 @@ The chapters in **Efficiency & stability** explore how to build pipelines that a
 
 > **Key ideas.**
 >
-> The fourth principle of data engineering is **proportionate change**.
+> One principle of data engineering is **proportionate change**.
 >
 > Informational efficiency means processing only the information needed to reflect real-world change.
 >
@@ -10447,7 +10528,7 @@ The world is not so straightforward. The most difficult part of a data project i
 
 Instead, in a successful project, the delivery team guides stakeholders to express their intent, then works together to explore the data in light of that business intent. Through this process, stakeholders uncover what they need to see from the data to achieve business outcomes. These discovered needs—not an initial list—are the real requirements.
 
-The fifth principle of data engineering is therefore:
+A principle of data engineering is therefore:
 > Instead of waiting for clarity, **illuminate ambiguity**.
 
 In stakeholder work, this means guiding stakeholders through ambiguity until unclear needs become shared understanding.
@@ -10720,7 +10801,7 @@ The seven engagement principles capture hard-earned wisdom for facilitating thes
 >
 > The delivery team should guide stakeholders through ambiguity until unclear needs become shared understanding.
 >
-> > The fifth principle of data engineering is **illuminate ambiguity**.
+> > One principle of data engineering is **illuminate ambiguity**.
 >
 > The seven engagement principles are:
 >
@@ -11004,7 +11085,7 @@ AI agents can now write pipelines, queries, tests, and semantic models in minute
 
 This changes the speed of implementation. It does not change the nature of the work.
 
-As [The six principles of data engineering](#docs-judgement-under-ambiguity-the-six-principles-of-data-engineering) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
+As [The principles of data engineering](#docs-foundations-the-principles-of-data-engineering) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
 
 It does not need to be told, more often, to "double-check its work". It needs to be steered: given the same judgement this book asks of the data engineer, and placed in a way of working where that judgement is applied and checked.
 
@@ -11074,7 +11155,7 @@ Because the architect is separate from the author and reviewer, it can hold the 
 
 The **author** owns the implementation. Its aim is to create a useful model of the business, not a cleaned copy of the source data. Its instructions state the standard up front: an implementation is not justified because it works. It is justified because, in light of the business intent, the author cannot identify a better way to achieve the same purpose.
 
-The author works by the six principles, with an index in the skill file pointing to the relevant chapters for specific problems and patterns.
+The author works by the principles of data engineering, with an index in the skill file pointing to the relevant chapters for specific problems and patterns.
 
 By default, the author would still write source-in, source-out, defensive code. The review is where this is corrected.
 
@@ -11174,7 +11255,7 @@ But the data engineer is redundant only if data engineering is writing code to m
 
 It is not. As [What is data engineering?](#docs-foundations-what-is-data-engineering) set out at the start of this book, data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight. Code is how that work is expressed. It was never the work itself.
 
-This is why the book has focused on principles rather than tools. **Expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause** were true before AI agents, and they remain true now.
+This is why the book has focused on principles rather than tools. **Expressive entities**, **meaningful fragments**, **affordance**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause** were true before AI agents, and they remain true now.
 
 Coupled with AI agents, a modern data engineer can do far more than before. One engineer can explore several designs, build them in parallel, and have each checked independently, in the time it once took to build one.
 
@@ -11224,7 +11305,7 @@ What follows is a framework for troubleshooting failures. This explicit framewor
 
 But a production failure is only the clearest instance of a wider discipline. It is a moment when the engineer’s judgement is tested under pressure. In practice, all data engineering involves the same movement: seeing where and how the recorded data became misaligned with business intent, and then deciding where to intervene.
 
-The sixth and final principle of data engineering is this:
+This is a principle of data engineering:
 
 > Instead of stopping at the symptoms, diagnose the root cause.
 
@@ -11402,7 +11483,7 @@ Most importantly, the framework is not only for time-sensitive production failur
 
 > **Key ideas.**
 >
-> The sixth principle of data engineering is diagnose the root cause.
+> One principle of data engineering is to diagnose the root cause.
 >
 > Data engineering is reconstructive because data begins as a fragment of reality captured by process.
 >
