@@ -18,6 +18,8 @@ The latter case is a reminder that affordance is contextual to the user. A regul
 
 The opposite of affordance is a technical manual. For many products, a manual still exists and needs to exist. But its very use can be considered a failure of design.
 
+> A product with affordance is obvious to use.
+
 ## Affordance in data engineering
 
 Applied to data engineering:
@@ -44,7 +46,7 @@ Affordance is closely related to the principle of [expressive entities](/docs/cr
 
 A model can have affordance without being expressive. A table called `Statistic`, with columns `[Statistic type]` and `[Statistic value]`, has strong affordance. The names alone invite you to sum or aggregate the values. But they say little of what any of it means.
 
-A model can be expressive without having affordance. A table called `Employee history`, with `[Valid from]` and `[Valid to]` on every row, faithfully records every change to every employee. But a user who counts its rows counts versions, not people, and nothing in the names tells them to filter to the current version first.
+A model can be expressive without having affordance. This is most common in semantic models where a column name appears twice. If there is one `'Current employee'[Name]`, then all is well. But if there is also `'Employee'[Current name]`, then the model is asking for trouble.
 
 A model that is both expressive and has affordance is useful, and obvious to use. That is the aim of every data engineer.
 
@@ -55,8 +57,6 @@ Affordance is the organising principle of a data product. It is also the least s
 A rising trend is to supplement semantic models with ontologies and knowledge graphs. The aim is to give AI agents a formal account of what things are and how they relate, so that they can reason about the data.
 
 Ontologies have their place. But at the point of use, an ontology is becoming a new kind of manual, written for machines. It sits beside the model, describing it, rather than in the model, guiding it. An AI agent that must consult an ontology to understand a column called `[Valid]` is in the same position as a person reading a manual. It may find the answer, or it may guess.
-
-Through an ontology, the user learns what things are. Through affordance, the user sees what to do. When the names already carry meaning and direction, an ontology has little left to explain.
 
 If names are not clear enough to guide, users will not consult a manual, or even know which manual to consult. The outcome is inevitable. They guess.
 
@@ -77,10 +77,10 @@ That is why the principle is:
 >
 > Descriptions and documentation are subordinate to names. A name gives the direction; the description explains it.
 >
-> A model with affordance is obvious to use. A model that is both expressive and has affordance is useful, and obvious to use.
+> A product with affordance is obvious to use. A model that is both expressive and has affordance is useful, and obvious to use.
 >
 > Affordance is the organising principle of a data product, and the least studied. It requires standing in the user's shoes.
 >
-> An ontology is becoming a new kind of manual, written for machines. When names carry meaning and direction, an ontology has little left to explain.
+> An ontology is becoming a new kind of manual, written for machines.
 >
 > Instead of leaving users to guess, create **affordance**.
