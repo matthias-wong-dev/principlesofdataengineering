@@ -27,7 +27,7 @@ But throughout this book, we will see that the business is not the problem.
 
 The business will often ask for the fastest and easiest outcome. This is to be expected. It is the data engineer who must decide how to respond.
 
-Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](/docs/foundations/what-is-data-engineering/#the-enemy-of-data-engineering).
+Many data engineers, new or experienced, respond through the enemy of data engineering: [shallow curation](/docs/foundations/what-is-data-engineering/#the-enemy-of-data-engineering)—taking the source data, carefully preserving all the information as-is, and presenting it to users under new names and visualisations.
 
 Through shallow curation, a data engineer can reproduce source data in a cleaner environment, build reporting tables, refresh dashboards, and fix visible errors while still avoiding the deeper work.
 
@@ -39,9 +39,7 @@ This means the mark of the best data engineer is **sustained judgement under amb
 
 ## The principles
 
-The principles of data engineering can be seen in this light. This chapter introduces them. The rest of the book develops them.
-
-The principles are:
+The principles of data engineering can be seen in this light:
 
 - Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
 - Instead of building giant tables, create **meaningful fragments**.
