@@ -13,7 +13,7 @@ AI agents can now write pipelines, queries, tests, and semantic models in minute
 
 This changes the speed of implementation. It does not change the nature of the work.
 
-As [The principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
+As [The principles of data engineering](/docs/foundations/the-principles-of-data-engineering/) explains, the data engineer's greatest enemy is the willingness to provide easy substitutes. An agent has that willingness without limit.
 
 It does not need to be told, more often, to "double-check its work". It needs to be steered: given the same judgement this book asks of the data engineer, and placed in a way of working where that judgement is applied and checked.
 

@@ -20,7 +20,7 @@ It is underpinned by a central premise:
 
 That's why data engineering is not about moving records from point A to point B. It is to make reality legible to business.
 
-The book is organised around its [principles](../docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/):
+The book is organised around its [principles](../docs/foundations/the-principles-of-data-engineering/):
 
 - **Expressive entities**
 - **Meaningful fragments**
