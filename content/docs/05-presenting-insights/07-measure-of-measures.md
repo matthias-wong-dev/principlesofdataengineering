@@ -15,7 +15,7 @@ This chapter extends that idea.
 
 When the measures themselves have dimensional structure, that structure should be modelled.
 
-The main idea is that a family of measures may have business dimensions of its own. Measures may vary by process stage, metric type, or reporting perspective. If these dimensions exist only inside measure names, the structure is hidden from the model.
+The main idea is that a family of measures may have business dimensions of its own. Measures may vary by process stage, metric type, or reporting perspective. If these dimensions exist only inside measure names, the structure is hidden from the model, and the user loses the [affordance](/docs/presenting-insights/affordance/) of slicing by it.
 
 A measure of measures makes this structure explicit.
 

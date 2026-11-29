@@ -44,9 +44,9 @@ When both are available, users can use the product without second-guessing. Thus
 | Reliability | Does the pipeline consistently produce the data product without hidden breakage? | “This number might be broken.” |
 
 
-## The third principle: anticipate errors
+## Anticipate errors
 
-This section introduces the third principle of data engineering: anticipate errors.
+This section introduces the principle **anticipate errors**.
 
 This principle follows from the nature of quality and reliability. Data is an imperfect projection of complex reality, and pipelines are mechanical systems that operate in a changing world. 
 
@@ -57,7 +57,7 @@ Because of these changes, a trustworthy data product cannot depend on everything
 
 > [!NOTE]
 > **Key ideas**
-> The third principle of data engineering is to **anticipate errors**.
+> One principle of data engineering is to **anticipate errors**.
 >
 > Trust is produced when a data product is fit for decision.
 >

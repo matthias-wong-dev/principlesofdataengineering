@@ -44,13 +44,13 @@ Metadata also plays a key role. Descriptions should speak the business language,
 
 As a self-service data model, a Power BI model should let users drag and drop fields to get answers. For this purpose, the model should just work.
 
-If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model behaves in a way that matches expectation without requiring a heavy manual.
+If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model offers clear [affordances](/docs/presenting-insights/affordance/), behaving in a way that matches expectation without requiring a heavy manual.
 
 A related issue is ambiguity. An ambiguous model gives users multiple apparent ways to get the same information, or presents the same information in ways open to interpretation.
 
 For example, ambiguity can occur when a column has been denormalised into multiple fact tables, leaving the user unsure which version to use. It can also occur when a column name such as `[Calendar date]` is too generic, making it unclear which business date the column refers to.
 
-An unambiguous model gives the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
+An unambiguous model affords the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
 
 ### Anticipate questions
 

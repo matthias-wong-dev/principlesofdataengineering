@@ -36,7 +36,7 @@ Without good names, artefacts become unrecognisable. Without descriptions, artef
 
 ## Names answer: what is this thing?
 
-Names make artefacts recognisable.
+Names make artefacts recognisable, and they are the principal source of [affordance](/docs/presenting-insights/affordance/) in a data product.
 
 A table, column, measure, calculation group, or display folder may be technically visible but still unrecognisable in business terms. If a user cannot recognise what business thing an artefact represents, the artefact cannot be used. 
 
