@@ -3,7 +3,7 @@ title: The craft of dimensional modelling
 url: /docs/presenting-insights/the-craft-of-dimensional-modelling/
 description: Learn dimensional modelling in Power BI and how to turn reusable data into analytical models business users can understand, explore, and trust.
 lede: Information does not become insight until users can see it, touch it, and ask it questions.
-weight: 1
+weight: 2
 ---
 
 ## From information to insight
@@ -31,6 +31,8 @@ The central difficulty of dimensional modelling lies elsewhere.
 When building a pipeline, the data engineer is mainly concerned with informational value: how data can be transformed into faithful, reusable, business-relevant information. When building a dimensional model, the data engineer must also anticipate how users will think, ask, filter, drill, and otherwise use the model.
 
 The model must not only be correct. It must feel natural to use and intuitively aligned to business intent.
+
+A dimensional model should not need a manual to be used. That is the principle of [affordance](/docs/presenting-insights/affordance/).
 
 This is why dimensional modelling is a craft.
 

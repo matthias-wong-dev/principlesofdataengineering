@@ -3,7 +3,7 @@ title: Designing measures
 url: /docs/presenting-insights/designing-measures/
 description: Learn how to design Power BI measures that compress fact-table content into business meaning and re-express it through user-selected dimensions.
 lede: Measures compress facts into business meaning, then unpack that meaning in user context.
-weight: 5
+weight: 6
 # draft: true
 ---
 
@@ -93,7 +93,7 @@ A technical measure such as `[_Employee count]` and `[_Employee count end of per
 
 #### Names
 
-Measure names should be explicit, grammatical, and able to stand alone.
+Measure names should be explicit, grammatical, and able to stand alone, because the name is often the measure's only [affordance](/docs/presenting-insights/affordance/).
 
 Measures can be dragged anywhere on the canvas. Their names should carry enough context to remain meaningful outside their original folder or visual.
 

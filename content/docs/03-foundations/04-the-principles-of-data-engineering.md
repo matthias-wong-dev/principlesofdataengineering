@@ -45,6 +45,7 @@ The principles of data engineering can be seen in this light:
 
 - Instead of garbage-in-garbage-out with raw data, add value through **expressive entities**.
 - Instead of building giant tables, create **meaningful fragments**.
+- Instead of leaving users to guess, create **affordance**.
 - Instead of stopping with what works now, **anticipate errors** that may occur.
 - Instead of wholesale response, maintain **proportionate change**.
 - Instead of waiting for clarity, **illuminate ambiguity**.
@@ -61,7 +62,7 @@ It is not a matter of fast workaround versus slow and proper. It is the differen
 Each part of the book develops the principles in turn:
 
 - [Creating information](/docs/creating-information/) develops **expressive entities** and **meaningful fragments**.
-- [Presenting insights](/docs/presenting-insights/) carries that information to the user. Information does not become insight until users can see it, touch it, and ask it questions.
+- [Presenting insights](/docs/presenting-insights/) develops **affordance**. Information does not become insight until users can see it, touch it, and ask it questions.
 - [Quality & reliability](/docs/quality-reliability/) develops **anticipate errors**.
 - [Efficient & stable pipeline](/docs/efficient-stable-pipeline/) develops **proportionate change**.
 - [Judgement under ambiguity](/docs/judgement-under-ambiguity/) develops **illuminate ambiguity** and diagnose the **root cause**.
@@ -79,6 +80,6 @@ The book closes with the essay [Hallmarks of quality](/docs/judgement-under-ambi
 >
 > The principles guard against the temptation of easy substitutes.
 >
-> The principles are **expressive entities**, **meaningful fragments**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
+> The principles are **expressive entities**, **meaningful fragments**, **affordance**, **anticipate errors**, **proportionate change**, **illuminate ambiguity**, and **root cause**.
 >
 > These principles help the data engineer keep working until data has been shaped into information that can serve business intent.

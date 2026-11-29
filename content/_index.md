@@ -24,6 +24,7 @@ The book is organised around its [principles](../docs/foundations/the-principles
 
 - **Expressive entities**
 - **Meaningful fragments**
+- **Create affordance**
 - **Anticipate errors**
 - **Proportionate change**
 - **Illuminate ambiguity**

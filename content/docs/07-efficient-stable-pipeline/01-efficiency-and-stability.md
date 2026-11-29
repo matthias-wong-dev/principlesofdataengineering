@@ -20,7 +20,7 @@ This chapter introduces efficiency and stability as two disciplines for preservi
 | Efficiency | Is the pipeline doing more computational work than the information change requires? |
 | Stability | Is the data world changing in proportion to the business world? |
 
-This is also the fourth principle of data engineering:
+This is also a principle of data engineering:
 
 > Instead of wholesale response, maintain proportionate change.
 
@@ -91,7 +91,7 @@ The chapters in **Efficiency & stability** explore how to build pipelines that a
 > [!NOTE]
 > **Key ideas**
 >
-> The fourth principle of data engineering is **proportionate change**.
+> One principle of data engineering is **proportionate change**.
 >
 > Informational efficiency means processing only the information needed to reflect real-world change.
 >
