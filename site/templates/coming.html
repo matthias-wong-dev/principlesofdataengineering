@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{#- A page for an essay that is still being written. The essay replaces it at the same URL. -#}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-book-hero">
+    <div class="pd-label">Essay · Coming</div>
+    <h1>{% block heading %}{% endblock %}</h1>
+    <p class="pd-book-sub">{% block summary %}{% endblock %}</p>
+    <div class="pd-book-intro">
+      <p style="margin:0">This essay is being written. Meanwhile, start with the opening essay, <a href="/docs/foundations/unglamorous-data/">Unglamorous data</a>, or read <a href="/book/">the book</a>.</p>
+      {% block more %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

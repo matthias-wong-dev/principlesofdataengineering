@@ -30,7 +30,7 @@
       {% endfor %}
     </details>
 
-    <div class="pd-kicker" data-pagefind-meta="part:{{ part.title }}"><span>{{ part.title }}</span><span class="pd-kicker-sep">/</span><span>Chapter {{ chapter_number }}</span></div>
+    <div class="pd-kicker" data-pagefind-meta="part:{{ part.title }}"><span>{{ part.title }}</span><span class="pd-kicker-sep">/</span><span>{{ chapter.label or "Chapter %d" % chapter_number }}</span></div>
     <h1 class="pd-chapter-title" data-pagefind-meta="title">{{ chapter.title }}</h1>
     {% if chapter.lede %}<p class="pd-lede">{{ chapter.lede }}</p>{% endif %}
     <div class="pd-rule"></div>

@@ -3,50 +3,43 @@
 {% block content %}
 <div class="pd-wrap">
   <section class="pd-hero">
-    <svg class="pd-geo" aria-hidden="true" width="440" height="440" viewBox="0 0 440 440" fill="none" stroke="#092858">
-      <circle class="s" pathLength="1" cx="220" cy="220" r="200" stroke-width="1" style="animation-delay:.2s"></circle>
-      <line class="s" pathLength="1" x1="20" y1="220" x2="420" y2="220" stroke="#A8BCD9" stroke-width="1" style="animation-delay:1s"></line>
-      <line class="s" pathLength="1" x1="220" y1="20" x2="220" y2="420" stroke="#A8BCD9" stroke-width="1" style="animation-delay:1.1s"></line>
-      <rect class="s f" pathLength="1" x="96" y="92" width="96" height="72" fill="#DCE6EE" stroke-width="1.25" style="animation-delay:1.6s"></rect>
-      <rect class="s f" pathLength="1" x="248" y="140" width="64" height="112" fill="#DCE6EE" stroke-width="1.25" style="animation-delay:1.9s"></rect>
-      <rect class="s f" pathLength="1" x="120" y="252" width="140" height="56" fill="#DCE6EE" stroke-width="1.25" style="animation-delay:2.2s"></rect>
-      <rect class="s f" pathLength="1" x="284" y="292" width="48" height="48" fill="#092858" stroke-width="1.25" style="animation-delay:2.6s"></rect>
-    </svg>
+    {% include "_geometry.svg" %}
 
-    <div class="pd-label pd-in" style="animation-delay:.2s">Principles of Data Engineering</div>
-    <h1 class="pd-in" style="animation-delay:.5s">Data engineering needs a theory and a contract.</h1>
+    <div class="pd-label">Principles of Data Engineering</div>
+    <h1>Data engineering needs a theory and a contract.</h1>
     <div class="pd-rule"></div>
 
     <div class="pd-manifesto">
-      <p class="pd-in" style="animation-delay:1.6s">Data engineering grew out of databases and software engineering. For the past decade it has advanced through technology. Along the way, it never acquired a theoretical foundation.</p>
-      <p class="pd-in" style="animation-delay:2s;margin-bottom:16px">It still cannot answer its most basic questions.</p>
-      <div class="pd-questions pd-in" style="animation-delay:2.3s">
+      <p>Data engineering grew out of databases and software engineering. For the past decade it has advanced through technology. Along the way, it never acquired a theoretical foundation.</p>
+      <p style="margin-bottom:16px">It still cannot answer its most basic questions.</p>
+      <div class="pd-questions">
         <p>What is data?</p>
         <p>What is it for?</p>
         <p>What makes one pipeline better than another, beyond the fact that it runs?</p>
         <p>What is a data engineer for, when anyone can ask the business question and AI can write the code?</p>
       </div>
-      <p class="pd-in" style="animation-delay:2.8s;margin-bottom:12px">And we are starting to pay the price.</p>
-      <ul class="pd-price pd-in" style="animation-delay:3.1s">
-        <li>The same merges, keys and bookmarks are rebuilt by hand in every organisation.</li>
-        <li>Engineering standards stop at SQL, as if Python were exempt.</li>
+      <p style="margin-bottom:12px">And we are starting to pay the price.</p>
+      <ul class="pd-price">
+        <li>Engineering standards stop at SQL, as if Python were somehow different.</li>
+        <li>Every data team rebuilds the same plumbing, and gets it subtly wrong in its own way.</li>
         <li>Businesses continue to ask why they are paying so much for so little.</li>
         <li>And AI can now build pipelines faster than anyone can ask what the data means.</li>
       </ul>
-      <p class="pd-in" style="animation-delay:3.6s">The next decade does not need more tools. <strong>It needs a theoretical foundation: a way of understanding that connects what we are trying to do with what we are actually doing.</strong> One that goes beneath technology, back to first principles.</p>
-      <p class="pd-in" style="animation-delay:4s;margin-bottom:14px">It begins with a definition of data:</p>
-      <p class="pd-definition pd-in" style="animation-delay:4.4s">Data is a fragment of reality captured by process.</p>
-      <p class="pd-in" style="animation-delay:4.8s">And a contract for how data enters systems.</p>
-      <p class="pd-in" style="animation-delay:5.2s;margin:0">This is Principles of Data Engineering.</p>
+      <p>The next decade does not need more tools. <strong>It needs a theoretical foundation: a way of understanding that connects what we are trying to do with what we are actually doing.</strong> One that goes beneath technology, back to first principles.</p>
+      <p style="margin-bottom:14px">It begins with a definition of data:</p>
+      <p class="pd-definition">Data is a fragment of reality captured by process.</p>
+      <p style="margin-bottom:14px">And a contract for how data enters systems:</p>
+      <p class="pd-definition">Declare the keys, and the plumbing should come for free, in any language.</p>
+      <p style="margin:0">This is Principles of Data Engineering.</p>
     </div>
   </section>
 
-  <section aria-label="Start here" class="pd-in" style="animation-delay:5.5s;padding:24px 0 96px">
+  <section aria-label="Start here" style="padding:24px 0 96px">
     <div class="pd-cards">
-      <a class="pd-card" href="#"><span class="pd-label">01 · Coming</span><h3>What’s wrong with modern data engineering</h3><p>Four problems the last decade left behind.</p></a>
-      <a class="pd-card" href="#"><span class="pd-label">02 · Coming</span><h3>Towards a theory of data engineering</h3><p><em>Data is a fragment of reality captured by process.</em></p></a>
+      <a class="pd-card" href="/problems/"><span class="pd-label">01 · Coming</span><h3>What’s wrong with modern data engineering</h3><p>Four problems the last decade left behind.</p></a>
+      <a class="pd-card" href="/theory/"><span class="pd-label">02 · Coming</span><h3>Towards a theory of data engineering</h3><p><em>Data is a fragment of reality captured by process.</em></p></a>
       <a class="pd-card" href="/book/"><span class="pd-label">03 · Read online</span><h3>The book</h3><p>The theory worked through in practice. Online, PDF and ePub.</p></a>
-      <a class="pd-card" href="#"><span class="pd-label">04 · Coming</span><h3>The data engineering contract</h3><p>What every runtime should provide, in any language. A table is a table.</p></a>
+      <a class="pd-card" href="/contract/"><span class="pd-label">04 · Coming</span><h3>The data engineering contract</h3><p>What every runtime should provide, in any language. A table is a table.</p></a>
       <a class="pd-card" href="https://weaverstack.dev/"><span class="pd-label">05 · Open source</span><h3>Open-source implementation</h3><p>The contract, implemented, and the work still to do across platforms.</p></a>
     </div>
   </section>

@@ -42,7 +42,9 @@ ROOT_STATIC_DIR = REPO_ROOT / "static"
 SITE_STATIC_DIR = SITE_DIR / "static"
 DEFAULT_BASE_URL = "https://principlesofdataengineering.org"
 
-SHORTCODE_LINE_RE = re.compile(r"^\s*\{\{<\s*/?\s*svg\s*>\}\}\s*$", re.MULTILINE)
+SVG_BLOCK_RE = re.compile(r"^\s*\{\{<\s*svg\s*>\}\}\s*$(.*?)^\s*\{\{<\s*/\s*svg\s*>\}\}\s*$", re.MULTILINE | re.DOTALL)
+SVG_PLACEHOLDER = "<!--pd-svg-{}-->"
+ALERT_RE = re.compile(r"^\[!([A-Za-z]+)\]\s*$")
 ANY_SHORTCODE_RE = re.compile(r"\{\{[<%].*?[%>]\}\}")
 CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
 
@@ -54,6 +56,18 @@ PAGE_META = {
     "search.html": {
         "title": "Search • Principles of Data Engineering",
         "description": "Search Principles of Data Engineering.",
+    },
+    "problems.html": {
+        "title": "What’s wrong with modern data engineering • Principles of Data Engineering",
+        "description": "Four problems the last decade left behind.",
+    },
+    "theory.html": {
+        "title": "Towards a theory of data engineering • Principles of Data Engineering",
+        "description": "Data is a fragment of reality captured by process.",
+    },
+    "contract.html": {
+        "title": "The data engineering contract • Principles of Data Engineering",
+        "description": "What every runtime should provide, in any language. A table is a table.",
     },
     "book.html": {
         "title": "The book • Principles of Data Engineering",
@@ -76,6 +90,7 @@ class Chapter:
     description: str
     source: Path
     body: str
+    label: str = ""
     part: "Part | None" = None
     html: str = ""
     toc: list[dict[str, str]] = field(default_factory=list)
@@ -140,6 +155,7 @@ def load_book(content_dir: Path = CONTENT_DIR) -> list[Part]:
                 lede=str(meta.get("lede", "")),
                 description=str(meta.get("description", meta.get("lede", ""))),
                 source=path,
+                label=str(meta.get("label", "")),
                 body=body,
                 part=part,
             )
@@ -209,12 +225,38 @@ def heading_ids_rule(state: Any) -> None:
         token.attrSet("id", anchor)
 
 
+def alerts_rule(state: Any) -> None:
+    """``> [!NOTE]`` blockquotes (GitHub/Hugo alert syntax) become ``<blockquote class="pd-note">``."""
+
+    tokens = state.tokens
+    for index, token in enumerate(tokens):
+        if token.type != "blockquote_open" or index + 2 >= len(tokens):
+            continue
+        para, inline = tokens[index + 1], tokens[index + 2]
+        if para.type != "paragraph_open" or inline.type != "inline" or not inline.children:
+            continue
+        first = inline.children[0]
+        match = ALERT_RE.match(first.content) if first.type == "text" else None
+        if not match:
+            continue
+        kind = match.group(1).lower()
+        token.attrSet("class", f"pd-note pd-note-{kind}")
+        rest = inline.children[1:]
+        if rest and rest[0].type in ("softbreak", "hardbreak"):
+            rest = rest[1:]
+        inline.children = rest
+        inline.content = inline.content.split("\n", 1)[1] if "\n" in inline.content else ""
+        if not rest:  # the marker was a paragraph of its own
+            para.hidden = tokens[index + 3].hidden = True
+
+
 def markdown_renderer() -> MarkdownIt:
     markdown = MarkdownIt(
         "commonmark",
         {"html": True, "linkify": False, "typographer": True},
     ).enable(["table", "strikethrough", "replacements", "smartquotes"])
     markdown.core.ruler.push("hugo_heading_ids", heading_ids_rule)
+    markdown.core.ruler.push("alerts", alerts_rule)
     markdown.add_render_rule("fence", render_fence)
     return markdown
 
@@ -232,7 +274,15 @@ def render_fence(renderer: Any, tokens: list[Any], idx: int, options: Any, env: 
 
 
 def render_chapter_markdown(body: str, source: Path, markdown: MarkdownIt) -> tuple[str, list[dict[str, str]]]:
-    body = SHORTCODE_LINE_RE.sub("", body)
+    # Inline SVG figures are set aside before parsing: a blank line inside one would
+    # otherwise end the HTML block and turn the rest of the figure into Markdown.
+    figures: list[str] = []
+
+    def set_aside(match: re.Match[str]) -> str:
+        figures.append(match.group(1).strip())
+        return f"\n{SVG_PLACEHOLDER.format(len(figures) - 1)}\n"
+
+    body = SVG_BLOCK_RE.sub(set_aside, body)
     leftover = ANY_SHORTCODE_RE.search(body)
     if leftover:
         raise ValueError(f"{source} contains an unsupported Hugo shortcode {leftover.group(0)}")
@@ -244,6 +294,8 @@ def render_chapter_markdown(body: str, source: Path, markdown: MarkdownIt) -> tu
             toc.append({"id": token.attrGet("id"), "title": tokens[index + 1].content.strip()})
     html = markdown.renderer.render(tokens, markdown.options, {})
     html = html.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
+    for number, svg in enumerate(figures):
+        html = html.replace(SVG_PLACEHOLDER.format(number), f'<div class="pd-figure">{svg}</div>')
     return html, toc
 
 
@@ -330,7 +382,7 @@ def build(out: Path, base_url: str) -> list[str]:
     for source in sorted((SITE_DIR / "pages").glob("*.html")):
         url = "/" if source.name == "index.html" else f"/{source.stem}/"
         meta = PAGE_META.get(source.name, {"title": "Principles of Data Engineering", "description": ""})
-        html = env.get_template(source.name).render(**page_context(url, meta["title"], meta["description"]))
+        html = env.get_template(source.name).render(**page_context(url, meta["title"], meta["description"], current_url=url))
         write_page(out, url, html)
         urls.append(url)
 
@@ -338,7 +390,12 @@ def build(out: Path, base_url: str) -> list[str]:
     nav = [{"title": p.title, "chapters": [{"title": c.title, "url": c.url} for c in p.chapters]} for p in parts]
     chapter_template = env.get_template("chapter.html")
     for part in parts:
-        for number, chapter in enumerate(part.chapters, start=1):
+        number = 0
+        for chapter in part.chapters:
+            # A chapter with a label (the opening essay) shows it in place of a number,
+            # so the chapters after it keep the numbers they have in the PDF.
+            if not chapter.label:
+                number += 1
             context = page_context(
                 chapter.url,
                 f"{chapter.title} • Principles of Data Engineering",
