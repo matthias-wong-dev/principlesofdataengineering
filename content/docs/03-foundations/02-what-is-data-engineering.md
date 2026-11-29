@@ -74,19 +74,17 @@ The search for business insights is both demanding in complexity and fluid in na
 
 The enemy of data engineering is *shallow curation*.
 
-Because data engineering is fluid, a shortcut is always available. With easy substitutes, the business may be satisfied with less. With open-ended questions, the work is never visibly finished. With ambiguous goals, there is rarely a clear standard to fall short of.
-
-A data engineer who takes the shortcut practises shallow curation:
+This is what shallow curation looks like:
 
 1. take the source system and map it into the target environment, adjusting names and data types;
 2. receive a list of business requirements for reporting from stakeholders;
 3. use the source data to apply transformation rules that meet those stated requirements, then load the results into a few large tables for Power BI visualisation.
 
-Each step is reasonable on its own. Together, they leave the source system's view of the world in place and stack the business's questions on top of it.
+Each step is reasonable on its own. Together, at each step the data engineer tackles the technology problem while passing the deepest complexity of meaning further down the road, until the user has to do the untangling.
 
-The cost appears later. As questions change and sources change, each new requirement is met with another rule in another large table, until the work is tangled up in a mess.
+Shallow curation is tempting because data engineering is fluid. Easy substitutes, open-ended questions and ambiguous goals mean that the easiest way to deliver something becomes what is delivered.
 
-Shallow curation cannot be overcome by working harder. It is overcome by discipline. The chapter [The six principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/) sets out six disciplines that guard against it.
+Shallow curation cannot be overcome through better tools or technology. It is overcome by a data engineer restless for reality—business reality—and equipped with the disciplines that go with it. These are the [six principles of data engineering](/docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/).
 
 > [!NOTE]
 > **Key ideas**
