@@ -8,7 +8,7 @@ aliases:
   - /problems/
 ---
 
-Data engineering needs a theory and a contract.
+Our field needs a theory and a contract.
 
 A theory is necessary to determine quality. It is an understanding of the fundamentals—what data is, what it is for, what data engineering does—that goes beneath technology, and can therefore stand above technology as its judge. It determines what makes one pipeline better than another, beyond the fact that it runs.
 
