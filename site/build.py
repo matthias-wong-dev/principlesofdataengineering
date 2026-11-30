@@ -11,6 +11,8 @@ A small standalone static-site builder, published by GitHub Pages:
   for the PDF and EPUB) is rendered with ``templates/chapter.html`` at the
   ``url:`` in its front matter, so existing ``/docs/...`` links keep working.
   Heading ids follow Hugo's rules, so existing ``#anchor`` links do too.
+- Essays under ``content/essays`` are rendered with ``templates/essay.html``
+  at the ``url:`` in their front matter, with redirects from any ``aliases``.
 - Part pages and ``/docs/`` are rendered as contents listings.
 - ``static/`` at the repository root (favicons, downloads, agent skill, robots)
   is copied to the site root; ``site/static`` adds this site's CSS and scripts.
@@ -39,6 +41,7 @@ SITE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SITE_DIR.parent
 CONTENT_DIR = REPO_ROOT / "content" / "docs"
 LANDING_SOURCE = REPO_ROOT / "content" / "_index.md"
+ESSAYS_DIR = REPO_ROOT / "content" / "essays"
 ROOT_STATIC_DIR = REPO_ROOT / "static"
 SITE_STATIC_DIR = SITE_DIR / "static"
 DEFAULT_BASE_URL = "https://principlesofdataengineering.org"
@@ -57,10 +60,6 @@ PAGE_META = {
     "search.html": {
         "title": "Search • Principles of Data Engineering",
         "description": "Search Principles of Data Engineering.",
-    },
-    "problems.html": {
-        "title": "What’s wrong with modern data engineering • Principles of Data Engineering",
-        "description": "Four problems the last decade left behind.",
     },
     "theory.html": {
         "title": "Towards a theory of data engineering • Principles of Data Engineering",
@@ -447,6 +446,43 @@ def build(out: Path, base_url: str) -> list[str]:
             )
             write_page(out, chapter.url, chapter_template.render(**context))
             urls.append(chapter.url)
+
+    # Essays: content/essays/*.md, each at the url in its front matter.
+    essay_template = env.get_template("essay.html")
+    for path in sorted(ESSAYS_DIR.glob("*.md")) if ESSAYS_DIR.exists() else []:
+        meta, body = split_front_matter(path)
+        if meta.get("draft"):
+            continue
+        url = str(meta["url"]).strip()
+        url = url if url.endswith("/") else f"{url}/"
+        if url in urls:
+            raise ValueError(f"{path} url {url} is already taken")
+        essay_html, essay_toc = render_chapter_markdown(body, path, markdown)
+        essay = {
+            "title": str(meta["title"]),
+            "lede": str(meta.get("lede", "")),
+            "label": str(meta.get("label", "Essay")),
+            "html": essay_html,
+            "toc": essay_toc,
+        }
+        context = page_context(
+            url,
+            f"{essay['title']} • Principles of Data Engineering",
+            str(meta.get("description", essay["lede"])),
+            og_type="article",
+            body_class="site-page essay-page",
+            essay=essay,
+            current_url=url,
+        )
+        write_page(out, url, essay_template.render(**context))
+        urls.append(url)
+        for alias in meta.get("aliases") or []:
+            alias = alias if alias.endswith("/") else f"{alias}/"
+            write_page(
+                out,
+                alias,
+                REDIRECT_PAGE.format(title=html_lib.escape(essay["title"]), target=url, canonical=f"{base_url}{url}"),
+            )
 
     # Part pages and /docs/ (they existed on the Hugo site, so they keep a page).
     contents_template = env.get_template("contents.html")

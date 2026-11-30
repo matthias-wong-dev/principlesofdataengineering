@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{#- An essay from content/essays: the book's prose, without the book's contents. -#}
+
+{% block content %}
+<div class="pd-chapter-layout">
+  <article class="pd-chapter pd-essay">
+    <div class="pd-kicker"><span>{{ essay.label }}</span></div>
+    <h1 class="pd-chapter-title" data-pagefind-meta="title">{{ essay.title }}</h1>
+    {% if essay.lede %}<p class="pd-lede">{{ essay.lede }}</p>{% endif %}
+    <div class="pd-rule"></div>
+
+    <div class="pd-prose" data-pagefind-body>
+      {{ essay.html | safe }}
+    </div>
+
+    <nav class="pd-pager" aria-label="Continue">
+      <span></span>
+      <a class="pd-pager-next" href="/book/"><span class="pd-label">Read next →</span><span class="pd-pager-title">The book</span></a>
+    </nav>
+  </article>
+
+  <aside class="pd-onpage" aria-label="On this page">
+    {% if essay.toc %}
+    <div class="pd-label">On this page</div>
+    <ul>
+      {% for item in essay.toc %}
+      <li><a href="#{{ item.id }}">{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
