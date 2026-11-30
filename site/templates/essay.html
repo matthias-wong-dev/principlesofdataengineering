@@ -1,9 +1,35 @@
 {% extends "base.html" %}
-{#- An essay from content/essays: the book's prose, without the book's contents. -#}
+{#- An essay from content/essays: the book's prose, without the book's contents.
+    An essay in a series (a subdirectory of content/essays) has the series' contents and a pager. -#}
 
 {% block content %}
 <div class="pd-chapter-layout">
+
+  {% if series %}
+  <aside class="pd-contents" aria-label="Contents">
+    <div class="pd-label">{{ series[0].title }}</div>
+    <div class="pd-contents-part">
+      <ul>
+        {% for s in series %}
+        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else "Introduction" }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+  {% endif %}
+
   <article class="pd-chapter pd-essay">
+    {% if series %}
+    <details class="pd-contents-mobile">
+      <summary>Contents</summary>
+      <ul>
+        {% for s in series %}
+        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else "Introduction" }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
     <div class="pd-kicker"><span>{{ essay.label }}</span></div>
     <h1 class="pd-chapter-title" data-pagefind-meta="title">{{ essay.title }}</h1>
     {% if essay.lede %}<p class="pd-lede">{{ essay.lede }}</p>{% endif %}
@@ -13,6 +39,16 @@
       {{ essay.html | safe }}
     </div>
 
+    {% if series %}
+    <nav class="pd-pager" aria-label="Contract navigation">
+      {% if essay.prev %}
+      <a class="pd-pager-prev" href="{{ essay.prev.url }}"><span class="pd-label">← Previous</span><span class="pd-pager-title">{{ essay.prev.title }}</span></a>
+      {% else %}<span></span>{% endif %}
+      {% if essay.next %}
+      <a class="pd-pager-next" href="{{ essay.next.url }}"><span class="pd-label">Next →</span><span class="pd-pager-title">{{ essay.next.title }}</span></a>
+      {% endif %}
+    </nav>
+    {% endif %}
   </article>
 
   <aside class="pd-onpage" aria-label="On this page">
@@ -27,20 +63,27 @@
   </aside>
 </div>
 
+{% if not essay.next %}
 <div class="pd-chapter-layout pd-essay-next-wrap">
   <section class="pd-essay-next" aria-label="Read next">
     <div class="pd-label">Read next</div>
     <div class="pd-cards">
+      {%- set series_root = series[0].url if series else current_url %}
       {%- set cards = [
         ("/theory/", "Essay", "Towards a theory of data engineering", "The need for an understanding of data engineering that transcends technology."),
-        ("/contract/", "Essay", "The data engineering contract", "What a framework must satisfy to be a data engineering framework, whatever the language or engine."),
+        ("/contract/", "Contract", "The data engineering contract", "What a framework must satisfy to be a data engineering framework, whatever the language or engine."),
         ("/book/", "Book", "The manual", "A theoretical and practical guide to data engineering, with a focus on quality, resilience and judgement, rather than code and technology."),
         ("/open-source/", "Open source", "Open-source implementation", "The need to implement engineering standards on industry platforms."),
       ] %}
-      {%- for href, label, heading, summary in cards if href != current_url %}
+      {%- for href, label, heading, summary in cards if href != current_url and href != series_root %}
       <a class="pd-card" href="{{ href }}"><span class="pd-label">{{ label }}</span><h3>{{ heading }}</h3><p>{{ summary }}</p></a>
       {%- endfor %}
     </div>
   </section>
 </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('/assets/js/clipboard.js') }}" defer></script>
 {% endblock %}

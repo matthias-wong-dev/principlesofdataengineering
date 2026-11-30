@@ -65,10 +65,6 @@ PAGE_META = {
         "title": "Towards a theory of data engineering • Principles of Data Engineering",
         "description": "The need for an understanding of data engineering that transcends technology.",
     },
-    "contract.html": {
-        "title": "The data engineering contract • Principles of Data Engineering",
-        "description": "What a framework must satisfy to be a data engineering framework, whatever the language or engine.",
-    },
     "open-source.html": {
         "title": "Open-source implementation • Principles of Data Engineering",
         "description": "The need to implement engineering standards on industry platforms.",
@@ -447,9 +443,12 @@ def build(out: Path, base_url: str) -> list[str]:
             write_page(out, chapter.url, chapter_template.render(**context))
             urls.append(chapter.url)
 
-    # Essays: content/essays/*.md, each at the url in its front matter.
+    # Essays: content/essays/*.md, each at the url in its front matter. The files in a
+    # subdirectory (content/essays/contract/) are one series: ordered by ``weight``, with
+    # their own contents and a pager, like a short book.
     essay_template = env.get_template("essay.html")
-    for path in sorted(ESSAYS_DIR.glob("*.md")) if ESSAYS_DIR.exists() else []:
+    groups: dict[Path, list[dict[str, Any]]] = {}
+    for path in sorted(ESSAYS_DIR.rglob("*.md")) if ESSAYS_DIR.exists() else []:
         meta, body = split_front_matter(path)
         if meta.get("draft"):
             continue
@@ -457,32 +456,51 @@ def build(out: Path, base_url: str) -> list[str]:
         url = url if url.endswith("/") else f"{url}/"
         if url in urls:
             raise ValueError(f"{path} url {url} is already taken")
+        urls.append(url)
         essay_html, essay_toc = render_chapter_markdown(body, path, markdown)
-        essay = {
+        groups.setdefault(path.parent, []).append({
             "title": str(meta["title"]),
+            "nav_title": str(meta.get("nav_title", meta["title"])),
+            "url": url,
+            "weight": int(meta.get("weight", 0)),
             "lede": str(meta.get("lede", "")),
             "label": str(meta.get("label", "Essay")),
+            "description": str(meta.get("description", meta.get("lede", ""))),
+            "aliases": meta.get("aliases") or [],
             "html": essay_html,
             "toc": essay_toc,
-        }
-        context = page_context(
-            url,
-            f"{essay['title']} • Principles of Data Engineering",
-            str(meta.get("description", essay["lede"])),
-            og_type="article",
-            body_class="site-page essay-page",
-            essay=essay,
-            current_url=url,
-        )
-        write_page(out, url, essay_template.render(**context))
-        urls.append(url)
-        for alias in meta.get("aliases") or []:
-            alias = alias if alias.endswith("/") else f"{alias}/"
-            write_page(
-                out,
-                alias,
-                REDIRECT_PAGE.format(title=html_lib.escape(essay["title"]), target=url, canonical=f"{base_url}{url}"),
+        })
+    for folder, essays in groups.items():
+        series = None
+        if folder != ESSAYS_DIR:
+            essays.sort(key=lambda e: (e["weight"], e["url"]))
+            series = [{"title": e["nav_title"], "url": e["url"], "label": e["label"]} for e in essays]
+            for i, essay in enumerate(essays):
+                essay["prev"] = series[i - 1] if i > 0 else None
+                essay["next"] = series[i + 1] if i + 1 < len(series) else None
+        for essay in essays:
+            context = page_context(
+                essay["url"],
+                f"{essay['title']} • Principles of Data Engineering",
+                essay["description"],
+                og_type="article",
+                body_class="site-page essay-page",
+                essay=essay,
+                series=series,
+                current_url=essay["url"],
             )
+            write_page(out, essay["url"], essay_template.render(**context))
+            for alias in essay["aliases"]:
+                alias = alias if alias.endswith("/") else f"{alias}/"
+                write_page(
+                    out,
+                    alias,
+                    REDIRECT_PAGE.format(
+                        title=html_lib.escape(essay["title"]),
+                        target=essay["url"],
+                        canonical=f"{base_url}{essay['url']}",
+                    ),
+                )
 
     # Part pages and /docs/ (they existed on the Hugo site, so they keep a page).
     contents_template = env.get_template("contents.html")
