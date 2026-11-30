@@ -58,7 +58,7 @@ The theory we do have—Codd's relational model, Kimball's dimensional modelling
 
 Within modelling, these theories do have an idea of good. Normalisation tells us a model is free of update anomalies. Dimensional modelling tells us a model is understandable and fast to query. But both judge a representation by its *form*: by properties of the tables themselves.
 
-Neither judges it by what it *expresses*. Two models can both be in third normal form, both correct, both meeting requirements—and one can still be better. One mirrors the tables of the source system; the other is organised around the entities the business recognises. Two star schemas can both be well formed, and one can still be far easier for the business to question. Between them, the theory is silent, and we fall back on whatever is easiest or most efficient.
+Neither judges it by what it *expresses*. Two models can both be in third normal form, both correct, both meeting requirements—and one can still be better. Two star schemas can both be well formed, and one can still be far more intuitive for the business to understand. Between them, the theory is silent, and we fall back on whatever is easiest or most efficient.
 
 Existing theory tells us whether a representation is well formed. It does not tell us whether it is [*expressive*](/docs/creating-information/expressiveness-and-fragment-modelling/#expressiveness) of the business: faithful to its reality, legible to its people, and operable in its work.
 
