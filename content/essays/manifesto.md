@@ -12,7 +12,7 @@ Data engineering needs a theory and a contract.
 
 A theory is necessary to determine quality. It says what data is, what it is for, and therefore what makes one pipeline better than another—beyond the fact that it runs.
 
-A contract is necessary to work together. It says what must happen once a table's keys are declared—whatever the tool, the language, or the engine—so that no one has to rebuild it, and everyone can check it.
+A contract is necessary to work together. It says what a framework must satisfy to be a data engineering framework—whatever the tool, the language, or the engine—so that when an engineer works on a platform, we know exactly what to expect, and what is missing and needs filling in.
 
 Data engineering has neither.
 
@@ -48,7 +48,7 @@ But speed was never the hard part. Without a theory, there is no way to judge wh
 
 ## The cause
 
-The cause is that data engineering, as a discipline, has not been anchored to a theory. And because its tools grew to solve local problems, it never established a contract.
+Data engineering, as a discipline, has not been anchored to a theory. And because its tools grew to solve local problems, it never established a contract.
 
 Look up data engineering today and you will find tutorials on tools, guides to processes, comparisons of platforms, and patterns for particular stacks. What you will not find is the theory underneath them.
 
@@ -76,13 +76,13 @@ Similarly, we need a contract for working together across platforms, engines, an
 
 None exists. There are, of course, popular tools, and some cover more than others. But a tool is not a shared understanding between engineers. It is merely what a software vendor happens to expose through its parameters.
 
-A contract is different. It is an abstraction that many tools—or none—may satisfy, and against which every tool is judged. It is an agreement between two data engineers, or between a data engineer and a software provider, that when a primary key is declared, certain things must happen.
+A contract is different. It is an abstraction that many tools—or none—may satisfy, and against which every tool is judged. It is an agreement between two data engineers, or between a data engineer and a software provider, about what a data engineering framework must do: how it identifies a record, how it detects and propagates change, how it keeps history, how it orders dependencies, how it recovers from failure, what it records about quality.
 
-They happen because they are the basics of data engineering. No one should be reinventing what we learned thirty years ago.
+With a contract, an engineer arriving on any platform knows exactly what to expect, and exactly what is missing and must be filled in. Without one, every platform has to be learned from scratch, and every gap is found the hard way.
 
-> Declare the keys, and the plumbing should come for free, in any language.
+These things belong in a contract because they are the basics of data engineering. No one should be reinventing what we learned thirty years ago.
 
-This is not a *data contract* in the sense the term is usually used—a schema agreed between a producer and a consumer. It is a contract between the engineer and the runtime: what the engineer declares, and what the runtime then owes them.
+This is not a *data contract* in the sense the term is usually used—a schema agreed between a producer and a consumer. It is a contract between the engineer and the framework: what the engineer declares, and what the framework then owes them.
 
 ## A fresh perspective
 
