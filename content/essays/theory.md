@@ -104,9 +104,23 @@ That conversation follows directly from the first definition:
 
 `[Inspection ID]` is a fragment shaped more by the process than by the reality. Without the theory, all you can hand the developer is a rule of thumb, "don't count keys", and no way to tell when it applies. With it, they can reason the next case out for themselves. The book develops this in [Designing measures](/docs/presenting-insights/designing-measures/#alignment-to-business-reality).
 
-### (To do)
+### Unstable columns
 
-The business is complaining about…
+A junior developer brings a source system's `[Update datetime]` column into a table. It is there in the source, it looks useful, and it costs nothing to carry.
+
+How do you explain that it is possibly a bad idea?
+
+"Not all update datetime columns are created equal. Some are system columns. A single change to the source database, an upgrade or a migration, can touch every row, and suddenly millions of rows churn for no reason.
+
+"More importantly, you send the wrong signal downstream. Every table that reads yours sees millions of changes. Reports refresh, history fills up, and the machine learning predictions re-fire, all because a column changed that means nothing to the business.
+
+"You are responsible for making sure that changes in your pipeline reflect changes in real-world information. The real world rarely updates millions of rows at once. And when it does, for a real reason, you need to know."
+
+Without a theory, we can only grasp at intuitions for when a column like this is or isn't appropriate. With one, it follows straight from the definition:
+
+> Data is a fragment of reality captured by process.
+
+A system update datetime records the process, not the reality. Carry it, and the pipeline responds to the system instead of the world. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
 
 ## A first attempt
 
