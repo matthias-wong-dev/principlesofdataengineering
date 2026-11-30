@@ -2,19 +2,19 @@
 title: A manifesto for data engineering
 url: /manifesto/
 description: Data engineering needs a theory and a contract. A theory is necessary to determine quality; a contract is necessary to work together. The field has neither.
-lede: A theory to determine quality. A contract to work together.
+lede: Data engineering needs a theory and a contract.
 label: Manifesto
 aliases:
   - /problems/
 ---
-
-Data engineering needs a theory and a contract.
 
 A theory is necessary to determine quality. It is an understanding of the fundamentals—what data is, what it is for, what data engineering does—that goes beneath technology, and can therefore stand above technology as its judge. It determines what makes one pipeline better than another, beyond the fact that it runs.
 
 A contract is necessary to work together. It says what a framework must satisfy to be a data engineering framework—whatever the tool, the language, or the engine—so that when an engineer works on a platform, we know exactly what to expect, and what is missing and needs filling in.
 
 Data engineering has neither.
+
+Instead, it has tools and tutorials. Look up data engineering today and you will find guides to tools, processes, platforms, and patterns for particular stacks. What you will not find is the theory underneath them, or the contract between them.
 
 Not having these does not mean the work stops. On the contrary, it generates more work: more pipelines, more tools, more fixes to the fixes. And from the inside, it looks fine. The pipelines run, the dashboards refresh, the backlog moves.
 
