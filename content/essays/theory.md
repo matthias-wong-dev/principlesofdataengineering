@@ -114,6 +114,6 @@ This is my attempt at articulating a theory for the field.
 
 My motivation is not to be first, or to win some hypothetical contest of intellectual history. It is to be helpful, and to advance the discipline: to absorb what I have seen work, and to pass it on.
 
-Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems, and more and more of the data will be read by models rather than people. A person may notice when a number looks wrong. A model will not; it will reason from it, with confidence. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users, human or otherwise, and abandon them to guessing.
+Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users and abandon them to guessing.
 
 This is a first attempt, and it will be wrong in places. I would rather it were argued with than ignored. A theory that is wrong in places can be corrected. A field without one can only go on guessing.
