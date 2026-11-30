@@ -17,28 +17,33 @@ A table is a set of rows produced by authored logic: a query, a function, or a p
 A table declares itself in a header at the top of its file. The header is YAML, and it is the same whether the logic below it is Python, Spark SQL or T-SQL.
 
 ```yaml
-Table ID: HigherEducation.ResearchGrantAllocation
+Table ID: Cake.Sales
 
-Description: The amount the Department of Education allocates to each university under each research block grant programme each year, as published. Grant years are calendar years, not financial years. An allocation is not a payment.
+Description: Cakes sold to customers through either ordering system, with each system's statuses and campaigns conformed to the shared references. A sale is recorded when it is ordered; whether it was paid, collected or refunded is its status. Sales value is in dollars, including GST.
 
-Lineage: HigherEducation.ResearchGrantWorkbook_Raw, with each published provider code matched to its institution.
+Lineage: CakeV1.Sales and CakeV2.Sales, combined, with each system's status codes mapped through Cake.StatusMap and campaign codes through Cake.CampaignMap.
 
-Primary key: Provider code, Grant year, Grant programme
+Primary key: Sales ID, Source system
+
+Identity: Sales SK
 
 Not null:
-  - Amount
+  - Sales date
+  - Status ID
+  - Sales value
 
 Foreign keys:
-  - Provider code: Education.InstitutionProviderCode[Provider code]
-  - Grant programme: HigherEducation.RefGrantProgramme[Grant programme]
+  - Status ID: Cake.RefStatus[Status ID]
+  - Campaign ID: Cake.RefCampaign[Campaign ID]
+  - Sales date: Cake.RefCalendar[Date]
 
 Column notes:
-  Grant year: 1 January of the calendar year the grant is for.
-  Amount: The allocation in dollars, as published.
+  Sales ID: The sale's number in its own system. The two systems number independently, so the same number can appear in both.
+  Campaign ID: The campaign the sale was made under. CakeV1 records no campaign, so its sales carry the default campaign.
 
-Update percentage threshold: 100
+Delete percentage threshold: 1
 
-Notes: Each release revises earlier years, so updates are not limited. Deletes are: a truncated workbook must not remove allocations.
+Notes: Neither system deletes a sale; a cancellation is a change of status. A large delete therefore means a broken extract, and is held for review.
 
 History: archive
 ```
@@ -47,33 +52,41 @@ In SQL, the header is the opening block comment. In Python, it is the module doc
 
 ```sql
 /*
-Table ID: Schools.Enrolment
-Description: Full-time equivalent students in Australian schools at each August census, by state, sector and year level, as the ABS publishes them. Sector is the sector the published heading means, so a reworded heading does not split a series.
-Lineage: Abs.SchoolsCensus_Raw, with each published sector heading mapped through Schools.SectorMap.
-Primary key: Census year, State, Sector, Year level
+Table ID: Cake.Sales
+Description: Cakes sold to customers through either ordering system, with statuses and campaigns conformed to the shared references.
+Lineage: CakeV1.Sales and CakeV2.Sales, combined, with codes mapped through Cake.StatusMap and Cake.CampaignMap.
+Primary key: Sales ID, Source system
 */
-select c.[Census year], c.[State], m.[Sector], c.[Year level], c.[FTE students]
-from [Abs].[SchoolsCensus_Raw] as c
-join [Schools].[SectorMap] as m on m.[Published sector] = c.[Published sector];
+select v1.[Sales ID], 'CakeV1' as [Source system], v1.[Sales date],
+       sm.[Status ID], -1 as [Campaign ID], v1.[Sales value]
+from CakeV1.Sales v1
+join Cake.StatusMap sm on sm.[System] = 'CakeV1' and sm.[Source status code] = v1.[Status code]
+union all
+select v2.[Sales ID], 'CakeV2', v2.[Sales date],
+       sm.[Status ID], cm.[Campaign ID], v2.[Sales value]
+from CakeV2.Sales v2
+join Cake.StatusMap sm on sm.[System] = 'CakeV2' and sm.[Source status code] = v2.[Status code]
+join Cake.CampaignMap cm on cm.[System] = 'CakeV2' and cm.[Source campaign code] = v2.[Campaign code];
 ```
 
 ```python
 """
-Table ID: HigherEducation.StudentLoad_Raw
-Description: Every figure in the Department of Education's student load workbooks, kept as published, with the workbook and sheet it came from. The department perturbs small figures for confidentiality, so totals may not add.
-Lineage: HigherEducation.StudentLoadWorkbook, the workbooks as downloaded.
-Primary key: Source file, Sheet, Row, Column
+Table ID: CakeV2.Sales
+Description: Sales recorded in the CakeV2 ordering system, with CakeV2's own status and campaign codes. A sale changed on several days takes its latest state.
+Lineage: CakeV2.SalesExport, the daily exports from the CakeV2 orders API.
+Primary key: Sales ID
+Incremental: true
 Schema:
-  Source file: string
-  Sheet: string
-  Row: int
-  Column: string
-  Value: string
+  Sales ID: int
+  Sales date: date
+  Status code: string
+  Campaign code: string
+  Sales value: decimal(10,2)
 """
 
-class HigherEducation__StudentLoad_Raw(Table):
+class CakeV2__Sales(Table):
     def read(self):
-        return unpivot_workbooks(Files.HigherEducation__StudentLoadWorkbook)
+        return latest_state(Files.CakeV2__SalesExport)
 ```
 
 The SQL table declares no schema and no dependencies, because both can be read from the query. The Python table declares its schema, because a framework cannot know what a program will return until it runs.

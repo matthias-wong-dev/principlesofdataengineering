@@ -19,28 +19,28 @@ A folder plays the part for files that a [table](/contract/tables/) plays for ro
 A folder declares itself in the same kind of header as a table.
 
 ```yaml
-Folder ID: HigherEducation.StudentLoadWorkbook
+Folder ID: CakeV2.SalesExport
 
-Description: The student load workbooks the Department of Education publishes for each year since 2001, kept as downloaded. The department republishes a workbook when it revises figures; the newer copy replaces the older, and the change record keeps when.
+Description: The sales created or changed in the CakeV2 ordering system each day, as its orders API returns them, kept as received. A sale changed on several days appears in several files; the latest file holds its current state.
 
-Lineage: The Department of Education's higher education statistics pages, from the workbook links they publish.
+Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
 
-File key: "*.xlsx"
+File key: "sales_*.json"
 ```
 
 ```python
 """
-Folder ID: HigherEducation.StudentLoadWorkbook
-Description: The student load workbooks the Department of Education publishes for each year since 2001, kept as downloaded.
-Lineage: The Department of Education's higher education statistics pages.
-File key: "*.xlsx"
+Folder ID: CakeV2.SalesExport
+Description: The sales created or changed in the CakeV2 ordering system each day, kept as received.
+Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
+File key: "sales_*.json"
 """
 
-class HigherEducation__StudentLoadWorkbook(Folder):
+class CakeV2__SalesExport(Folder):
     def read(self):
         staging = self.staging_folder()
-        for link in published_workbook_links():
-            (staging.path / link.file_name).write_bytes(download(link))
+        for day in days_since(self.bookmark()):
+            (staging.path / f"sales_{day:%Y%m%d}.json").write_text(cakev2_api.sales_changed_on(day))
         return staging
 ```
 

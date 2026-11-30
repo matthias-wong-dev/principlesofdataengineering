@@ -34,12 +34,12 @@ Dependencies are usually **inferred**. The logic already says what it reads: a S
 They can also be **declared**, where inference is wrong or impossible: dynamic SQL, a read through a helper library, or a reference the framework cannot see.
 
 ```yaml
-Table ID: HigherEducation.InstitutionStudentLoad
-Description: The student load of each university each year, in equivalent full-time student load (EFTSL), by course level and discipline. Discipline describes the units studied, so one student's load can fall into several disciplines.
-Lineage: HigherEducation.StudentLoad_Raw, summed over gender and liability, with each published name matched to its institution.
+Table ID: Cake.SalesProductionMap
+Description: Which production batch each cake sale was made from, so that a quality failure in production can be traced to the customers who bought from that batch.
+Lineage: Cake.Sales and Cake.Production, matched by the bake reference each system records.
 Dependencies:
-  - HigherEducation.StudentLoad_Raw
-  - Education.InstitutionPublishedName
+  - Cake.Sales
+  - Cake.Production
 ```
 
 | Declaration | Meaning |
@@ -77,24 +77,24 @@ A bookmark cannot be inferred from the target, for example from the largest date
 The logic reads its bookmark in its own language. In Weaver, for example:
 
 ```python
-class HigherEducation__StudentLoad_Raw(Table):
+class CakeV2__Sales(Table):
     def read(self):
-        workbooks = Files.HigherEducation__StudentLoadWorkbook
-        changed = workbooks.files_since(self.bookmark())
-        return unpivot_workbooks(changed)
+        changed = Files.CakeV2__SalesExport.files_since(self.bookmark())
+        return latest_state(changed)
 ```
 
 ```sql
-select g.[Provider code], g.[Grant year], g.[Grant programme], g.[Amount]
-from [HigherEducation].[ResearchGrantWorkbook_Raw] as g
-where g.[Row update datetime] > (
+select [SaleId] as [Sales ID], [SaleDate] as [Sales date],
+       [Status] as [Status code], [Value] as [Sales value]
+from [CakeV1Source].[dbo].[Sale]
+where [ModifiedAt] > (
     select [Bookmark datetime] from [_].[Bookmark]
-    where [Item type] = 'Warehouse' and [Item name] = 'Education'
-      and [Schema name] = 'HigherEducation' and [Object name] = 'ResearchGrantAllocation'
+    where [Item type] = 'Warehouse' and [Item name] = 'Cake'
+      and [Schema name] = 'CakeV1' and [Object name] = 'Sales'
 );
 ```
 
-Both tables are declared `Incremental: true`. They return only what changed since the bookmark, so what they do not return must be left alone.
+Both tables are declared `Incremental: true`. They return only what changed since the bookmark, so what they do not return must be left alone. The second reads an external database, which supplies its own change datetime, `[ModifiedAt]`.
 
 A framework may expose the bookmark differently. It must expose it to every language it supports.
 
@@ -158,7 +158,7 @@ A framework may expose the bookmark differently. It must expose it to every lang
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
 | The authored logic, in each supported language, asks for its bookmark. | It receives the same value. |
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
-| The same table declares `Dependencies: [Abs.SchoolsCensus_Raw]`. | Only `Abs.SchoolsCensus_Raw` is a dependency. |
+| The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
 
 The reasoning is in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/#log-bookmarks-and-change-statistics), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Load dependencies](/docs/efficient-stable-pipeline/load-dependencies/).
