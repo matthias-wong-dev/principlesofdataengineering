@@ -86,19 +86,23 @@ But a theory does not earn its place by being elegant. It has to prove itself by
 
 ### Counting inspections
 
-A junior developer writes a measure, `[Inspection count]`, as a distinct count of `[Inspection ID]`. Each `[Inspection ID]` is a record created when an inspector enters an inspection of a car into the quality system.
+A junior developer writes a measure, `[Inspection count]`, as a distinct count of `[Inspection ID]`. Each `[Inspection ID]` is the record an inspector creates when they enter a car inspection into the quality system.
 
-How do you tell the developer this is wrong? It runs. It returns a number. It may even match last month's report.
+It runs. It returns a number. It may even match last month's report. So how do you tell them it is wrong?
 
-From the theory, the answer is straightforward. Counting `[Inspection ID]` counts the artefacts of the recording system, not the reality of inspection. Tomorrow the system may change, and the inspector may record two rows for each car instead of one. The measure doubles. The effort has not.
+With the theory, you can simply talk it through:
 
-Before using `[Inspection ID]` as a measure, the developer needs to understand the process that creates it, and whether that process is fragile. Better still, count something in the real world: the time inspectors spent, or the cars they inspected. Those stay true when the system changes. An hour is still an hour.
+"What are you actually counting here? Not inspections. You're counting the rows the system happens to write when an inspector records one. Today that's one row per car. But suppose the vendor changes the backend tomorrow, and every inspection is saved as two rows. Your measure doubles overnight. Did the inspectors work twice as hard?
 
-This explanation follows directly from the first definition:
+"So before you count `[Inspection ID]`, find out how it gets created. Talk to someone who uses the system. Is it one per car, or one per save, or one per screen? Could that change in the next upgrade?
+
+"Better still, count something that exists outside the system: the hours inspectors spent, or the cars they inspected. The system can change however it likes, and an hour is still an hour."
+
+That conversation follows directly from the first definition:
 
 > Data is a fragment of reality captured by process.
 
-`[Inspection ID]` is a fragment shaped more by the process than by the reality. Without the theory, the developer has only a rule of thumb to follow, "don't count keys", and no way of knowing when it applies. With it, they can reason the case out for themselves. The book develops this in [Designing measures](/docs/presenting-insights/designing-measures/#alignment-to-business-reality).
+`[Inspection ID]` is a fragment shaped more by the process than by the reality. Without the theory, all you can hand the developer is a rule of thumb, "don't count keys", and no way to tell when it applies. With it, they can reason the next case out for themselves. The book develops this in [Designing measures](/docs/presenting-insights/designing-measures/#alignment-to-business-reality).
 
 ### (To do)
 
