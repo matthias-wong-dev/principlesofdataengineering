@@ -62,6 +62,6 @@ The contract begins with a clause:
 
 It may take new terminology, or old terminology seen differently. New terms let us say what we have long assumed but never expressed. That is the nature of theory.
 
-I believe a theory and a contract are what will take our discipline forward. It is a first attempt, and it will be wrong in places. But I believe it is a solid foundation to argue from.
+I believe a theory and a contract are what will take our discipline forward. This is a first attempt, and it will be wrong in places. But I believe it is a solid foundation to argue from.
 
 I present [*Principles of Data Engineering*](/book/).
