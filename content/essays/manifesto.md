@@ -28,7 +28,7 @@ Music is different. Blues, classical, and pop are distinct genres, each with its
 
 Data engineering has its genres. It has no such language.
 
-A theory runs the other way. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
+A theory provides that language. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
 
 ## The missing contract
 
