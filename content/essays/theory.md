@@ -82,7 +82,7 @@ But a theory does not earn its place by being elegant. It has to prove itself by
 
 ## Testing the theory
 
-[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are a few examples drawn from the book.
+[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are three examples drawn from the book. The first is about modelling: establishing a correspondence with reality. The second is about pipelines: sustaining it. The third is about purpose: why we are doing this in the first place.
 
 ### Counting inspections
 
@@ -121,6 +121,24 @@ Without a theory, we can only grasp at intuitions for when a column like this is
 > Data is a fragment of reality captured by process.
 
 To judge the column, the developer has to know all four: the data, the reality, the capture and the process. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
+
+### Dashboards nobody uses
+
+The discipline often struggles to articulate its value, and nowhere is this clearer than in our love–hate relationship with dashboards.
+
+Practitioners seem to hate them: the dashboard swamp, report after report that nobody opens. Yet the business keeps asking for more. The responses range from despair at a business that does not know what it wants and is distracted by flashy reports, to calls for "actionable impact".
+
+I believe the answer is simpler. It lies in a mismatch between what we expect data engineering to do and what it is actually doing.
+
+As the opening essay, [Unglamorous data](/docs/foundations/unglamorous-data/), explains, there is a difference between sight, the ability to see anything at all, and insight, the ability to see interesting things. You need sight before you can have insight. But sight is worthwhile in itself.
+
+People build dashboards expecting insight. Most of the time, what the business gets is sight: visibility over what is happening. The first time, for most of the business, that is genuinely insightful. Later, sight becomes ordinary. But visibility is no less important for being ordinary. That it is neglected once people are used to it does not invalidate its value; it situates it.
+
+This is not a defence of bad dashboards. It is a defence of the value of visibility, and a warning not to confuse it with insight.
+
+It follows straight from the definition. If data is a fragment of reality, and data engineering is the craft of representing business reality, then the first thing it delivers is the ability to see. So the chapter [What is data engineering?](/docs/foundations/what-is-data-engineering/) says:
+
+> The aim of data engineering is first sight, then insight.
 
 ## A first attempt
 
