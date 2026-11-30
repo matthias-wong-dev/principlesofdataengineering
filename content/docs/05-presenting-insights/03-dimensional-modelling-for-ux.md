@@ -3,7 +3,7 @@ title: Dimensional modelling for UX
 url: /docs/presenting-insights/dimensional-modelling-for-ux/
 description: Learn how facts, dimensions, filtering, and interaction patterns shape the user experience of a Power BI dimensional model.
 lede: In an interactive model, dimensions are what users touch; facts are what respond.
-weight: 3
+weight: 4
 ---
 
 ## Facts and dimensions as interaction
@@ -53,7 +53,7 @@ This is the main problem with degenerate dimensions. They may work technically, 
 
 For this chapter, we stick with the simpler view of dimensions as tables.
 
-But the wider principle is more general. A dimension is not merely a lookup table. It is anything in the model the user interacts with to produce an effect.
+But the wider principle is more general. A dimension is not merely a lookup table. It is any [affordance](/docs/presenting-insights/affordance/) in the model that the user interacts with to produce an effect.
 
 In more advanced scenarios, a dimension may function more like a button than a filter. The user clicks or selects it, and the model responds. The fact tables contain the ingredients that make the response possible.
 

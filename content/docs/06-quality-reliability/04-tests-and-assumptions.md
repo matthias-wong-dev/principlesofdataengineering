@@ -11,7 +11,7 @@ weight: 4
 
 A data product is not trustworthy merely because it is correct today. It is trustworthy when users are not caught unawares by eventual failures.
 
-This is the third principle of data engineering: 
+This is a principle of data engineering:
 
 > Instead of stopping with what works now, anticipate errors that may occur.
 
@@ -463,7 +463,7 @@ New engineers naturally spend more time choosing patterns and building their imp
 >
 > Data engineering is not only building the transformation that works. It is building the means by which failure becomes visible.
 >
-> The third principle of data engineering is to **anticipate errors**.
+> One principle of data engineering is to **anticipate errors**.
 >
 > Tests check the same result in two independent ways.
 >

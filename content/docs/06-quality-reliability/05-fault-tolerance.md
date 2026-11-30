@@ -24,7 +24,7 @@ For this reason, fault tolerance requires judgement. Some errors should abort a 
 
 This is fault tolerance.
 
-Fault tolerance is therefore an extension of the third principle of data engineering: anticipate errors.
+Fault tolerance is therefore an extension of the principle **anticipate errors**.
 
 This chapter introduces three common fault patterns:
 

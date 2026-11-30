@@ -3,7 +3,7 @@ title: A good dimensional model
 url: /docs/presenting-insights/a-good-dimensional-model/
 description: Learn what makes a good Power BI dimensional model, including business-friendly naming, intuitive dimensions, useful measures, clear relationships, and strong performance.
 lede: A good dimensional model lets users ask real business questions without guessing.
-weight: 2
+weight: 3
 # draft: true
 ---
 
@@ -44,13 +44,13 @@ Metadata also plays a key role. Descriptions should speak the business language,
 
 As a self-service data model, a Power BI model should let users drag and drop fields to get answers. For this purpose, the model should just work.
 
-If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model behaves in a way that matches expectation without requiring a heavy manual.
+If users must memorise complex filtering rules, understand the map of relationships, or second-guess which column to use, the model is not intuitive. An intuitive model offers clear [affordances](/docs/presenting-insights/affordance/), behaving in a way that matches expectation without requiring a heavy manual.
 
 A related issue is ambiguity. An ambiguous model gives users multiple apparent ways to get the same information, or presents the same information in ways open to interpretation.
 
 For example, ambiguity can occur when a column has been denormalised into multiple fact tables, leaving the user unsure which version to use. It can also occur when a column name such as `[Calendar date]` is too generic, making it unclear which business date the column refers to.
 
-An unambiguous model gives the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
+An unambiguous model affords the user one obvious way to answer a question. The model should either answer the question accurately or make it apparent that it cannot.
 
 ### Anticipate questions
 
@@ -218,7 +218,7 @@ The Zen of Python is a useful guide to designing a dimensional model. Its emphas
 >
 > A good dimensional model lets users ask real business questions without guessing.
 >
-> A dimensional model is judged by the experience it creates for users, not only by whether has the technically correct information.
+> A dimensional model is judged by the experience it creates for users, not only by whether it has the technically correct information.
 >
 > It should resonate with the business view, feel intuitive and unambiguous, anticipate reasonable questions, support both summary and detail, and perform quickly.
 >

@@ -12,7 +12,7 @@ Most data engineering books teach pipelines, platforms, and tools. This book is 
 
 The recurring theme of the book is:
 
-> Data engineering is the process of applying business intent to data to create information, and then insight.
+> Data engineering is the process of applying business intent to data to create information—first for sight, then insight.
 
 It is underpinned by a central premise:
 
@@ -20,16 +20,23 @@ It is underpinned by a central premise:
 
 That's why data engineering is not about moving records from point A to point B. It is to make reality legible to business.
 
-The book is organised around [six principles](../docs/judgement-under-ambiguity/the-six-principles-of-data-engineering/):
+The book is organised around its [principles](../docs/foundations/the-principles-of-data-engineering/):
 
-1. **Expressive entities**
-2. **Meaningful fragments**
-3. **Anticipate errors**
-4. **Proportionate change**
-5. **Illuminate ambiguity**
-6. **Diagnose root causes**
+- **Expressive entities**
+- **Meaningful fragments**
+- **Create affordance**
+- **Anticipate errors**
+- **Proportionate change**
+- **Illuminate ambiguity**
+- **Diagnose root causes**
 
 Data representations that make reality visible. Data representations that survive real systems. Data representations that stop organisations from guessing.
+
+## Read the opening essay
+
+> Glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
+
+<p class="pd-cta"><a class="pd-button pd-button-solid" href="/docs/foundations/unglamorous-data/">Read Unglamorous data →</a></p>
 
 ## Download the book
 
@@ -56,19 +63,18 @@ The principles are technology-agnostic. This book applies them to Microsoft Fabr
 
 Many of the book's core patterns need to be automated: [automated testing](../docs/quality-reliability/tests-and-assumptions/), [stage-and-merge loading](../docs/efficient-stable-pipeline/load-mechanics/), [fault tolerance](../docs/quality-reliability/fault-tolerance/), [incremental bookmarks](../docs/efficient-stable-pipeline/tracking-changes/), [dynamic measure selectors](../docs/presenting-insights/measure-of-measures/), [metadata as data](../docs/quality-reliability/quality-metadata/), and [dependency-aware load orchestration](../docs/efficient-stable-pipeline/load-orchestration/).
 
-Moreover, a table is a table, whether it is loaded by SQL or by Python. Robust data engineering should not be limited to SQL transforms. Engineers loading files and tables in Python need the same guarantees.
-
 These are fundamental, and data engineers should not have to hand-roll them on every project.
 
-That's why they are implemented in [Weaver](https://weaverstack.dev), an open-source framework for Microsoft Fabric:
+These are implemented in [Weaver](https://weaverstack.dev), an open-source framework for modern data engineering on Microsoft Fabric:
 
-- **Testing:** data and calculation tests in Python, SQL and DAX, including unit tests of semantic model measures against independently calculated results.
-- **Stage and merge:** a SELECT becomes a managed Warehouse table, with a load procedure, staging and reconciliation on a declared key.
-- **Fault tolerance:** rejected rows are kept, unusually large updates or deletes are stopped before they reach your tables, and a failed step does not stop unrelated work.
-- **Incremental loading:** every table and folder comes with bookmarks and update datetimes, so it can handle true incremental problems.
-- **Measure selectors:** created from standard TMDL annotations, alongside shared modelling standards across semantic models.
-- **Metadata as data:** table, column and measure descriptions, primary keys and foreign keys are all stored as metadata tables.
-- **Orchestration:** one dependency graph across Python, Spark SQL, T-SQL, semantic models and reports, loaded in the right order.
+- **Full parity between Lakehouses and Warehouses:** Python, Spark SQL and T-SQL load tables and files to one contract.
+- **A single DAG across Fabric:** Lakehouses, Warehouses, semantic models and reports, built, loaded and tested in order.
+- **Enterprise Power BI:** automated DAX tests, TMDL modelling conventions, and reports deployed to different sources.
+- **Production-grade CI/CD:** swap deployment targets with a config file, with no code change.
+- **Live observability:** a DirectLake report of estate health, lineage, bus matrices and load performance.
+- **Built for AI agents:** a Python API and CLI with structured JSON output.
+
+<p class="pd-cta"><a class="pd-button pd-button-solid" href="https://weaverstack.dev/">Explore Weaver →</a></p>
 
 ## Demonstrated on I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov
 
@@ -80,7 +86,9 @@ I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov bri
 
 From making government easy to understand through expressive entities, to dealing with breaking changes in government sources, I <span class="heart" style="color:#c9162f" aria-label="love">♥</span> Gov demonstrates every principle in this book.
 
-It, too, is built on Weaver, using the same AI agent skills published with this book. See [how it's built](https://ilovegov.datawithoutguessing.com/au/how-its-built/).
+It, too, is built on Weaver, using the same AI agent skills published with this book.
+
+<p class="pd-cta"><a class="pd-button pd-button-solid" href="https://ilovegov.datawithoutguessing.com/">Visit I <span class="pd-heart" aria-hidden="true">♥</span><span class="pd-visually-hidden">love</span> Gov →</a></p>
 
 ## Some ideas inside
 
@@ -102,6 +110,6 @@ It, too, is built on Weaver, using the same AI agent skills published with this 
 
 ## Data Without Guessing
 
-This book is provided as part of [Data Without Guessing](https://datawithoutguessing.com). If you are a senior leader, read [Unglamorous data](https://datawithoutguessing.com/articles/unglamorous-data/) for a three-minute summary of the book.
+This book is provided as part of [Data Without Guessing](https://datawithoutguessing.com).
 
-Comments and questions are welcome: see [*Data Without Guessing*](https://datawithoutguessing.com/principles-of-data-engineering/) for contact information.
+Comments and questions are welcome: contact [matthias@datawithoutguessing.com](mailto:matthias@datawithoutguessing.com).

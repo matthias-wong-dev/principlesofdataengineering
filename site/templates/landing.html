@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{#- The home page when there is no site/pages/index.html: content/_index.md in the book's layout. -#}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-book-hero pd-split">
+    <div style="flex:3 1 520px;min-width:0">
+      <div class="pd-label">The book</div>
+      <h1>Principles of Data Engineering</h1>
+      <div class="pd-actions">
+        {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Start reading</a>{% endif %}
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
+      </div>
+    </div>
+    <aside class="pd-book-contents" aria-label="Contents" style="flex:2 1 320px;min-width:0">
+      <div class="pd-label" style="margin-bottom:16px">Contents</div>
+      {% for p in book_parts %}
+      <div class="pd-part">
+        <div class="pd-label">Part {{ loop.index }}</div>
+        <a href="{{ p.chapters[0].url if p.chapters else '#' }}">{{ p.title }}</a>
+      </div>
+      {% endfor %}
+    </aside>
+  </section>
+
+  <section class="pd-landing">
+    <div class="pd-prose">
+      {{ landing_html | safe }}
+    </div>
+  </section>
+</div>
+{% endblock %}

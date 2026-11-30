@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="pd-wrap">
+  <section class="pd-section pd-search-page">
+    <div class="pd-label">Search the book</div>
+    <form class="pd-search-big" action="/search/" method="get" role="search">
+      <label class="pd-visually-hidden" for="pd-search-input">Search the book</label>
+      <input id="pd-search-input" type="search" name="q" placeholder="e.g. incremental load, stakeholders, surrogate key" autocomplete="off" autofocus>
+    </form>
+    <p class="pd-search-status" id="pd-search-status" aria-live="polite"></p>
+    <ol class="pd-search-results" id="pd-search-results"></ol>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ asset_url('/assets/js/search.js') }}"></script>
+{% endblock %}

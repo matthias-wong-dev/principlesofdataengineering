@@ -466,10 +466,6 @@ At first glance, the three-step load pattern looks like overhead.
 
 For one target table, the pattern may create several temporary or supporting artefacts: staging, upsert, delete, reject, and history tables. It also creates architectural columns such as `[Row insert datetime]`, `[Row update datetime]`, and `[Row delete datetime]`. The logic is much more complex than dropping a table and replacing it.
 
-In a small environment, this may be unnecessary. If there are few tables, little downstream dependency, and low business risk, a simpler approach may be enough.
-
-But as the pipeline grows, the calculation changes.
-
 The extra work is necessary because the warehouse needs to know and control every change that happens within it. Each artefact preserves a distinction that the warehouse needs in order to achieve this.
 
 | Artefact | Why it matters |

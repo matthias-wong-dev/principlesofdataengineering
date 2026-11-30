@@ -1,5 +1,5 @@
 ---
-title: Conforming systems
+title: Integrating systems
 url: /docs/creating-information/conforming-systems/
 description: Explains how to integrate multiple systems through conformed reference data without losing clarity of grain or business meaning.
 lede: Systems should be integrated only after the nature of their sameness is understood.
@@ -12,6 +12,8 @@ weight: 6
 Integration is common, tempting, and dangerous because it invites the data engineer to connect tables before clarifying what kind of sameness is involved.
 
 Business often needs to see multiple systems together. A legacy system may be replaced by a new platform, but the business still needs to analyse across both systems. Different business processes may also need to be compared through common references. A company may want to compare production and sales by region and month. A government agency may want to compare applications, inspections, and enforcement actions by location or program.
+
+This is sometimes called *conforming systems*. It is conforming because integration happens along the axis of what is comparable between two systems.
 
 New engineers often fall into two traps: forcing a union of tables that do not naturally fit, or performing large joins that create ambiguous grain and duplicated data. Both approaches can produce outputs that run but no longer mean what they appear to mean.
 
