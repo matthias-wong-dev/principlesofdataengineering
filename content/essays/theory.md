@@ -120,7 +120,7 @@ Without a theory, we can only grasp at intuitions for when a column like this is
 
 > Data is a fragment of reality captured by process.
 
-To judge the column, the developer has to know all four: the data, the reality, the capture and the process. The data is a datetime. The reality is when the business entity changed. But the capture is any write to the row, and the process includes batch jobs, fixes and migrations. The column records the process faithfully, and the reality only sometimes. Carry it, and the pipeline responds to the system instead of the world. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
+To judge the column, the developer has to know all four: the data, the reality, the capture and the process. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
 
 ## A first attempt
 
