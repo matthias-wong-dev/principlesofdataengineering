@@ -14,7 +14,7 @@ There are, for sure, time-tested methods: Codd's normalisation, Inmon's enterpri
 
 Then there are frameworks and technologies: SQL, Spark, dbt, distributed systems. They carry real engineering knowledge, but the knowledge is bound to the technology that carries it.
 
-And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole.
+And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole. Even the best-known attempt at the fundamentals, Reis and Housley's *Fundamentals of Data Engineering*, is organised around a lifecycle of technologies rather than a theory of the work.
 
 Further off, there is a body of deeply considered thought about information itself. William Kent's *Data and Reality* (1978) asked how far records can ever capture the things they describe. Yair Wand and Ron Weber gave an account, grounded in ontology, of what it means for an information system to represent the real world faithfully. Richard Wang and Diane Strong showed that, to the people who use data, quality means far more than accuracy.
 
@@ -34,7 +34,7 @@ Yes, for three reasons.
 
 Without a theory, we have no language for our deeply held intuitions about better and worse work, other than "it is more efficient" or "it is more accurate".
 
-Researchers said as much thirty years ago; Wang and Strong called their paper "Beyond accuracy". But the lesson never reached the practice. We know in our bones that this is not the whole story. "More efficient", "better optimised", even "more intuitive for the user" do not capture our full understanding of what makes a good data product.
+Researchers said as much thirty years ago; Wang and Strong called their paper "Beyond accuracy". But the lesson reached data governance more than it reached the people who build pipelines. We know in our bones that this is not the whole story. "More efficient", "better optimised", even "more intuitive for the user" do not capture our full understanding of what makes a good data product.
 
 ### We are tossed about by every change in technology
 
@@ -112,10 +112,8 @@ The business is complaining about…
 
 This is my attempt at articulating a theory for the field.
 
-Some will dispute whether it is truly the first, or point out that this or that writer anticipated this or that idea. We can leave that debate to scholars. My motivation is not to be first, or to win some hypothetical contest of intellectual history.
+My motivation is not to be first, or to win some hypothetical contest of intellectual history. It is to be helpful, and to advance the discipline: to absorb what I have seen work, and to pass it on.
 
-My motivation is to be helpful, and to advance the discipline: to absorb what I have seen work, and to pass it on.
-
-Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users and abandon them to guessing.
+Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems, and more and more of the data will be read by models rather than people. A person may notice when a number looks wrong. A model will not; it will reason from it, with confidence. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users, human or otherwise, and abandon them to guessing.
 
 This is a first attempt, and it will be wrong in places. I would rather it were argued with than ignored. A theory that is wrong in places can be corrected. A field without one can only go on guessing.
