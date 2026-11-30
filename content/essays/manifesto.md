@@ -64,7 +64,7 @@ A theory runs the other way. It starts with what good data engineering is, and d
 
 Good data engineering, on this view, has two fundamental obligations: establishing and sustaining correspondence.
 
-First, the correspondence between business reality and its representation in data, weighed against what the business intends to do with it. Second, sustaining that correspondence as reality changes: resiliently, efficiently, and under control.
+First, establishing the correspondence between business reality and its representation in data, weighed against what the business intends to do with it. Second, sustaining that correspondence as reality changes: resiliently, efficiently, and under control.
 
 From these, questions that no method answers on its own become answerable. What sort of dependencies are healthy, and what sort are not? If the source restates all of its data, what sort of changes do we allow to propagate? What sort of fragility needs testing, and what can be assumed?
 
