@@ -54,15 +54,17 @@ Look up data engineering today and you will find tutorials on tools, guides to p
 
 ### The missing theory
 
-The theory we do have—Codd's relational model, Kimball's dimensional modelling, Inmon's corporate information factory—is about *data modelling*. It tells us how to express information in tables. None of it is about the engineering of the pipeline:
+The theory we do have—Codd's relational model, Kimball's dimensional modelling, Inmon's corporate information factory—is about *data modelling*. It tells us how to structure information in tables. None of it is about the engineering of the pipeline:
 
 - What sort of dependencies are healthy, and what sort are not?
 - If the source restates all of its data, what sort of changes do we allow to propagate?
 - What sort of fragility needs testing, and what can be assumed?
 
-And critically, even within modelling, these theories do not tell us what *good* means from the perspective of design. If two models are both in third normal form, how is one better than the other? Between two dimensional models, other than "meeting requirements", how do we choose—except by what is easiest or most efficient?
+Within modelling, these theories do have an idea of good. Normalisation tells us a model is free of update anomalies. Dimensional modelling tells us a model is understandable and fast to query. But both judge a representation by its *form*: by properties of the tables themselves.
 
-Existing theory is focused on the technical options for expressing information. But the dimensions of good data engineering are much broader.
+Neither judges it by what it *expresses*. Two models can both be in third normal form, and one can still describe the business wrongly: an account mistaken for a customer, an event recorded as a state. Two star schemas can both be well formed, and only one can answer the questions the business will actually ask. Between them, the theory is silent, and we fall back on "meeting requirements", or on whatever is easiest or most efficient.
+
+Existing theory tells us whether a representation is well formed. It does not tell us whether it is [*expressive*](/docs/creating-information/expressiveness-and-fragment-modelling/#expressiveness) of the business: faithful to its reality, legible to its people, and operable in its work.
 
 Good data engineering is preoccupied with the *correspondence* between business reality and its representation in data—weighed against what the business intends to do with it. And it is preoccupied with *sustaining* that correspondence as reality changes over time: resiliently, efficiently, and under control.
 
