@@ -48,7 +48,7 @@ But speed was never the hard part. Without a theory, there is no way to judge wh
 
 ## The cause
 
-Data engineering, as a discipline, has not been anchored to a theory. And because its tools grew to solve local problems, it never established a contract.
+Data engineering, as a discipline, has not articulated a theory for itself. And because its tools grew to solve local problems, it never established a contract.
 
 Look up data engineering today and you will find tutorials on tools, guides to processes, comparisons of platforms, and patterns for particular stacks. What you will not find is the theory underneath them, or the contract between them.
 
@@ -58,7 +58,7 @@ The theory we do have—Codd's relational model, Kimball's dimensional modelling
 
 Within modelling, these theories do have an idea of good. Normalisation tells us a model is free of update anomalies. Dimensional modelling tells us a model is understandable and fast to query. But both judge a representation by its *form*: by properties of the tables themselves.
 
-Neither judges it by what it *expresses*. Two models can both be in third normal form, and one can still describe the business wrongly: an account mistaken for a customer, an event recorded as a state. Two star schemas can both be well formed, and only one can answer the questions the business will actually ask. Between them, the theory is silent, and we fall back on "meeting requirements", or on whatever is easiest or most efficient.
+Neither judges it by what it *expresses*. Two models can both be in third normal form, both correct, both meeting requirements—and one can still be better. One mirrors the tables of the source system; the other is organised around the entities the business recognises. Two star schemas can both be well formed, and one can still be far easier for the business to question. Between them, the theory is silent, and we fall back on whatever is easiest or most efficient.
 
 Existing theory tells us whether a representation is well formed. It does not tell us whether it is [*expressive*](/docs/creating-information/expressiveness-and-fragment-modelling/#expressiveness) of the business: faithful to its reality, legible to its people, and operable in its work.
 
