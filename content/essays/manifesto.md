@@ -24,9 +24,13 @@ Consider the methods of data engineering. Normalisation, dimensional modelling, 
 
 And in practice, the idea of good comes second. It is attached to the method, not the source of it. A data engineer can learn dimensional modelling—the stars, the grain, the slowly changing dimensions—without ever meeting Kimball's reasons for them. The method is taught; the reason is optional.
 
-Theory is not entirely absent. Information-systems research has long studied the correspondence between data and reality, from William Kent's *Data and Reality* to Wand and Weber's ontological foundations. But that work is far removed from the daily practice of data engineering. It lives in journals; the discipline lives in tools.
+Music offers a comparison. Blues, baroque, jazz, and pop are genres, and each has its own sense of what sounds right. A musician can master a genre—its progressions, its rhythms, its conventions—and play it well, without ever knowing why it works. A genre cannot explain itself, or judge another genre. Music theory can. It explains why one chord pulls towards another and why tension wants release, and so why a piece works or fails in any genre—including genres no one has played yet.
+
+Data engineering has genres. It does not yet have music theory.
 
 A theory runs the other way. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
+
+Theory is not entirely absent. Information-systems research has long studied the correspondence between data and reality, from William Kent's *Data and Reality* to Wand and Weber's ontological foundations. But that work is far removed from the daily practice of data engineering. It lives in journals; the discipline lives in tools.
 
 ## The missing contract
 
