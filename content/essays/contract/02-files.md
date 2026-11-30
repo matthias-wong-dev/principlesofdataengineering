@@ -19,30 +19,28 @@ A folder plays the part for files that a [table](/contract/tables/) plays for ro
 A folder declares itself in the same kind of header as a table.
 
 ```yaml
-Folder ID: Sales.OrderExtract
+Folder ID: HigherEducation.StudentLoadWorkbook
 
-Description: Customer orders created or changed each day, as exported by the order management system. Each file holds one day's new and changed orders; cancellations appear as a change of status.
+Description: The student load workbooks the Department of Education publishes for each year since 2001, kept as downloaded. The department republishes a workbook when it revises figures; the newer copy replaces the older, and the change record keeps when.
 
-Lineage: The order management system's nightly export, delivered by the vendor to the warehouse's SFTP server.
+Lineage: The Department of Education's higher education statistics pages, from the workbook links they publish.
 
-File key: "orders_*.csv"
-
-Incremental: true
+File key: "*.xlsx"
 ```
 
 ```python
 """
-Folder ID: Sales.OrderExtract
-Description: Customer orders created or changed each day, as exported by the order management system. Each file holds one day's new and changed orders; cancellations appear as a change of status.
-Lineage: The order management system's nightly export, delivered by the vendor to the warehouse's SFTP server.
-File key: "orders_*.csv"
+Folder ID: HigherEducation.StudentLoadWorkbook
+Description: The student load workbooks the Department of Education publishes for each year since 2001, kept as downloaded.
+Lineage: The Department of Education's higher education statistics pages.
+File key: "*.xlsx"
 """
 
-class Sales__OrderExtract(Folder):
+class HigherEducation__StudentLoadWorkbook(Folder):
     def read(self):
         staging = self.staging_folder()
-        for name, content in fetch_new_extracts(since=self.bookmark()):
-            (staging.path / name).write_bytes(content)
+        for link in published_workbook_links():
+            (staging.path / link.file_name).write_bytes(download(link))
         return staging
 ```
 

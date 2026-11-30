@@ -17,58 +17,63 @@ A table is a set of rows produced by authored logic: a query, a function, or a p
 A table declares itself in a header at the top of its file. The header is YAML, and it is the same whether the logic below it is Python, Spark SQL or T-SQL.
 
 ```yaml
-Table ID: Sales.Order
+Table ID: HigherEducation.ResearchGrantAllocation
 
-Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Quotes are not orders until accepted.
+Description: The amount the Department of Education allocates to each university under each research block grant programme each year, as published. Grant years are calendar years, not financial years. An allocation is not a payment.
 
-Lineage: Orders entered in the order management system, acquired from its nightly extract.
+Lineage: HigherEducation.ResearchGrantWorkbook_Raw, with each published provider code matched to its institution.
 
-Primary key: Order ID
-
-Unique keys:
-  - Order reference
+Primary key: Provider code, Grant year, Grant programme
 
 Not null:
-  - Customer ID
+  - Amount
 
 Foreign keys:
-  - Customer ID: Sales.Customer[Customer ID]
+  - Provider code: Education.InstitutionProviderCode[Provider code]
+  - Grant programme: HigherEducation.RefGrantProgramme[Grant programme]
 
-Incremental: false
+Column notes:
+  Grant year: 1 January of the calendar year the grant is for.
+  Amount: The allocation in dollars, as published.
 
-History: retain
+Update percentage threshold: 100
+
+Notes: Each release revises earlier years, so updates are not limited. Deletes are: a truncated workbook must not remove allocations.
+
+History: archive
 ```
 
 In SQL, the header is the opening block comment. In Python, it is the module docstring.
 
 ```sql
 /*
-Table ID: Sales.Order
-Description: A customer's request to buy goods.
-Lineage: Orders entered in the order management system, acquired from its nightly extract.
-Primary key: Order ID
+Table ID: Schools.Enrolment
+Description: Full-time equivalent students in Australian schools at each August census, by state, sector and year level, as the ABS publishes them. Sector is the sector the published heading means, so a reworded heading does not split a series.
+Lineage: Abs.SchoolsCensus_Raw, with each published sector heading mapped through Schools.SectorMap.
+Primary key: Census year, State, Sector, Year level
 */
-select [Order ID], [Customer ID], [Order reference], [Order status], [Order amount]
-from [Source].[Order];
+select c.[Census year], c.[State], m.[Sector], c.[Year level], c.[FTE students]
+from [Abs].[SchoolsCensus_Raw] as c
+join [Schools].[SectorMap] as m on m.[Published sector] = c.[Published sector];
 ```
 
 ```python
 """
-Table ID: Sales.Order
-Description: A customer's request to buy goods.
-Lineage: Orders entered in the order management system, acquired from its nightly extract.
-Primary key: Order ID
+Table ID: HigherEducation.StudentLoad_Raw
+Description: Every figure in the Department of Education's student load workbooks, kept as published, with the workbook and sheet it came from. The department perturbs small figures for confidentiality, so totals may not add.
+Lineage: HigherEducation.StudentLoadWorkbook, the workbooks as downloaded.
+Primary key: Source file, Sheet, Row, Column
 Schema:
-  Order ID: string
-  Customer ID: string
-  Order reference: string
-  Order status: string
-  Order amount: decimal(18,2)
+  Source file: string
+  Sheet: string
+  Row: int
+  Column: string
+  Value: string
 """
 
-class Sales__Order(Table):
+class HigherEducation__StudentLoad_Raw(Table):
     def read(self):
-        return self.spark.read.table("Source.Order")
+        return unpivot_workbooks(Files.HigherEducation__StudentLoadWorkbook)
 ```
 
 The SQL table declares no schema and no dependencies, because both can be read from the query. The Python table declares its schema, because a framework cannot know what a program will return until it runs.
@@ -268,7 +273,7 @@ Each guarantee can be tested. A conforming framework passes all of these.
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
 | Return a row with a null `Not null` column. | The row is rejected with its reason, and does not appear in the target. |
 | Return two rows with the same primary key. | They are rejected. The target never holds two current rows with that key. |
-| Return two rows that swap their `Order reference` values. | Both are applied. No uniqueness violation. |
+| Return two rows that swap their values in a unique key. | Both are applied. No uniqueness violation. |
 | Update a row with `History: retain`. | Two rows for the key. The earlier one's `Row delete datetime` equals the later one's `Row update datetime`. |
 | Update a row with `History: archive`. | One row for the key in the table; its previous version in the history table. |
 | Load a table without a primary key twice, with different rows. | The target holds exactly the second set of rows. |
