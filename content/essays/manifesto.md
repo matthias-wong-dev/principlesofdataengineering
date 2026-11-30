@@ -40,7 +40,7 @@ Electrical engineering has had this for a century. Standard voltages, colour-cod
 
 Data engineering has learned its lessons the hard way too. Declare a table's keys, and we know what should follow: duplicates caught, changes detected and propagated, history kept, dependencies ordered, a failed load safely rerun, what is known about quality recorded. Every experienced engineer knows these. None of them is guaranteed.
 
-Instead, we have tools, and some cover more than others. But a tool is not a shared understanding between engineers; it is what one vendor happens to expose through its parameters. So every team discovers, platform by platform, what it has been given and what it must still build—and reinvents the wheel in the gaps.
+Instead, we have tools, and some cover more than others. But a tool is not a shared understanding between engineers; it is what one vendor chooses to expose through its parameters. So every team discovers, platform by platform, what it has been given and what it must still build—and reinvents the wheel in the gaps.
 
 A contract belongs to no tool, and every tool can be judged against it. With one, an engineer arriving on any platform knows exactly what to expect, and exactly what is missing and must be filled in.
 
@@ -54,12 +54,14 @@ The theory begins with a definition:
 
 > Data is a fragment of reality captured by process.
 
+It holds that good data engineering establishes a correspondence between business reality and its representation in data, and sustains it as reality changes.
+
 The contract begins with a clause:
 
 > Declare the keys, and the plumbing should come for free, in any language.
 
 It may take new terminology, or old terminology seen differently. New terms let us say what we have long assumed but never expressed. That is the nature of theory.
 
-I believe a theory and a contract are what will take our discipline forward. This is a humble attempt, but I believe it is a solid one.
+I believe a theory and a contract are what will take our discipline forward. It is a first attempt, and it will be wrong in places. But I believe it is a solid foundation to argue from.
 
 I present [*Principles of Data Engineering*](/book/).
