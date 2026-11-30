@@ -19,9 +19,9 @@ A table declares itself in a header at the top of its file. The header is YAML, 
 ```yaml
 Table ID: Sales.Order
 
-Description: One row per customer order.
+Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
 
-Lineage: Order management system, daily orders extract.
+Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
 
 Primary key: Order ID
 
@@ -44,8 +44,8 @@ In SQL, the header is the opening block comment. In Python, it is the module doc
 ```sql
 /*
 Table ID: Sales.Order
-Description: One row per customer order.
-Lineage: Order management system, daily orders extract.
+Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
+Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
 Primary key: Order ID
 */
 select [Order ID], [Customer ID], [Order reference], [Order status], [Order amount]
@@ -55,8 +55,8 @@ from [Source].[Order];
 ```python
 """
 Table ID: Sales.Order
-Description: One row per customer order.
-Lineage: Order management system, daily orders extract.
+Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
+Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
 Primary key: Order ID
 Schema:
   Order ID: string
@@ -84,8 +84,8 @@ Keys are case-sensitive. An unknown or repeated key is an error, not a warning.
 | Key | Required | Meaning |
 |---|---|---|
 | `Table ID` | Yes | The table's identity, as `Schema.Object`. It must agree with the file's name and location. |
-| `Description` | Yes | What one row represents. Placeholders such as `tbd` or `n/a` are not a description. |
-| `Lineage` | Yes | Where the data comes from, in prose. Lineage describes origin; it does not create a dependency. |
+| `Description` | Yes | The business concept this object represents, in business terms: what it is, how it is derived, and when it is unsafe to rely on. Not the row grain, which the primary key already carries. Placeholders such as `tbd` or `n/a` are not a description. |
+| `Lineage` | Yes | Where the data comes from, traced back until it can be followed outside the warehouse: to the system, process or organisation it was acquired from. Within the warehouse, it names the objects the data came from, so the trail can be followed upstream. Lineage describes origin; it does not create a dependency. |
 | `Notes` | No | Free text for anything a reader should know. |
 | `Revision notes` | No | A list of dated notes recording how the definition has changed. |
 

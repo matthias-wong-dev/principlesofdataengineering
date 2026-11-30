@@ -21,9 +21,9 @@ A folder declares itself in the same kind of header as a table.
 ```yaml
 Folder ID: Sales.OrderExtract
 
-Description: Daily order extracts from the order management system.
+Description: Customer orders created or changed each day, as exported by the order management system. Each file holds one day's new and changed orders; cancellations appear as a change of status.
 
-Lineage: Order management system, nightly SFTP drop.
+Lineage: The order management system's nightly export, delivered by the vendor to the warehouse's SFTP server.
 
 File key: "orders_*.csv"
 
@@ -33,8 +33,8 @@ Incremental: true
 ```python
 """
 Folder ID: Sales.OrderExtract
-Description: Daily order extracts from the order management system.
-Lineage: Order management system, nightly SFTP drop.
+Description: Customer orders created or changed each day, as exported by the order management system. Each file holds one day's new and changed orders; cancellations appear as a change of status.
+Lineage: The order management system's nightly export, delivered by the vendor to the warehouse's SFTP server.
 File key: "orders_*.csv"
 """
 
@@ -51,8 +51,8 @@ class Sales__OrderExtract(Folder):
 | Key | Required | Default | Meaning |
 |---|---|---|---|
 | `Folder ID` | Yes | | The folder's identity, as `Schema.Object`. It must agree with the file's name and location. |
-| `Description` | Yes | | What the files are. |
-| `Lineage` | Yes | | Where the files come from. |
+| `Description` | Yes | | The business concept the files represent, in business terms, including how they are acquired and how far back they reach. |
+| `Lineage` | Yes | | Where the files come from, traced back until it can be followed outside the warehouse. |
 | `Notes` | No | | Free text. |
 | `Revision notes` | No | | Dated notes recording how the definition has changed. |
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |

@@ -35,8 +35,8 @@ They can also be **declared**, where inference is wrong or impossible: dynamic S
 
 ```yaml
 Table ID: Sales.OrderSummary
-Description: Order totals by customer and day.
-Lineage: Sales.Order.
+Description: The value of customer orders placed each day, by customer, for daily sales reporting. Cancelled orders are excluded.
+Lineage: Derived from Sales.Order and Sales.Customer.
 Dependencies:
   - Sales.Order
   - Sales.Customer
