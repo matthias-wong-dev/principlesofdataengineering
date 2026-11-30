@@ -76,18 +76,34 @@ From this follows what data engineering is.
 
 This sets the field's boundary and its goal. Data engineering does not end when data has been moved, cleaned or stored. It ends when the business can see itself through the data. Good data engineering establishes a correspondence between business reality and its representation in data, and sustains it as reality changes.
 
-From the goal come principles. Each guards against an easy substitute: a way of appearing to do the work without doing it.
+From the goal come principles: expressive entities, meaningful fragments, affordance, anticipating errors, proportionate change, illuminating ambiguity, finding the root cause. From the principles come practices, and this is where the existing methods return. They are not discarded; they are placed, and each gains a reason that does not depend on the method.
 
-- Instead of garbage in, garbage out, add value through **expressive entities**.
-- Instead of giant tables, create **meaningful fragments**.
-- Instead of leaving users to guess, create **affordance**.
-- Instead of stopping at what works now, **anticipate errors**.
-- Instead of wholesale response, maintain **proportionate change**.
-- Instead of waiting for clarity, **illuminate ambiguity**.
-- Instead of stopping at the symptoms, find the **root cause**.
+But a theory does not earn its place by being elegant. It has to prove itself by solving real problems, the kind a data engineer meets on an ordinary working day, better than the field can solve them without it.
 
-From the principles come practices, and this is where the existing methods return. They are not discarded; they are placed. Dimensional modelling becomes a craft of affordance, shaping data so that users can see what it offers. Staged, checked loads become a consequence of anticipating errors. Incremental loading becomes a consequence of proportionate change. Each method keeps what it learned, and gains a reason that does not depend on the method.
+## Testing the theory
 
-And from the practices comes delivery: the judgement a data engineer exercises when the business is ambiguous, the data is imperfect, and the easy substitute is always available.
+[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are a few examples drawn from the book.
 
-This is the theory that [*Principles of Data Engineering*](/book/) sets out, starting from [What is data?](/docs/foundations/what-is-data/) It is a first attempt, and it will be wrong in places. But a theory that is wrong in places can be argued with and improved. A field without one can only be argued about.
+### Counting inspections
+
+A junior developer writes a measure, `[Inspection count]`, as a distinct count of `[Inspection ID]`. Each `[Inspection ID]` is a record created when an inspector enters an inspection of a car into the quality system.
+
+How do you tell the developer this is wrong? It runs. It returns a number. It may even match last month's report.
+
+From the theory, the answer is straightforward. Counting `[Inspection ID]` counts the artefacts of the recording system, not the reality of inspection. Tomorrow the system may change, and the inspector may record two rows for each car instead of one. The measure doubles. The effort has not.
+
+Before using `[Inspection ID]` as a measure, the developer needs to understand the process that creates it, and whether that process is fragile. Better still, count something in the real world: the time inspectors spent, or the cars they inspected. Those stay true when the system changes. An hour is still an hour.
+
+This explanation follows directly from the first definition:
+
+> Data is a fragment of reality captured by process.
+
+`[Inspection ID]` is a fragment shaped more by the process than by the reality. Without the theory, the developer has only a rule of thumb to follow, "don't count keys", and no way of knowing when it applies. With it, they can reason the case out for themselves. The book develops this in [Designing measures](/docs/presenting-insights/designing-measures/#alignment-to-business-reality).
+
+### (To do)
+
+The business is complaining about…
+
+## A first attempt
+
+This is a first attempt, and it will be wrong in places. But a theory that is wrong in places can be argued with and improved. A field without one can only be argued about.
