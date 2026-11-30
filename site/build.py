@@ -67,7 +67,7 @@ PAGE_META = {
     },
     "contract.html": {
         "title": "The data engineering contract • Principles of Data Engineering",
-        "description": "What a runtime should provide once a table’s keys are declared, whatever the language or engine.",
+        "description": "What a framework must satisfy to be a data engineering framework, whatever the language or engine.",
     },
     "open-source.html": {
         "title": "Open-source implementation • Principles of Data Engineering",

@@ -10,7 +10,7 @@ aliases:
 
 Data engineering needs a theory and a contract.
 
-A theory is necessary to determine quality. It says what data is, what it is for, and therefore what makes one pipeline better than another—beyond the fact that it runs.
+A theory is necessary to determine quality. It is an understanding of the fundamentals—what data is, what it is for, what data engineering does—that goes beneath technology, and can therefore stand above technology as its judge. It determines what makes one pipeline better than another, beyond the fact that it runs.
 
 A contract is necessary to work together. It says what a framework must satisfy to be a data engineering framework—whatever the tool, the language, or the engine—so that when an engineer works on a platform, we know exactly what to expect, and what is missing and needs filling in.
 
