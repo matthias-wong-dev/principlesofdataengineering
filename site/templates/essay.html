@@ -13,10 +13,6 @@
       {{ essay.html | safe }}
     </div>
 
-    <nav class="pd-pager" aria-label="Continue">
-      <span></span>
-      <a class="pd-pager-next" href="/book/"><span class="pd-label">Read next →</span><span class="pd-pager-title">The book</span></a>
-    </nav>
   </article>
 
   <aside class="pd-onpage" aria-label="On this page">
@@ -29,5 +25,22 @@
     </ul>
     {% endif %}
   </aside>
+</div>
+
+<div class="pd-chapter-layout pd-essay-next-wrap">
+  <section class="pd-essay-next" aria-label="Read next">
+    <div class="pd-label">Read next</div>
+    <div class="pd-cards">
+      {%- set cards = [
+        ("/theory/", "Essay", "Towards a theory of data engineering", "The need for an understanding of data engineering that transcends technology."),
+        ("/contract/", "Essay", "The data engineering contract", "What a framework must satisfy to be a data engineering framework, whatever the language or engine."),
+        ("/book/", "Book", "The manual", "A theoretical and practical guide to data engineering, with a focus on quality, resilience and judgement, rather than code and technology."),
+        ("/open-source/", "Open source", "Open-source implementation", "The need to implement engineering standards on industry platforms."),
+      ] %}
+      {%- for href, label, heading, summary in cards if href != current_url %}
+      <a class="pd-card" href="{{ href }}"><span class="pd-label">{{ label }}</span><h3>{{ heading }}</h3><p>{{ summary }}</p></a>
+      {%- endfor %}
+    </div>
+  </section>
 </div>
 {% endblock %}

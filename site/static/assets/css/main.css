@@ -317,6 +317,10 @@ a:hover { color: var(--pd-link-hover); text-decoration: underline; }
 .pd-button-solid { background: var(--pd-ink); color: #FFFFFF; }
 .pd-button-solid:hover { background: #0E3570; color: #FFFFFF; }
 
+.pd-essay-next-wrap { display: block; }
+.pd-essay-next { padding: 8px 0 96px; }
+.pd-essay-next > .pd-label { margin-bottom: 16px; }
+
 /* Book page */
 .pd-opening { padding: 48px 0 0; }
 .pd-opening a { font-family: var(--pd-serif); font-size: clamp(21px, 2.2vw, 26px); font-weight: 600; color: var(--pd-ink); }

@@ -28,8 +28,6 @@ Theory is not entirely absent. Information-systems research has long studied the
 
 A theory runs the other way. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
 
-It can also answer questions that no method answers on its own. What sort of dependencies are healthy, and what sort are not? If the source restates all of its data, what sort of changes do we allow to propagate? What sort of fragility needs testing, and what can be assumed?
-
 ## The missing contract
 
 Nor is there a contract.
@@ -46,9 +44,9 @@ A contract belongs to no tool, and every tool can be judged against it. With one
 
 ## A fresh perspective
 
-We already have most of this. It lives in the practice of experienced engineers, in the incidents we have learned from, in the conventions we enforce without writing down. What remains is to step back, think it through, and say it plainly.
+We already have most of this. It lives in the practice of experienced engineers, in the incidents we have learned from, in the conventions we enforce without writing down. What remains is to step back, think it through, and articulate it clearly.
 
-That means reasoning again from first principles. What is data? What is data engineering? And articulating the answers in a way that connects what we are doing with what we are trying to do.
+This means reasoning again from first principles. What is data? What is data engineering? And formulating the answers in a way that connects what we are doing with what we are trying to do.
 
 The theory begins with a definition:
 
@@ -62,4 +60,4 @@ It may take new terminology, or old terminology seen differently. New terms let 
 
 I believe a theory and a contract are what will take our discipline forward. This is a humble attempt, but I believe it is a solid one.
 
-I present *Principles of Data Engineering*.
+I present [*Principles of Data Engineering*](/book/).
