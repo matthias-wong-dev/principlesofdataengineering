@@ -28,13 +28,15 @@ Primary key: Order ID
 Unique keys:
   - Order reference
 
-Foreign keys:
-  - Customer ID: Sales.Customer[Customer ID]
-
 Not null:
   - Customer ID
 
+Foreign keys:
+  - Customer ID: Sales.Customer[Customer ID]
+
 Incremental: false
+
+History: retain
 ```
 
 In SQL, the header is the opening block comment. In Python, it is the module docstring.
@@ -69,11 +71,15 @@ class Sales__Order(Table):
         return self.spark.read.table("Source.Order")
 ```
 
+The SQL table declares no schema and no dependencies, because both can be read from the query. The Python table declares its schema, because a framework cannot know what a program will return until it runs.
+
 ## Keys
 
 Keys are case-sensitive. An unknown or repeated key is an error, not a warning.
 
-**Identity and description**
+**Whatever can be inferred is optional.** Where the framework can work something out from the logic itself, such as the columns a query returns or the tables it reads, the key may be omitted. When it is declared, the declaration replaces the inference.
+
+### Identity and description
 
 | Key | Required | Meaning |
 |---|---|---|
@@ -83,45 +89,58 @@ Keys are case-sensitive. An unknown or repeated key is an error, not a warning.
 | `Notes` | No | Free text for anything a reader should know. |
 | `Revision notes` | No | A list of dated notes recording how the definition has changed. |
 
-**Shape**
+### Shape
 
 | Key | Required | Meaning |
 |---|---|---|
-| `Schema` | When the shape cannot be inferred | An ordered mapping of column name to type. Required where the framework cannot learn the shape from the logic, as with Python. Where declared, it is authoritative. |
+| `Schema` | No, if inferable | An ordered mapping of column name to type. Inferred from the logic where the framework can do so, as with a SQL query. Declared where it cannot, as with Python. When declared, it is authoritative. |
 | `Column notes` | No | A note for each column that needs one, keyed by exact column name. |
 
-**Row identity and rules**
+### Assertions
 
-| Key | Required | Meaning |
+The assertions say what must be true of every row. The framework checks them on every load, so they are enforced, not merely documented.
+
+| Key | Asserts | Meaning |
 |---|---|---|
-| `Primary key` | For an incremental table | The ordered set of columns that identifies a row. Key columns are implicitly not null. |
-| `Unique keys` | No | A list of further column sets that must each be unique. None may repeat the primary key. |
-| `Foreign keys` | No | Relationships to other tables, as `child columns: Target[parent columns]`. They are recorded, not enforced, and do not order the load. |
-| `Not null` | No | Columns that must have a value. Primary-key columns are not repeated here. |
-| `Identity` | No | The name of a framework-generated surrogate column. It sits outside `Schema`, and cannot be the primary key, because a later load must be able to match a row from the source. |
+| `Primary key` | Uniqueness and existence | The ordered set of columns that identifies a row. No two current rows may share it, and none of its columns may be null. |
+| `Unique keys` | Uniqueness | Further column sets that must each be unique among current rows. None may repeat the primary key. |
+| `Not null` | Existence | Columns that must have a value. Primary-key columns are already not null and are not repeated here. |
 
-**Change**
+### Relationships
 
-| Key | Required | Default | Meaning |
-|---|---|---|---|
-| `Comparison columns` | No | Every non-key column | The columns compared to decide whether a matched row has genuinely changed. Requires a primary key, and may not include key columns. |
-| `Incremental` | No | `false` | Whether the logic returns a complete snapshot (`false`) or only candidate changes (`true`). Requires a primary key. |
+| Key | Meaning |
+|---|---|
+| `Foreign keys` | Relationships to other tables, as `child columns: Target[parent columns]`. Foreign keys are **logical**. They are recorded in the catalogue for readers, models and tools. They are not enforced on load, create no physical constraint, and do not create a dependency. |
 
-**Stability**
+### Dependencies
 
-| Key | Required | Default | Meaning |
-|---|---|---|---|
-| `Delete percentage threshold` | No | `5` | The largest share of existing rows a single load may delete. `100` disables the check. |
-| `Update percentage threshold` | No | `20` | The largest share of existing rows a single load may update. `100` disables the check. |
-| `Stability row threshold` | No | `1000000` | The table size at which the percentage checks begin to apply. |
+| Key | Default | Meaning |
+|---|---|---|
+| `Dependencies` | Inferred | The objects this table reads. Inferred from the logic: relation references in SQL, imports in Python. When declared, the list replaces inference. `Dependencies: []` declares that there are none. See [Pipelines](/contract/pipelines/#dependencies). |
 
-**Lifecycle**
+### Change
 
-| Key | Required | Default | Meaning |
-|---|---|---|---|
-| `Dependencies` | No | Inferred | The objects this table reads. When present, it replaces inference; `[]` declares none. See [Pipelines](/contract/pipelines/). |
-| `Static` | No | `false` | Load once. After a clean load, ordinary runs skip the table until it is reloaded or rebuilt. |
-| `Prohibit rebuild` | No | `false` | When the definition changes, keep the existing data rather than dropping and recreating it. |
+| Key | Default | Meaning |
+|---|---|---|
+| `Incremental` | `false` | **Do not auto-delete.** With `false`, the logic returns the whole table, and a key it no longer returns is deleted. With `true`, a key the logic does not return is left alone; only an explicit delete deletes. Requires a primary key. |
+| `Comparison columns` | Every non-key column | The columns compared to decide whether a matched row has genuinely changed. Requires a primary key, and may not include key columns. |
+| `History` | `discard` | What happens to the previous version of a row when it is updated or deleted: `discard`, `retain` or `archive`. See [History](#history). `retain` and `archive` require a primary key. |
+| `Identity` | None | The name of a framework-generated surrogate column. It sits outside `Schema`, and cannot be the primary key, because a later load must be able to match a row from the source. |
+
+### Stability
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Delete percentage threshold` | `5` | The largest share of existing rows a single load may delete. `100` disables the check. |
+| `Update percentage threshold` | `20` | The largest share of existing rows a single load may update. `100` disables the check. |
+| `Stability row threshold` | `1000000` | The table size at which the percentage checks begin to apply. |
+
+### Lifecycle
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Static` | `false` | Load once. After a clean load, ordinary runs skip the table until it is reloaded or rebuilt. |
+| `Prohibit rebuild` | `false` | When the definition changes, keep the existing data rather than dropping and recreating it. |
 
 A framework may accept further keys for its own platform. It must not change the meaning of these.
 
@@ -129,39 +148,75 @@ A framework may accept further keys for its own platform. It must not change the
 
 The authored logic returns rows. What those rows mean depends on the declaration.
 
-| Declaration | The logic returns | Absent rows |
+| Declaration | The logic returns | A key not returned |
 |---|---|---|
-| No primary key | The complete table. | Replaced wholesale. |
-| Primary key, `Incremental: false` | A complete snapshot. | Deleted. |
-| Primary key, `Incremental: true` | Candidate inserts and updates, and optionally the keys of rows to delete. Or nothing, when there is no work. | Kept. Absence is not deletion; only an explicit delete key deletes. |
+| Primary key | The whole table. | Deleted. |
+| Primary key, `Incremental: true` | Candidate inserts and updates, and optionally the keys of rows to delete. Or nothing, when there is no work. | Left alone. Only an explicit delete deletes. |
+| No primary key | The whole table. | Not applicable. See [Tables without a primary key](#tables-without-a-primary-key). |
 
 The returned rows carry business columns only. They must not carry the columns the framework manages.
 
+## History
+
+When a row is updated or deleted, its previous version either goes or stays. `History` declares which.
+
+| Value | The table holds | Previous versions | Comparable to |
+|---|---|---|---|
+| `discard` | Current rows. | Not kept. | An ordinary table. |
+| `retain` | Every version of every row, in the same table. | Kept as rows, each closed with the datetime it was superseded or deleted. | A type 2 slowly changing dimension. |
+| `archive` | Current rows. | Moved to a separate history table, with the same columns and the period each version was current. | A SQL Server system-versioned temporal table. |
+
+The change datetimes ([T8](#apply)) give every version its period: from `Row update datetime` to `Row delete datetime`. With `retain`, the primary key is unique among current rows, those with the far-future delete datetime, rather than across the whole table. With `archive`, the current table stays exactly as it would be under `discard`, and the history table can be queried for the state as at any moment.
+
+Under every setting, a delete must remain visible to downstream tables until they have had the chance to respond (see [Pipelines](/contract/pipelines/)). `discard` discards old versions. It does not hide the fact of a change.
+
+## Tables without a primary key
+
+A primary key is what lets the framework tell one row from another. Without one, it cannot say which row was updated, which was deleted, or whether anything changed at all. So a table without a primary key is allowed, but it opts out of most of the contract.
+
+The framework must still:
+
+- stage the rows before touching the target, and check their shape (T1, T2);
+- check `Not null` and `Unique keys` (T6);
+- replace the target **wholesale** with the returned rows, as one change;
+- log the load and record the rows staged and the resulting row count (T11, T12);
+- record the declaration (T13), and support rerun and reload (T14, T15).
+
+It cannot, and so need not:
+
+- detect genuine change, or tell inserts, updates and deletes apart (T3, T4);
+- apply stability thresholds, which are shares of updated and deleted rows (T5);
+- keep row history; `History` must be `discard` (T9);
+- load incrementally; `Incremental: true` and `Comparison columns` are errors.
+
+Every row gets the datetime of the load that wrote it. A consumer cannot read such a table incrementally: every load looks like the whole table changed.
+
+This is the price of not saying what a row is. Declare the key, and the rest of the contract follows.
+
 ## Guarantees
 
-A conforming framework must provide every guarantee below, for every table, in every language it supports.
+A conforming framework must provide every guarantee below, for every keyed table, in every language it supports.
 
 ### Stage
 
 **T1. Staging.** The framework must stage the returned rows before modifying the target. The target must not change until the checks below are complete.
 
-**T2. Shape.** Staged rows must contain every declared column and no undeclared one. The framework must not silently coerce, rename, or drop columns to make them fit.
+**T2. Shape.** Staged rows must contain every column in the schema, declared or inferred, and no other. The framework must not silently coerce, rename, or drop columns to make them fit.
 
 ### Check
 
-**T3. Genuine change.** For a keyed table, the framework must classify each staged row by its primary key: an *insert* when the key is new, an *update* when the key exists and a comparison column differs, and *unchanged* otherwise. Unchanged rows must not be written. It follows that loading the same input twice changes nothing the second time.
+**T3. Genuine change.** The framework must classify each staged row by its primary key: an *insert* when the key is new, an *update* when the key exists and a comparison column differs, and *unchanged* otherwise. Unchanged rows must not be written. It follows that loading the same input twice changes nothing the second time.
 
-**T4. Deletes.** For a keyed snapshot, target rows whose keys are absent from staging are deletes. For an incremental table, only the explicitly returned delete keys are deletes. The framework must not treat absence from an incremental return as deletion.
+**T4. Deletes.** Unless the table is incremental, target rows whose keys are absent from staging are deletes. For an incremental table, only the explicitly returned delete keys are deletes. The framework must not delete on absence when `Incremental: true`.
 
-**T5. Stability.** Before writing to a keyed table holding at least `Stability row threshold` rows, the framework must compute the proposed updates and deletes as shares of the existing rows. If either exceeds its threshold, the load must abort, leaving the target unchanged. The framework may allow a single invocation to waive these thresholds explicitly. A waiver must be recorded, and must not persist beyond that invocation.
+**T5. Stability.** Before writing to a table holding at least `Stability row threshold` rows, the framework must compute the proposed updates and deletes as shares of the existing rows. If either exceeds its threshold, the load must abort, leaving the target unchanged. The framework may allow a single invocation to waive these thresholds explicitly. A waiver must be recorded, and must not persist beyond that invocation.
 
-**T6. Violations.** The framework must reject rows that would break the declaration:
+**T6. Assertions.** The framework must reject rows that break the declared assertions:
 
-- a null in a primary-key or `Not null` column;
-- two staged rows with the same primary key;
-- a value in a unique key that is repeated within the staged rows, or that would be repeated in the target once the load is applied.
+- **Existence:** a null in a primary-key or `Not null` column.
+- **Uniqueness:** two staged rows with the same primary key, or the same value in a unique key; or a unique-key value that would be repeated in the target once the load is applied.
 
-The last check is against the *final* state. A row keeping its own value is not a violation, and neither is a row taking a value another row is giving up in the same load.
+The last check is against the *final* state. A row keeping its own value is not a violation, and neither is a row taking a value another row is giving up in the same load. Foreign keys are logical and are not checked here.
 
 Rejected rows must be kept with the reason for rejection, and must never reach the target. Whether a rejection fails the load or lets the safe rows proceed is the pipeline's fault-tolerance policy (see [Pipelines](/contract/pipelines/)). Either way, the outcome must record that rows were rejected.
 
@@ -174,12 +229,12 @@ Rejected rows must be kept with the reason for rejection, and must never reach t
 | Column | Meaning |
 |---|---|
 | `Row insert datetime` | When the row, by its primary key, first entered the table. |
-| `Row update datetime` | When the row last changed genuinely. |
-| `Row delete datetime` | When the row stopped being current. Current rows carry a far-future value such as `9999-12-31`. |
+| `Row update datetime` | When this version of the row began: the row's insert, or its last genuine change. |
+| `Row delete datetime` | When this version stopped being current. Current rows carry a far-future value such as `9999-12-31`. |
 
 Because unchanged rows are never written, `Row update datetime` moves only when content changes. These columns are managed. The authored logic must not supply them, and no declared column may collide with their names.
 
-**T9. History.** The previous version of every updated or deleted row must be preserved, with its delete datetime set, and must remain readable by downstream processes. History exists so that a consumer can learn that a row changed or stopped being current. It may be purged after a period, but not before consumers have had a chance to respond.
+**T9. History.** The framework must treat previous versions as `History` declares: discard them, retain them in the table, or archive them to a history table. Under every setting, a deleted key must remain visible to consumers, with its delete datetime, until they can respond.
 
 **T10. Identity.** Where `Identity` is declared, the framework must generate the surrogate, and must not reassign it to another primary key.
 
@@ -189,7 +244,7 @@ Because unchanged rows are never written, `Row update datetime` moves only when 
 
 **T12. Statistics.** Every completed load must record the rows staged, inserted, updated, deleted and rejected, and the table's resulting row count.
 
-**T13. Catalogue.** The declaration must be recorded in a catalogue that can be queried: description, lineage, keys, column notes, relationships and dependencies, alongside the definition that was installed. Declared relationships are metadata. The framework is not required to create physical constraints or indexes from them.
+**T13. Catalogue.** The declaration must be recorded in a catalogue that can be queried: description, lineage, schema, assertions, relationships and dependencies, whether declared or inferred, alongside the definition that was installed.
 
 ### Recover
 
@@ -206,13 +261,18 @@ Each guarantee can be tested. A conforming framework passes all of these.
 | Test | Expected result |
 |---|---|
 | Load the same snapshot twice. | The second load writes nothing, and no `Row update datetime` changes. |
-| Change one non-key value in a snapshot of a million rows. | One update. One previous version in history. |
+| Change one non-key value in a snapshot of a million rows. | One update. |
 | Change a column excluded from `Comparison columns`. | No update. |
-| Remove a row from a keyed snapshot. | One delete, with its previous version in history and its `Row delete datetime` set. |
-| Leave a row out of an incremental return. | The row is unchanged. |
+| Remove a row from the return of a table that is not incremental. | One delete, with its delete datetime visible to consumers. |
+| Leave a row out of the return of an incremental table. | The row is unchanged. |
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
 | Return a row with a null `Not null` column. | The row is rejected with its reason, and does not appear in the target. |
+| Return two rows with the same primary key. | They are rejected. The target never holds two current rows with that key. |
 | Return two rows that swap their `Order reference` values. | Both are applied. No uniqueness violation. |
+| Update a row with `History: retain`. | Two rows for the key. The earlier one's `Row delete datetime` equals the later one's `Row update datetime`. |
+| Update a row with `History: archive`. | One row for the key in the table; its previous version in the history table. |
+| Load a table without a primary key twice, with different rows. | The target holds exactly the second set of rows. |
+| Omit `Schema` and `Dependencies` from a SQL table. | Both are inferred and recorded in the catalogue. |
 | Supply the same declaration and logic in two supported languages. | The same guarantees, the same managed columns, the same log. |
 
 The reasoning behind each guarantee is in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/).

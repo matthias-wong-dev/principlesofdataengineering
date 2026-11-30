@@ -14,7 +14,7 @@ A load ran twice and doubled the month's revenue. A source dropped half its rows
 
 Every experienced engineer has lived through some of these, and the remedies are well known. Stage the incoming data before touching the target. Compare on the key, and apply only genuine changes. Stop when a change is abnormally large. Reject the bad rows, and let the good ones through. Keep history, so that downstream tables know what changed. Record what happened. Move the bookmark only when the load succeeds.
 
-None of this is new. What is missing is a guarantee. Each team rebuilds these remedies table by table and platform by platform, and each rebuild is another chance to get one wrong. The lessons were learned, but they were never written down as something a framework owes the engineer.
+None of this is advanced. Every one of these is basic engineering. What is missing is a guarantee. Each team rebuilds these remedies table by table and platform by platform, and each rebuild is another chance to get one wrong. The lessons were learned, but they were never written down as something a framework owes the engineer.
 
 This is an attempt to write them down.
 
@@ -30,9 +30,11 @@ The table does not know which language filled it, and its consumers do not care.
 
 The contract divides the work between the engineer and the framework.
 
-The engineer **declares** what only the engineer can know: what the object is, where it comes from, what identifies a row, which columns may not be empty, whether it loads in full or incrementally. The declaration is a short header at the top of the file, in the same form whatever the language below it.
+The engineer **declares** what only the engineer can know: what the object is, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The declaration is a short header at the top of the file, in the same form whatever the language below it.
 
-The framework **guarantees** what follows mechanically from that declaration. Given a primary key, it stages, compares, rejects, applies, records history, maintains change datetimes, logs, and keeps the bookmark. The engineer writes the logic that produces the rows. The framework does the plumbing.
+What the framework can work out for itself, the engineer need not declare. The columns a query returns and the tables it reads are already in the code. Declaring them is optional, and a declaration replaces the inference where the inference would be wrong.
+
+The framework **guarantees** what follows mechanically from that declaration. Given a primary key, it stages, compares, asserts uniqueness and existence, applies, keeps or discards history, maintains change datetimes, orders the load by its dependencies, logs, and keeps the bookmark. The engineer writes the logic that produces the rows. The framework does the plumbing.
 
 This is the clause from the [manifesto](/manifesto/), stated properly:
 

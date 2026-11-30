@@ -57,7 +57,7 @@ class Sales__OrderExtract(Folder):
 | `Revision notes` | No | | Dated notes recording how the definition has changed. |
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |
 | `Incremental` | No | `true` | Whether the logic stages only new and changed files (`true`) or a complete snapshot of the managed set (`false`). |
-| `Dependencies` | No | Inferred | The objects this folder reads. See [Pipelines](/contract/pipelines/). |
+| `Dependencies` | No | Inferred | The objects this folder reads. Inferred from the logic; when declared, the list replaces inference. See [Pipelines](/contract/pipelines/#dependencies). |
 | `Static` | No | `false` | Load once. After a clean load, ordinary runs skip the folder. |
 | `Prohibit rebuild` | No | `false` | When the definition changes, keep the existing files. |
 

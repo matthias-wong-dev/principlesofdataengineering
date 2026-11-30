@@ -14,14 +14,9 @@ A pipeline is every declared [table](/contract/tables/) and [folder](/contract/f
 
 ## Declaration
 
-A pipeline has no header of its own. It is declared by the objects in it, through two keys they share:
+A pipeline has no header of its own. It is declared by the objects in it. Two of their keys belong to the pipeline rather than to the object: `Dependencies`, which orders the run, and `Static`, which says an object loads only once.
 
-| Key | Default | Meaning |
-|---|---|---|
-| `Dependencies` | Inferred | The objects this one reads. When the key is absent, the framework infers dependencies from the authored logic: SQL relation references, Python imports. When present, it replaces inference. `Dependencies: []` declares none. |
-| `Static` | `false` | Load once. After a clean load, ordinary runs skip the object. |
-
-A run is then an invocation with a few options:
+A run is an invocation with a few options:
 
 | Option | Meaning |
 |---|---|
@@ -29,6 +24,31 @@ A run is then an invocation with a few options:
 | Fault tolerant | Whether independent work continues after a failure. |
 | Reload | Rebuild the selected tables from nothing. |
 | Waive stability thresholds | Allow an intended large change, for this run only. |
+
+## Dependencies
+
+An object depends on every object it reads. The dependencies form a graph, and the graph decides the order of every run: producers before consumers.
+
+Dependencies are usually **inferred**. The logic already says what it reads: a SQL query names its relations, and a Python program imports the objects it uses. The engineer should not have to say it twice, and a list kept by hand drifts from the code it describes.
+
+They can also be **declared**, where inference is wrong or impossible: dynamic SQL, a read through a helper library, or a reference the framework cannot see.
+
+```yaml
+Table ID: Sales.OrderSummary
+Description: Order totals by customer and day.
+Lineage: Sales.Order.
+Dependencies:
+  - Sales.Order
+  - Sales.Customer
+```
+
+| Declaration | Meaning |
+|---|---|
+| `Dependencies` absent | Inferred from the logic. |
+| `Dependencies: [A, B]` | Exactly `A` and `B`. The list **replaces** inference; it does not add to it. |
+| `Dependencies: []` | None, even if the logic appears to read other objects. |
+
+Some things look like dependencies and are not. `Lineage` describes origin in prose. `Foreign keys` are logical relationships. Neither changes the order of a run. Only what an object reads does.
 
 ## State is part of the pipeline
 
@@ -79,42 +99,48 @@ A framework may expose the bookmark differently. It must expose it to every lang
 
 ### Order
 
-**P1. Dependency order.** The framework must build a dependency graph from declared and inferred dependencies, and must finish every producer before any consumer of it begins.
+**P1. Inference.** Where `Dependencies` is absent, the framework must infer dependencies from the logic, in every language it supports, and must record what it inferred.
 
-**P2. Cycles.** Objects changed in one run must not form a cycle. A cycle among them must be rejected before any work starts.
+**P2. Declaration.** Where `Dependencies` is present, it must replace inference entirely. Every declared entry must resolve to a declared object; an entry that does not is an error, not a warning.
+
+**P3. Order.** The framework must finish every producer before any consumer of it begins. Objects with no path between them may run concurrently.
+
+**P4. Cycles.** Objects changed in one run must not form a cycle. A cycle among them must be rejected before any work starts.
+
+**P5. Visible graph.** The resolved graph must be recorded in the catalogue, so that an engineer can ask what an object depends on and what depends on it.
 
 ### Failure
 
-**P3. Outcomes.** Every object planned for a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, blocked (an upstream object did not succeed), skipped, or pending (not reached).
+**P6. Outcomes.** Every object planned for a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, blocked (an upstream object did not succeed), skipped, or pending (not reached).
 
-**P4. Fail fast by default.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
+**P7. Fail fast by default.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
 
-**P5. Fault tolerance on request.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
+**P8. Fault tolerance on request.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
 
-**P6. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
+**P9. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
 
 ### State
 
-**P7. State as data.** For every loadable object, the framework must keep, in a queryable catalogue:
+**P10. State as data.** For every loadable object, the framework must keep, in a queryable catalogue:
 
 - its current load status;
 - an append-only log of load attempts;
 - change statistics for each completed load;
 - its bookmark.
 
-**P8. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports.
+**P11. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports.
 
-**P9. One bookmark per consumer.** The bookmark belongs to the consumer, not the source. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
+**P12. One bookmark per consumer.** The bookmark belongs to the consumer, not the source. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
 
-**P10. The bookmark leads.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
+**P13. The bookmark leads.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
 
-**P11. Only a clean load moves it.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted, blocked or skipped load, or on one that published with rejects. The next load then asks again for the same window.
+**P14. Only a clean load moves it.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted, blocked or skipped load, or on one that published with rejects. The next load then asks again for the same window.
 
-**P12. A known starting point.** Before an object's first clean load, its bookmark must hold a fixed lower bound, such as `1900-01-01`, so that the first load reads all available history.
+**P15. A known starting point.** Before an object's first clean load, its bookmark must hold a fixed lower bound, such as `1900-01-01`, so that the first load reads all available history.
 
-**P13. Reset on rebuild.** When an object is rebuilt or reloaded, its bookmark must be reset to the starting point, because the new object has processed nothing.
+**P16. Reset on rebuild.** When an object is rebuilt or reloaded, its bookmark must be reset to the starting point, because the new object has processed nothing.
 
-**P14. One time basis.** Bookmarks and the change datetimes of managed tables and folders must share one time basis, such as UTC, and must be written by the load itself. With dependency order (P1), this guarantees that everything a producer wrote carries a datetime earlier than its consumer's next bookmark.
+**P17. One time basis.** Bookmarks and the change datetimes of managed tables and folders must share one time basis, such as UTC, and must be written by the load itself. With dependency order (P3), this guarantees that everything a producer wrote carries a datetime earlier than its consumer's next bookmark.
 
 ## Conformance tests
 
@@ -128,5 +154,8 @@ A framework may expose the bookmark differently. It must expose it to every lang
 | A producer fails with fault tolerance. | Independent branches complete. The run reports partial success, not success. |
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
 | The authored logic, in each supported language, asks for its bookmark. | It receives the same value. |
+| A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
+| The same table declares `Dependencies: [Sales.Order]`. | Only `Sales.Order` is a dependency. |
+| A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
 
 The reasoning is in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/#log-bookmarks-and-change-statistics), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Load dependencies](/docs/efficient-stable-pipeline/load-dependencies/).
