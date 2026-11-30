@@ -61,10 +61,6 @@ PAGE_META = {
         "title": "Search • Principles of Data Engineering",
         "description": "Search Principles of Data Engineering.",
     },
-    "theory.html": {
-        "title": "Towards a theory of data engineering • Principles of Data Engineering",
-        "description": "The need for an understanding of data engineering that transcends technology.",
-    },
     "open-source.html": {
         "title": "Open-source implementation • Principles of Data Engineering",
         "description": "The need to implement engineering standards on industry platforms.",
