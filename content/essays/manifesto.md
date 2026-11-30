@@ -18,13 +18,13 @@ Data engineering has neither.
 
 Not having these does not mean the work stops. On the contrary, it generates more work: more pipelines, more tools, more fixes to the fixes. And from the inside, it looks fine. The pipelines run, the dashboards refresh, the backlog moves.
 
-But stepping back reveals the symptoms.
+But step back, and the symptoms appear.
 
 ## The uncomfortable symptoms
 
 ### Engineering standards stop at SQL
 
-SQL carries decades of convention: keys, constraints, normal forms, the habits of the relational database. Move the same work into Python, a notebook, or a Spark job, and those conventions do not come with it. Whether a load is idempotent, whether a duplicate is caught, whether a late change is handled—these become matters of individual habit. As if Python were somehow different.
+SQL carries decades of convention: keys, constraints, normal forms, the habits of the relational database. Move the same work into Python, a notebook, or a Spark job, and those conventions are left behind—as if the engineering were somehow different because the language is. Whether a load can safely run twice, whether a duplicate is caught, whether a late change is handled: these become matters of individual habit.
 
 So every time I join a data team, I find myself explaining the same things again: what quality means, how a key protects a table, the basics of engineering robustness. Not because the team is weak, but because there is nothing shared to point to.
 
@@ -38,11 +38,11 @@ Go to any platform and try to say: *this is the table's primary key—now handle
 
 Organisations invest heavily in data capability and find the value slow to arrive. When they ask why, data teams answer with what they can count: pipelines built, dashboards delivered, tickets closed.
 
-They cannot answer with what matters, because without a theory there is no way to say what good is. A pipeline that faithfully represents the business and one that merely runs look the same on a status report. Quality that cannot be named cannot be demonstrated, and value that cannot be demonstrated is eventually questioned.
+They cannot answer with what matters, because without a theory there is no way to say what good is. A pipeline that expresses the business and one that merely runs look the same on a status report. Quality that cannot be named cannot be demonstrated, and value that cannot be demonstrated is eventually questioned.
 
 ### AI builds pipelines faster than anyone can ask what the data means
 
-AI can now write the code. It can produce a pipeline in minutes that would once have taken a week.
+AI can now write the code. It can produce in minutes a pipeline that once took a week.
 
 But speed was never the hard part. Without a theory, there is no way to judge whether what AI produced is good. Without a contract, there is nothing to check it against. AI does not create these problems; it multiplies them. We are about to produce more pipelines, faster, whose quality no one can determine.
 
@@ -50,15 +50,11 @@ But speed was never the hard part. Without a theory, there is no way to judge wh
 
 Data engineering, as a discipline, has not been anchored to a theory. And because its tools grew to solve local problems, it never established a contract.
 
-Look up data engineering today and you will find tutorials on tools, guides to processes, comparisons of platforms, and patterns for particular stacks. What you will not find is the theory underneath them.
+Look up data engineering today and you will find tutorials on tools, guides to processes, comparisons of platforms, and patterns for particular stacks. What you will not find is the theory underneath them, or the contract between them.
 
 ### The missing theory
 
-The theory we do have—Codd's relational model, Kimball's dimensional modelling, Inmon's corporate information factory—is about *data modelling*. It tells us how to structure information in tables. None of it is about the engineering of the pipeline:
-
-- What sort of dependencies are healthy, and what sort are not?
-- If the source restates all of its data, what sort of changes do we allow to propagate?
-- What sort of fragility needs testing, and what can be assumed?
+The theory we do have—Codd's relational model, Kimball's dimensional modelling, Inmon's corporate information factory—is about *data modelling*. It tells us how to structure information in tables.
 
 Within modelling, these theories do have an idea of good. Normalisation tells us a model is free of update anomalies. Dimensional modelling tells us a model is understandable and fast to query. But both judge a representation by its *form*: by properties of the tables themselves.
 
@@ -66,15 +62,21 @@ Neither judges it by what it *expresses*. Two models can both be in third normal
 
 Existing theory tells us whether a representation is well formed. It does not tell us whether it is [*expressive*](/docs/creating-information/expressiveness-and-fragment-modelling/#expressiveness) of the business: faithful to its reality, legible to its people, and operable in its work.
 
-Good data engineering is preoccupied with the *correspondence* between business reality and its representation in data—weighed against what the business intends to do with it. And it is preoccupied with *sustaining* that correspondence as reality changes over time: resiliently, efficiently, and under control.
+And beyond the model, none of it is about the engineering of the pipeline:
+
+- What sort of dependencies are healthy, and what sort are not?
+- If the source restates all of its data, what sort of changes do we allow to propagate?
+- What sort of fragility needs testing, and what can be assumed?
+
+Good data engineering is preoccupied with both. It is preoccupied with the *correspondence* between business reality and its representation in data—weighed against what the business intends to do with it. And it is preoccupied with *sustaining* that correspondence as reality changes over time: resiliently, efficiently, and under control.
 
 No existing theory says this. Yet every experienced data engineer works by it.
 
 ### The missing contract
 
-Similarly, we need a contract for working together across platforms, engines, and languages.
+Nor is there a contract.
 
-None exists. There are, of course, popular tools, and some cover more than others. But a tool is not a shared understanding between engineers. It is merely what a software vendor happens to expose through its parameters.
+There are, of course, popular tools, and some cover more than others. But a tool is not a shared understanding between engineers. It is merely what a software vendor happens to expose through its parameters.
 
 A contract is different. It is an abstraction that many tools—or none—may satisfy, and against which every tool is judged. It is an agreement between two data engineers, or between a data engineer and a software provider, about what a data engineering framework must do: how it identifies a record, how it detects and propagates change, how it keeps history, how it orders dependencies, how it recovers from failure, what it records about quality.
 
@@ -86,15 +88,19 @@ This is not a *data contract* in the sense the term is usually used—a schema a
 
 ## A fresh perspective
 
-We already have most of this. It lives in the practice of experienced engineers, in the incidents we have learned from, in the conventions we enforce without writing down. What is missing is to step back, think it through, and communicate it.
+We already have most of this. It lives in the practice of experienced engineers, in the incidents we have learned from, in the conventions we enforce without writing down. What remains is to step back, think it through, and say it plainly.
 
 That means reasoning again from first principles. What is data? What is data engineering? And articulating the answers in a way that connects what we are doing with what we are trying to do.
 
-It begins with a definition:
+The theory begins with a definition:
 
 > Data is a fragment of reality captured by process.
 
-It may involve new terminology, or old terminology seen differently. New terms help us say what we have long assumed but never expressed. That is the nature of theory.
+The contract begins with a clause:
+
+> Declare the keys, and the plumbing should come for free, in any language.
+
+It may take new terminology, or old terminology seen differently. New terms let us say what we have long assumed but never expressed. That is the nature of theory.
 
 I believe a theory and a contract are what will take our discipline forward. This is a humble attempt, but I believe it is a solid one.
 
