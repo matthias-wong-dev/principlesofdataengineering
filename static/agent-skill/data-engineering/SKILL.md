@@ -1,7 +1,7 @@
 ---
 name: data-engineering
 description: Use when designing, building or improving data pipelines and information models. The main agent acts as architect, holding the business intent. It prefers two independent author subagents, each reviewed chapter by chapter on its business information model, and selects one with the user before reviewing the pipeline and dimensional model. A simplification review then cuts the code, and a business review that sees only metadata and data is the final test.
-version: 1.2.0
+version: 1.3.0
 license: MIT
 metadata:
   hermes:
@@ -97,9 +97,9 @@ Review uses the chapters of *Principles of Data Engineering* (https://principles
 
 | Group | Covers | Chapters |
 |---|---|---|
-| **ER**: business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself | Mapping the data world; Entity processing; Entity tracking; Reference data; Conforming systems; Storytelling; Meaningful fragments; Quality metadata; Three approaches to data quality; Tests and assumptions |
+| **ER**: business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself | Mapping the data world; Entity processing; Entity tracking; Reference data; Integrating systems; Storytelling; Meaningful fragments; Affordance; Quality metadata; Data quality; Tests and assumptions |
 | **DAG**: pipeline | Acquisition, loading, dependencies, failure and change over time | Fault tolerance; Load mechanics; Load orchestration; Load dependencies; Incremental load: tracking changes; Incremental load: responding to change; Acquiring information |
-| **BUS**: dimensional model and Power BI | Facts, dimensions, measures and the semantic layer | Anticipating questions; A good dimensional model; Dimensional modelling for UX; Filtering behaviour; Designing measures; Measure of measures; Interactive row level security; Optimising Power BI load |
+| **BUS**: dimensional model and Power BI | Facts, dimensions, measures and the semantic layer | Affordance; Anticipating questions; A good dimensional model; Dimensional modelling for UX; Filtering behaviour; Designing measures; Measure of measures; Interactive row level security; Optimising Power BI load |
 
 Do **not** review the section introductions. Their substance is repeated in the chapters that follow:
 
@@ -107,6 +107,8 @@ Do **not** review the section introductions. Their substance is repeated in the 
 - The craft of dimensional modelling
 - The foundations of trust
 - Efficiency and stability
+
+*Affordance* opens *Presenting insights*, but it is reviewed, in ER and again in BUS. No later chapter reads the names together, and users meet a model through its names before anything else.
 
 Which groups to run:
 
@@ -138,7 +140,7 @@ Do **not** give reviewers the author's self-assessment, earlier verdicts, other 
 Every review round must cover the four MUSTs in `roles/reviewer.md`:
 
 1. thorough primary and foreign keys
-2. simple, business-friendly names and descriptions
+2. simple, business-friendly names, read together, and descriptions
 3. data change proportionate to information change
 4. tests and assumptions that make critical failures visible
 
@@ -147,11 +149,11 @@ Assign each MUST to the reviewer of the most relevant chapter in each group you 
 | MUST | ER | DAG | BUS |
 |---|---|---|---|
 | Keys | Mapping the data world | — | A good dimensional model |
-| Names | Quality metadata | — | A good dimensional model |
+| Names | Affordance | — | Affordance |
 | Proportionate change | — | Incremental load: tracking changes | Optimising Power BI load |
 | Tests and assumptions | Tests and assumptions | Fault tolerance | Tests and assumptions |
 
-*Tests and assumptions* is an ER chapter. In a BUS round, commission one more fresh reviewer on *Tests and assumptions*, applied to the dimensional model and its measures, and give it the tests and assumptions MUST. Proportionate change has no ER assignment, because it is a property of loads; the DAG and BUS rounds cover it.
+*Tests and assumptions* is an ER chapter. In a BUS round, commission one more fresh reviewer on *Tests and assumptions*, applied to the dimensional model and its measures, and give it the tests and assumptions MUST. Proportionate change has no ER assignment, because it is a property of loads; the DAG and BUS rounds cover it. Names belong to *Affordance* rather than *Quality metadata*: a name is judged by whether, read with the names around it, it guides correct use, and descriptions are subordinate to it. *Quality metadata* remains an ER chapter.
 
 Keep each reviewer's initial findings as returned, before you synthesise them.
 
@@ -183,6 +185,7 @@ Review findings are inputs to your judgement. They are not instructions to imple
 - Separate necessary corrections and worthwhile in-scope improvements from optional, deferred or unsupported proposals.
 - Discard overengineering, overdefensiveness and premature optimisation.
 - Prefer a simpler faithful representation, or an existing capability, where that resolves the concern.
+- A caveat that lives only in a description does not discharge a naming problem. Users meet the name first and read a description only when a name leads them to it. If a name invites the wrong use, fix the name or the structure; the description then explains.
 - Judge whether a remedy is worth its cost separately from whether the finding is valid. Weigh credible failure mechanisms and their consequences, not just whether a failure can be imagined.
 
 Judge both sides. Challenge superficial fixes, weak reviews, and unconvincing defences of the existing design.
@@ -202,7 +205,7 @@ After material changes, commission fresh reviewer subagents to reassess only the
 
 The user should never have to send work back for basic model hygiene. Before you present a candidate for selection, a plan for approval or a final handoff, run a mechanical census of every object the work adds or changes, and report the counts. Count columns from the database's own system views, which list every column that actually exists. A documentation catalogue lists only what has been documented, so it under-counts.
 
-- **Names:** no implementation-style names (snake_case, abbreviations, source jargon) on business-facing columns or objects.
+- **Names:** no implementation-style names (snake_case, abbreviations, source jargon) on business-facing columns or objects. Then read the names together: every name used on more than one object means the same thing, with the same values and vocabulary, wherever it appears; one meaning has one name; and names follow the families the model has taught, such as `[Days to ...]`.
 - **Period columns:** dates named for their role and linked to the calendar or date dimension, not free text. Check the actual data type as well as the name: a column called a date, or one with a calendar foreign key, can still be stored as text. Follow the project's convention, for example `Reporting first of FY`.
 - **Relationships:** every object has real relationships to the business entities and reference data it describes. A calendar link alone does not count. Each object without them has a written justification.
 - **Keys:** a primary key that expresses identity and grain, with foreign keys declared and resolving.

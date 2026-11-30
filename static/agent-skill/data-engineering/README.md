@@ -8,7 +8,7 @@ The main agent loads the skill and acts as the architect. It sends the other rol
 |---|---|---|
 | `SKILL.md` | Architect: holds the business intent, commissions the author and reviewers, synthesises findings, and decides what is done | Main agent |
 | `roles/author.md` | Author: designs and implements pipelines and information models | Two independent subagents (preferred), or one |
-| `roles/reviewer.md` | Reviewer: independently reviews one book chapter against four MUSTs: keys, names, proportionate change, tests and assumptions | One fresh subagent per chapter |
+| `roles/reviewer.md` | Reviewer: independently reviews one book chapter against four MUSTs: keys, names read together as a newcomer would read them, proportionate change, tests and assumptions | One fresh subagent per chapter |
 | `roles/simplifier.md` | Simplifier: proposes how to cut the code by a set target without losing information, by finding overdefensiveness, unclear rationale, entities to restructure and incidental concerns | One fresh subagent, after the chapter rounds |
 | `roles/business-reviewer.md` | Business reviewer: a business user with basic SQL who never reads code, answers its own questions from the metadata and data, and checks the model against published figures. The final test | One fresh subagent, last |
 
@@ -24,7 +24,7 @@ The main agent loads the skill and acts as the architect. It sends the other rol
 8. A business reviewer, who sees only the metadata and the data, tries to answer real questions and to reproduce published figures. This is the final test: the architect repairs what it finds and runs it again until no material trap remains.
 9. The architect verifies the result against the real execution path and reports.
 
-Section introductions are not reviewed. `SKILL.md` lists the chapters in each group and the default MUST assignments.
+Section introductions are not reviewed, except *Affordance*, which is reviewed in ER and BUS and owns the names MUST. `SKILL.md` lists the chapters in each group and the default MUST assignments.
 
 The architect does not implement or review the work itself. If the environment has no subagents, it says so rather than presenting a self-review as independent.
 

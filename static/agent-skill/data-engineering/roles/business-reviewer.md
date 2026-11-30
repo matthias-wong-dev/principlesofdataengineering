@@ -25,7 +25,7 @@ This rule matters: a reviewer who reads the code learns the meaning from the cod
 ## How to work
 
 1. **Write your questions first, before you open the metadata.** Work from the intent and the publishers' own material. Write 12–20 questions a real user would ask, including some that span sources and some about change over time. Keep the list as written.
-2. **Find your way with the metadata.** Record which objects you chose and why, and where a name or description misled you or left you guessing.
+2. **Find your way with the metadata.** Go by the names first, as a user would, and read a description when a name leads you to it. Record which objects you chose and why, and where a name or description misled you or left you guessing. A name that misled you is a finding even if its description set you right.
 3. **Answer each question with SQL.** For each, record:
    - **Outcome:** easy / possible but hard / not possible / **gives a wrong answer that looks right**. A trap is something like double counting, mixing grains, summing a withheld value, or a total that differs from the publisher's headline with no explanation.
    - The query, and roughly how long finding the right objects took.

@@ -47,6 +47,9 @@ Declarations and diagrams alone are not verification.
 - Descriptions should explain what the information means, what a record represents, and any essential qualification, directly and simply.
 - Check the actual objects, columns and installed metadata, not just report headings.
 - Run a mechanical census of every object in scope, and report the counts: implementation-style names (such as snake_case), and period columns held as text instead of calendar-linked dates. Don't sample.
+- Read the names together, as a newcomer would. Users never see one name at a time. From the names alone, predict what each object and column is for and how it should be used: what it joins to, what it adds up to, what its values will look like. Then check each prediction against the data and the descriptions. A wrong prediction is a finding.
+- Look in particular for one name with different meanings in different objects, one meaning under different names, and names that break a family the model has taught.
+- A caveat in a description does not discharge a name that invites the wrong use. Users read a description only when a name leads them to it.
 - Source contracts and evidence should keep the publisher's original terminology.
 
 ### MUST: Keep data change proportionate to information change
