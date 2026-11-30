@@ -14,7 +14,7 @@ A theory is necessary to determine quality. It is an understanding of the fundam
 
 A contract is necessary to work together. It says what a framework must satisfy to be a data engineering framework—whatever the tool, the language, or the engine—so that when an engineer works on a platform, we know exactly what to expect, and what is missing and needs filling in.
 
-Data engineering has neither.
+Data engineering has neither—not in a form that underpins the discipline.
 
 Instead, it has tools, frameworks, and methods. Look up data engineering today and you will find practical guidance on how to do the work in a particular environment: how to build a pipeline on this platform, how to model a table in that pattern, how to orchestrate, test, and deploy with this year's stack. Much of it is good. But it is guidance on *how*, and it is tied to the tool or method it comes from. Each tool and method grew to solve a local problem. What you will not find is the theory underneath them, or the contract between them.
 
