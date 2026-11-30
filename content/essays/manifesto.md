@@ -52,21 +52,21 @@ Data engineering, as a discipline, has not articulated a theory for itself. And 
 
 Look up data engineering today and you will find tutorials on tools, guides to processes, comparisons of platforms, and patterns for particular stacks. What you will not find is the theory underneath them, or the contract between them.
 
+The pieces are not entirely absent. Information-systems research has long studied the correspondence between data and reality, from William Kent's *Data and Reality* to Wand and Weber's ontological foundations. But that work is far removed from the daily practice of data engineering. It lives in journals; the discipline lives in tools.
+
 ### The missing theory
 
-What data engineering has instead are practices: normalisation, dimensional modelling, Inmon's corporate information factory, Data Vault. Each comes with its own idea of good. Kimball can tell a good dimensional model from a poor one.
+What data engineering has instead are methods. Normalisation, dimensional modelling, Data Vault, functional data engineering, the ETL subsystems: each is a way of doing part of the work, and each carries its own idea of good. But that idea of good is scoped to the method. Codd's criteria judge relational schemas; Kimball's judge dimensional models. None judges the work as a whole, or provides a common basis for judging between methods.
 
-But each practice judges only itself. Its idea of good is defined by its own method, so it can say whether the method was applied well—never whether it should have been applied at all.
+And in practice, the idea of good comes second. It is attached to the method, not the source of it. A data engineer can learn dimensional modelling—the stars, the grain, the slowly changing dimensions—without ever meeting Kimball's reasons for them. The method is taught; the reason is optional.
 
-> Every practice can tell you how to do it well. None can tell you whether to do it.
+A theory runs the other way. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
 
-So each engineer works from within the vision of their practice, and often learns its method without its reasons.
+Good data engineering, on this view, has two fundamental obligations: establishing and sustaining correspondence.
 
-A theory runs the other way. It starts with what good data engineering is, and derives the practices from it. Then every practice—Inmon's, Kimball's, or one not yet invented—is judged by the same standard.
+First, the correspondence between business reality and its representation in data, weighed against what the business intends to do with it. Second, sustaining that correspondence as reality changes: resiliently, efficiently, and under control.
 
-That standard is the *correspondence* between business reality and its representation in data, weighed against what the business intends to do with it, and *sustained* as reality changes: resiliently, efficiently, and under control. From it follow the questions no practice answers on its own. Which dependencies are healthy? When a source restates its data, which changes should propagate? Which fragility needs testing, and what can be assumed?
-
-The idea is not entirely new. Information-systems research has long studied the correspondence between data and reality, from William Kent's *Data and Reality* to Wand and Weber's ontological foundations. But that work never reached the daily practice of data engineering, and never reached the pipeline, where the correspondence must be sustained.
+From these, questions that no method answers on its own become answerable. What sort of dependencies are healthy, and what sort are not? If the source restates all of its data, what sort of changes do we allow to propagate? What sort of fragility needs testing, and what can be assumed?
 
 ### The missing contract
 
