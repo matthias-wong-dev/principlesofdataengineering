@@ -110,4 +110,12 @@ The business is complaining about…
 
 ## A first attempt
 
-This is a first attempt, and it will be wrong in places. But a theory that is wrong in places can be argued with and improved. A field without one can only be argued about.
+This is my attempt at articulating a theory for the field.
+
+Some will dispute whether it is truly the first, or point out that this or that writer anticipated this or that idea. We can leave that debate to scholars. My motivation is not to be first, or to win some hypothetical contest of intellectual history.
+
+My motivation is to be helpful, and to advance the discipline: to absorb what I have seen work, and to pass it on.
+
+Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users and abandon them to guessing.
+
+This is a first attempt, and it will be wrong in places. I would rather it were argued with than ignored. A theory that is wrong in places can be corrected. A field without one can only go on guessing.
