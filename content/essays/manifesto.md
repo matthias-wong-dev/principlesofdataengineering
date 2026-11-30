@@ -72,15 +72,15 @@ From these, questions that no method answers on its own become answerable. What 
 
 Nor is there a contract.
 
-There are, of course, popular tools, and some cover more than others. But a tool is not a shared understanding between engineers. It is merely what a software vendor happens to expose through its parameters.
+A data engineering contract is a set of basic expectations that every data engineering framework should meet—mechanically, without each engineer having to build them.
 
-A contract is different. It is an abstraction that many tools—or none—may satisfy, and against which every tool is judged. It is an agreement between two data engineers, or between a data engineer and a software provider, about what a data engineering framework must do: how it identifies a record, how it detects and propagates change, how it keeps history, how it orders dependencies, how it recovers from failure, what it records about quality.
+Electrical engineering has had this for a century. Standard voltages, colour-coded wiring, earthing, circuit breakers: these are agreed in advance, so an electrician can walk into any building and know what to expect, and what is missing or unsafe. No one negotiates them project by project. They were learned the hard way, often through fires, and written down so that no one would have to learn them again.
 
-With a contract, an engineer arriving on any platform knows exactly what to expect, and exactly what is missing and must be filled in. Without one, every platform has to be learned from scratch, and every gap is found the hard way.
+Data engineering has learned its lessons the hard way too. Declare a table's keys, and we know what should follow: duplicates caught, changes detected and propagated, history kept, dependencies ordered, a failed load safely rerun, what is known about quality recorded. Every experienced engineer knows these. None of them is guaranteed.
 
-These things belong in a contract because they are the basics of data engineering. No one should be reinventing what we learned thirty years ago.
+Instead, we have tools, and some cover more than others. But a tool is not a shared understanding between engineers; it is what one vendor happens to expose through its parameters. So every team discovers, platform by platform, what it has been given and what it must still build—and reinvents the wheel in the gaps.
 
-This is not a *data contract* in the sense the term is usually used—a schema agreed between a producer and a consumer. It is a contract between the engineer and the framework: what the engineer declares, and what the framework then owes them.
+A contract belongs to no tool, and every tool can be judged against it. With one, an engineer arriving on any platform knows exactly what to expect, and exactly what is missing and must be filled in.
 
 ## A fresh perspective
 
