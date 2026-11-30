@@ -120,7 +120,16 @@ Without a theory, we can only grasp at intuitions for when a column like this is
 
 > Data is a fragment of reality captured by process.
 
-A system update datetime records the process, not the reality. Carry it, and the pipeline responds to the system instead of the world. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
+Each part of the definition is something the developer needs to know.
+
+- **The data.** A datetime on every row, which changes when the row is written.
+- **The reality.** What the business cares about: when the customer moved house, when the order was cancelled, when the price changed.
+- **The capture.** When the system writes that datetime. On a change the user makes, certainly. But also on any write at all.
+- **The process.** Everything that writes to the source: users, but also batch jobs, data fixes, upgrades and migrations.
+
+Put together, the question answers itself. The column is a faithful record of the process, and only sometimes of the reality. When a user changes an order, the two agree. When the vendor migrates the database, the column says every order changed, and in the world none did.
+
+So the developer cannot judge the column by looking at the data alone. They have to know what it captures, and what process does the capturing. If it changes only when the business entity changes, it may be worth carrying. If it changes whenever the system touches the row, carry it, and the pipeline responds to the system instead of the world. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
 
 ## A first attempt
 
