@@ -16,6 +16,10 @@ Then there are frameworks and technologies: SQL, Spark, dbt, distributed systems
 
 And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole.
 
+Further off, there is a body of deeply considered thought about information itself. William Kent's *Data and Reality* (1978) asked how far records can ever capture the things they describe. Yair Wand and Ron Weber gave an account, grounded in ontology, of what it means for an information system to represent the real world faithfully. Richard Wang and Diane Strong showed that, to the people who use data, quality means far more than accuracy.
+
+This work is careful, and much of it anticipates what a theory of data engineering needs. But it was written by researchers, for researchers, about conceptual models and the systems that capture data. It seldom reaches the people who build pipelines, and it says little about the work they do: acquiring data, loading it, tracking its changes, recovering from failure, shaping it for use. It is a theory of information systems, not of data engineering.
+
 All of these contain parts of a theory, especially within the scope of their approach. It would be absurd to say otherwise. But they do not amount to a theory of the discipline itself.
 
 A theory of the discipline starts with its fundamentals: a few definitions of its primitives, its boundaries, its goals, and its relation to reality. From these, it derives principles for meeting those goals. The principles yield practices, and the practices are grounded in the real-world delivery of data engineering.
@@ -30,7 +34,7 @@ Yes, for three reasons.
 
 Without a theory, we have no language for our deeply held intuitions about better and worse work, other than "it is more efficient" or "it is more accurate".
 
-We know in our bones that this is not the whole story. "More efficient", "better optimised", even "more intuitive for the user" do not capture our full understanding of what makes a good data product.
+Researchers said as much thirty years ago; Wang and Strong called their paper "Beyond accuracy". But the lesson never reached the practice. We know in our bones that this is not the whole story. "More efficient", "better optimised", even "more intuitive for the user" do not capture our full understanding of what makes a good data product.
 
 ### We are tossed about by every change in technology
 
