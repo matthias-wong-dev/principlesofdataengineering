@@ -16,33 +16,7 @@ A folder plays the part for files that a [table](/contract/tables/) plays for ro
 
 ## Declaration
 
-A folder declares itself in the same kind of header as a table.
-
-```yaml
-Folder ID: CakeV2.SalesExport
-
-Description: The sales created or changed in the CakeV2 ordering system each day, as its orders API returns them, kept as received. A sale changed on several days appears in several files; the latest file holds its current state.
-
-Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
-
-File key: "sales_*.json"
-```
-
-```python
-"""
-Folder ID: CakeV2.SalesExport
-Description: The sales created or changed in the CakeV2 ordering system each day, kept as received.
-Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
-File key: "sales_*.json"
-"""
-
-class CakeV2__SalesExport(Folder):
-    def read(self):
-        staging = self.staging_folder()
-        for day in days_since(self.bookmark()):
-            (staging.path / f"sales_{day:%Y%m%d}.json").write_text(cakev2_api.sales_changed_on(day))
-        return staging
-```
+A folder is declared by a header, under the same rules as a [table's](/contract/tables/#declaration): one YAML mapping at the start of the file that holds its logic, using the keys below. The header is the contract; the logic that acquires the files is not.
 
 ## Keys
 
@@ -113,5 +87,19 @@ Files to delete are named by exact relative path. Each must match the `File key`
 | Stage a file that matches no `File key` pattern. | The file is rejected and not published. |
 | Place an unrelated file beside the managed set. | No load touches it. |
 | Ask for files changed since a datetime. | Exactly the files inserted or updated after it. |
+
+## Example
+
+`CakeV2.SalesExport` holds the daily exports from the CakeV2 orders API, from which [`CakeV2.Sales`](/contract/tables/#examples) is loaded. It receives a few files at a time, so it keeps the default, `Incremental: true`.
+
+```yaml
+Folder ID: CakeV2.SalesExport
+
+Description: The sales created or changed in the CakeV2 ordering system each day, as its orders API returns them, kept as received. A sale changed on several days appears in several files; the latest file holds its current state.
+
+Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
+
+File key: "sales_*.json"
+```
 
 The reasoning is in [Acquiring information](/docs/efficient-stable-pipeline/acquiring-information/).

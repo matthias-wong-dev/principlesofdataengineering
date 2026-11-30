@@ -33,15 +33,6 @@ Dependencies are usually **inferred**. The logic already says what it reads: a S
 
 They can also be **declared**, where inference is wrong or impossible: dynamic SQL, a read through a helper library, or a reference the framework cannot see.
 
-```yaml
-Table ID: Cake.SalesProductionMap
-Description: Which production batch each cake sale was made from, so that a quality failure in production can be traced to the customers who bought from that batch.
-Lineage: Cake.Sales and Cake.Production, matched by the bake reference each system records.
-Dependencies:
-  - Cake.Sales
-  - Cake.Production
-```
-
 | Declaration | Meaning |
 |---|---|
 | `Dependencies` absent | Inferred from the logic. |
@@ -74,29 +65,7 @@ A bookmark cannot be inferred from the target, for example from the largest date
 
 ### Reading the bookmark
 
-The logic reads its bookmark in its own language. In Weaver, for example:
-
-```python
-class CakeV2__Sales(Table):
-    def read(self):
-        changed = Files.CakeV2__SalesExport.files_since(self.bookmark())
-        return latest_state(changed)
-```
-
-```sql
-select [SaleId] as [Sales ID], [SaleDate] as [Sales date],
-       [Status] as [Status code], [Value] as [Sales value]
-from [CakeV1Source].[dbo].[Sale]
-where [ModifiedAt] > (
-    select [Bookmark datetime] from [_].[Bookmark]
-    where [Item type] = 'Warehouse' and [Item name] = 'Cake'
-      and [Schema name] = 'CakeV1' and [Object name] = 'Sales'
-);
-```
-
-Both tables are declared `Incremental: true`. They return only what changed since the bookmark, so what they do not return must be left alone. The second reads an external database, which supplies its own change datetime, `[ModifiedAt]`.
-
-A framework may expose the bookmark differently. It must expose it to every language it supports.
+The authored logic must be able to read its own bookmark, in whatever language it is written in, and use it to decide what to read. How it does so is the framework's choice. Weaver, for example, gives Python logic `self.bookmark()`, and SQL logic a `_.Bookmark` table to select from.
 
 ## Guarantees
 
@@ -160,5 +129,20 @@ A framework may expose the bookmark differently. It must expose it to every lang
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
 | The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
+
+## Example
+
+`Cake.SalesProductionMap` links each cake sale to the production batch it was made from, so that a quality failure can be traced to the customers who bought from that batch. Its logic finds the batch through a helper the framework cannot see into, so it declares its dependencies.
+
+```yaml
+Table ID: Cake.SalesProductionMap
+Description: Which production batch each cake sale was made from, so that a quality failure in production can be traced to the customers who bought from that batch.
+Lineage: Cake.Sales and Cake.Production, matched by the bake reference each system records.
+Dependencies:
+  - Cake.Sales
+  - Cake.Production
+```
+
+`CakeV2.Sales` is declared `Incremental: true`. On each load, its logic asks for the export files changed since its bookmark, and returns the latest state of the sales in them. Sales it does not return are left alone. If the load fails, the bookmark stays where it was, and the next load asks for the same files again.
 
 The reasoning is in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/#log-bookmarks-and-change-statistics), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Load dependencies](/docs/efficient-stable-pipeline/load-dependencies/).
