@@ -54,23 +54,23 @@ Look up data engineering today and you will find tutorials on tools, guides to p
 
 ### The missing theory
 
-The theory we do have—Codd's relational model, Kimball's dimensional modelling, Inmon's corporate information factory—is about *data modelling*. It tells us how to structure information in tables.
+What data engineering has instead are practices: normalisation, dimensional modelling, Inmon's corporate information factory, Data Vault, functional data engineering. Each is tied to a method, and each carries within it criteria for telling good from bad—as every practice must. Kimball can tell a good dimensional model from a poor one.
 
-Within modelling, these theories do have an idea of good. Normalisation tells us a model is free of update anomalies. Dimensional modelling tells us a model is understandable and fast to query. But both judge a representation by its *form*: by properties of the tables themselves.
+What no practice can tell us is whether it is appropriate in the first place. Its idea of good is defined in its own terms, so it can judge how well the method is applied, but not whether the method should be applied at all. The means have become bound up with the ends, and so the means cannot be judged against them.
 
-Neither judges it by what it *expresses*. Two models can both be in third normal form, both correct, both meeting requirements—and one can still be better. Two star schemas can both be well formed, and one can still be far more intuitive for the business to understand. Between them, the theory is silent, and we fall back on whatever is easiest or most efficient.
+The criteria are not even first-class within their own practice. A data engineer can learn dimensional modelling—the stars, the grain, the slowly changing dimensions—without ever meeting Kimball's reasons for them. The method is taught; the reason is optional.
 
-Existing theory tells us whether a representation is well formed. It does not tell us whether it is [*expressive*](/docs/creating-information/expressiveness-and-fragment-modelling/#expressiveness) of the business: faithful to its reality, legible to its people, and operable in its work.
+Unless this changes, every engineer will work from within the vision of their practice. The question is never *what is good engineering here?*, only *how would my method do it?*
 
-And beyond the model, none of it is about the engineering of the pipeline:
+What we need is not more practices, but principles that can decide on the practices themselves: a statement of what good data engineering is, against which every implementation of every practice—Inmon's, Kimball's, or anyone's—must be judged.
 
-- What sort of dependencies are healthy, and what sort are not?
-- If the source restates all of its data, what sort of changes do we allow to propagate?
-- What sort of fragility needs testing, and what can be assumed?
+A theory runs the other way. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
 
-Good data engineering is preoccupied with both. It is preoccupied with the *correspondence* between business reality and its representation in data—weighed against what the business intends to do with it. And it is preoccupied with *sustaining* that correspondence as reality changes over time: resiliently, efficiently, and under control.
+On this view, good data engineering is preoccupied with two things. The *correspondence* between business reality and its representation in data—weighed against what the business intends to do with it. And *sustaining* that correspondence as reality changes over time: resiliently, efficiently, and under control.
 
-No existing theory says this. Yet every experienced data engineer works by it.
+From these, the questions no practice answers on its own become answerable. What sort of dependencies are healthy, and what sort are not? If the source restates all of its data, what sort of changes do we allow to propagate? What sort of fragility needs testing, and what can be assumed?
+
+To be sure, this way of thinking is not entirely absent. Information-systems researchers have long reasoned about the correspondence between data and reality: William Kent's *Data and Reality*, Wand and Weber's ontological foundations, frameworks for the quality of conceptual models. But this work is far removed from the daily practice of data engineering. It lives in journals; the discipline lives in tools. And none of it reaches the pipeline, where the correspondence must be sustained.
 
 ### The missing contract
 
