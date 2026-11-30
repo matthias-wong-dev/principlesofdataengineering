@@ -19,9 +19,9 @@ A table declares itself in a header at the top of its file. The header is YAML, 
 ```yaml
 Table ID: Sales.Order
 
-Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
+Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Quotes are not orders until accepted.
 
-Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
+Lineage: Orders entered in the order management system, acquired from its nightly extract.
 
 Primary key: Order ID
 
@@ -44,8 +44,8 @@ In SQL, the header is the opening block comment. In Python, it is the module doc
 ```sql
 /*
 Table ID: Sales.Order
-Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
-Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
+Description: A customer's request to buy goods.
+Lineage: Orders entered in the order management system, acquired from its nightly extract.
 Primary key: Order ID
 */
 select [Order ID], [Customer ID], [Order reference], [Order status], [Order amount]
@@ -55,8 +55,8 @@ from [Source].[Order];
 ```python
 """
 Table ID: Sales.Order
-Description: A customer's request to buy goods, from submission until it is fulfilled or cancelled. Includes orders placed online and by phone. Quotes are not orders until accepted.
-Lineage: Orders entered by customers and call-centre staff in the order management system, acquired from its nightly orders extract.
+Description: A customer's request to buy goods.
+Lineage: Orders entered in the order management system, acquired from its nightly extract.
 Primary key: Order ID
 Schema:
   Order ID: string
