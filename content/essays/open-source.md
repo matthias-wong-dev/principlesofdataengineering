@@ -14,7 +14,7 @@ This means that a data engineer should be able to walk into a platform, declare 
 
 I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
 
-Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work. And at work, I need proper engineering.
+Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work.
 
 There is nothing to stop the same code base being ported to other platforms. It should be relatively straightforward, and it would allow the major platforms to share the same standard of data engineering.
 
@@ -32,11 +32,13 @@ The most obvious gap is language. dbt is a SQL framework. Python models exist on
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
+dbt was designed as the transformation layer, leaving ingestion to other tools. That is a reasonable choice for a tool. But the contract is about the pipeline, and a pipeline does not stop at the boundary of a tool.
+
 Where a pipeline begins is where the guarantees matter most. Data acquired from outside carries no change datetimes of its own. Acquisition has to assign them, or every table downstream has to reinterpret the source's timeline for itself. If the first stage sits outside the framework, the record of change starts too late.
 
 Data engineering is also broader than tables. Acquired files need the same guarantees: what arrived, when, and what changed.
 
-So a typical project ends up in pieces: Python notebooks for ingestion, a Spark SQL project for Silver, a SQL project for Gold. Each has its own standard, and the boundaries between them rarely join up. Yet it is one pipeline, with changes propagating through it. A table is a table, whichever language filled it, and it deserves the same guarantees.
+So a typical project ends up in pieces: Python notebooks for ingestion, a Spark SQL project for Silver, a SQL project for Gold. Each has its own standard, and the boundaries between them rarely join up. Yet it is one pipeline, with changes propagating through it. A table is a table, whatever language it is defined through, and it deserves the same guarantees.
 
 ### The engineering depends on how the table is loaded
 
@@ -45,6 +47,16 @@ We have learned, the hard way, that every table needs the same guarantees. In db
 A table model is rebuilt on every run, with no record of when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model, and rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
 
 These gaps can be patched with macros and custom strategies, and no doubt some power users have done so. But that is not the same as saying, "This is my primary key. I expect the framework to keep my table safe against known engineering failures."
+
+### Fault tolerance
+
+dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop the models downstream from running, and it can store the failing rows for inspection, but it cannot set them aside and let the rest of the load through.
+
+So a pipeline faces a poor choice. Either one stray row stops the load, and the business goes without its data, or the test is relaxed to a warning, and the duplicate flows on downstream.
+
+Declared constraints do not close the gap. On most platforms, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, it fails the whole statement, not the offending row.
+
+The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), that should be the default, not something each engineer builds.
 
 ### A partial treatment of incremental loads
 
