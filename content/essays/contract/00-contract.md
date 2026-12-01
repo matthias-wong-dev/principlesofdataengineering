@@ -84,4 +84,4 @@ This proposes an open specification for data engineering. It is simply a stateme
 
 It is set out in three sheets: [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/). In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
 
-The specification belongs to no tool. An [open-source implementation](/open-source/) shows that it can be met. The reasoning behind each guarantee is in the book, chiefly in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/).
+My hope is that the specification gives data engineers a shared standard across the major platforms, so that frameworks can begin to meet it at industry scale. And even if it is not adopted, it at least makes clear what we should be expecting.
