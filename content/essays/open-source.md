@@ -24,9 +24,7 @@ Partly. And this is why specifying a contract is helpful.
 
 dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
 
-dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. It is a different division of responsibility, not a missing list of features.
-
-dbt does have a feature called model contracts. A model contract fixes a model's columns and types, and, where the platform supports them, its constraints. It is a promise about the shape of the result. The contract here is about what the framework does to keep that result safe.
+dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. It is a different division of responsibility, not a missing list of features. Even dbt's model contracts fix a model's shape, its columns and types, rather than the machinery.
 
 And there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
 
