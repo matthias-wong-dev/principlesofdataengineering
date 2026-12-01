@@ -155,7 +155,6 @@ A conforming framework produces the following results.
 
 ## See also
 
-- [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/#log-bookmarks-and-change-statistics)
-- [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/)
-- [Load dependencies](/docs/efficient-stable-pipeline/load-dependencies/)
-- [Tables](/contract/tables/), [Files](/contract/files/) and [Tests and assumptions](/contract/tests/)
+**Other sheets:** [Tables](/contract/tables/), [Files](/contract/files/), [Tests and assumptions](/contract/tests/).
+
+**In the book:** [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/#log-bookmarks-and-change-statistics), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/), [Load dependencies](/docs/efficient-stable-pipeline/load-dependencies/).

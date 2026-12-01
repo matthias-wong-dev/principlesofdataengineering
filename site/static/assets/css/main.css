@@ -249,6 +249,7 @@ a:hover { color: var(--pd-link-hover); text-decoration: underline; }
   overflow-x: auto;
   line-height: 1.6;
 }
+.pd-prose pre, .pd-prose pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pd-prose pre code { background: none; padding: 0; font-size: 14px; }
 .pd-prose hr { border: 0; border-top: 1px solid var(--pd-rule); margin: 2.4em 0; }
 .pd-prose img, .pd-prose svg { max-width: 100%; height: auto; }
@@ -393,7 +394,7 @@ a:hover { color: var(--pd-link-hover); text-decoration: underline; }
 .pd-listing-title { font-family: var(--pd-serif); font-size: 22px; font-weight: 600; }
 .pd-listing-lede { font-family: var(--pd-book); font-style: italic; font-size: 17px; color: var(--pd-ink-2); }
 
-/* Code blocks: DAX highlighting and the wrap toggle come from clipboard.js */
+/* Code blocks wrap by default; DAX highlighting and the wrap toggle come from clipboard.js */
 .pd-prose code.language-dax .dax-keyword,
 .pd-prose code.language-dax .dax-function { color: var(--pd-link); font-weight: 600; }
 .pd-prose code.language-dax .dax-comment,
@@ -413,8 +414,8 @@ a:hover { color: var(--pd-link-hover); text-decoration: underline; }
   text-transform: uppercase;
   cursor: pointer;
 }
-.pd-prose .book-codeblock-with-toggle.is-wrapped,
-.pd-prose .book-codeblock-with-toggle.is-wrapped code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pd-prose .book-codeblock-with-toggle.is-unwrapped,
+.pd-prose .book-codeblock-with-toggle.is-unwrapped code { white-space: pre; overflow-wrap: normal; }
 
 h1, h2, h3, h4 { color: var(--pd-ink); }
 

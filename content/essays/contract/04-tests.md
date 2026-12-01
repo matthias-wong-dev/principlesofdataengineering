@@ -140,6 +140,6 @@ A conforming framework produces the following results.
 
 ## See also
 
-- [Tests and assumptions](/docs/quality-reliability/tests-and-assumptions/)
-- [Fault tolerance](/docs/quality-reliability/fault-tolerance/)
-- [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/)
+**Other sheets:** [Tables](/contract/tables/), [Files](/contract/files/), [Pipelines](/contract/pipelines/).
+
+**In the book:** [Tests and assumptions](/docs/quality-reliability/tests-and-assumptions/), [Fault tolerance](/docs/quality-reliability/fault-tolerance/).

@@ -69,7 +69,7 @@ In `Foreign keys`, the brackets around the parent columns, written without space
 
 ## Examples
 
-`Cake.Sales` is the conformed sales table from [Conforming systems](/docs/creating-information/conforming-systems/). Its logic is a SQL query, so its schema and dependencies are inferred, not declared.
+`Cake.Sales` combines the sales of two ordering systems. Its logic is a SQL query, so its schema and dependencies are inferred, not declared.
 
 ```yaml
 Table ID: Cake.Sales
@@ -333,7 +333,6 @@ A conforming framework produces the following results.
 
 ## See also
 
-- [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/)
-- [Fault tolerance](/docs/quality-reliability/fault-tolerance/)
-- [Entity tracking](/docs/creating-information/entity-tracking/)
-- [Files](/contract/files/), [Pipelines](/contract/pipelines/) and [Tests and assumptions](/contract/tests/)
+**Other sheets:** [Files](/contract/files/), [Pipelines](/contract/pipelines/), [Tests and assumptions](/contract/tests/).
+
+**In the book:** [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Fault tolerance](/docs/quality-reliability/fault-tolerance/), [Entity tracking](/docs/creating-information/entity-tracking/).
