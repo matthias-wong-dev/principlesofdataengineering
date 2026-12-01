@@ -48,7 +48,7 @@ We have no way to look at a framework and say: this is what we expect, and if it
 
 A contract divides the work between the engineer and the framework.
 
-The engineer **declares** the table: what it represents, its keys, the columns that must have a value, whether it loads incrementally, and whether it keeps history. The engineer does not describe the plumbing.
+The engineer **declares** the table: what it represents, its keys, any surrogate identity, the columns that must have a value, whether it loads incrementally, and whether it keeps history. The engineer does not describe the plumbing.
 
 The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps a resume point. The engineer writes the logic that produces the rows.
 
@@ -86,7 +86,7 @@ Every engineer needs this built in, not derived again from first principles. Wit
 
 ## An open specification
 
-This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. Where a framework falls short, the specification shows the gap.
+This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, identity, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. Where a framework falls short, the specification shows the gap.
 
 It is set out in three sheets: [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/). In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
 
