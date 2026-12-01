@@ -56,6 +56,8 @@ So a pipeline faces a poor choice. Either one stray row stops the load, and the 
 
 Declared constraints do not close the gap. On most platforms, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, it fails the whole statement, not the offending row.
 
+Fault tolerance is an engineering principle, and where it takes second place, a large pipeline will inevitably run into operational problems.
+
 The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), that should be the default, not something each engineer builds.
 
 ### A partial treatment of incremental loads
