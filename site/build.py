@@ -61,10 +61,6 @@ PAGE_META = {
         "title": "Search • Principles of Data Engineering",
         "description": "Search Principles of Data Engineering.",
     },
-    "open-source.html": {
-        "title": "Open-source implementation • Principles of Data Engineering",
-        "description": "The need to implement engineering standards on industry platforms.",
-    },
     "book.html": {
         "title": "The book • Principles of Data Engineering",
         "description": "A guide to building data representations that make business reality visible.",
