@@ -82,9 +82,9 @@ But a theory does not earn its place by being elegant. It has to prove itself by
 
 ## Testing the theory
 
-[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are three examples drawn from the book. The first is about modelling: establishing a correspondence with reality. The second is about pipelines: sustaining it. The third is about purpose: why we are doing this in the first place.
+[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are three examples drawn from the book. The first is about modelling: establishing a correspondence with reality. The second is about pipelines: sustaining it. The third is about aim: why we are doing this in the first place.
 
-### Counting inspections
+### Modelling: counting inspections
 
 A junior developer writes a measure, `[Inspection count]`, as a distinct count of `[Inspection ID]`. Each `[Inspection ID]` is the record an inspector creates when they enter a car inspection into the quality system.
 
@@ -104,7 +104,7 @@ That conversation follows directly from the first definition:
 
 `[Inspection ID]` is a fragment shaped more by the process than by the reality. Without the theory, all you can hand the developer is a rule of thumb, "don't count keys", and no way to tell when it applies. With it, they can reason the next case out for themselves. The book develops this in [Designing measures](/docs/presenting-insights/designing-measures/#alignment-to-business-reality).
 
-### Unstable columns
+### Pipelines: unstable columns
 
 A junior developer brings a source system's `[Update datetime]` column into a table. It is there in the source, it looks useful, and it costs nothing to carry.
 
@@ -122,7 +122,7 @@ Without a theory, we can only grasp at intuitions for when a column like this is
 
 To judge the column, the developer has to know all four: the data, the reality, the capture and the process. The book develops this as [proportionate change](/docs/quality-reliability/fault-tolerance/#stability): ordinary changes should produce ordinary effects.
 
-### Dashboards nobody uses
+### Aim: dashboards nobody uses
 
 The discipline often struggles to articulate its value, and nowhere is this clearer than in our love–hate relationship with dashboards.
 
