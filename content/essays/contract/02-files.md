@@ -132,4 +132,4 @@ A conforming framework produces the following results.
 ## See also
 
 - [Acquiring information](/docs/efficient-stable-pipeline/acquiring-information/)
-- [Tables](/contract/tables/) and [Pipelines](/contract/pipelines/)
+- [Tables](/contract/tables/), [Pipelines](/contract/pipelines/) and [Tests and assumptions](/contract/tests/)

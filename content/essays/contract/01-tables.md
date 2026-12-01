@@ -336,4 +336,4 @@ A conforming framework produces the following results.
 - [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/)
 - [Fault tolerance](/docs/quality-reliability/fault-tolerance/)
 - [Entity tracking](/docs/creating-information/entity-tracking/)
-- [Files](/contract/files/) and [Pipelines](/contract/pipelines/)
+- [Files](/contract/files/), [Pipelines](/contract/pipelines/) and [Tests and assumptions](/contract/tests/)
