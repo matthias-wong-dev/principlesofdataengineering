@@ -153,6 +153,10 @@ A conforming framework produces the following results.
 | The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
 
+## Implementations
+
+This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Incremental loading](https://docs.weaverstack.dev/reference/incremental-loading/) and [Load behaviour](https://docs.weaverstack.dev/reference/operation-behaviour/load/).
+
 ## See also
 
 **Other sheets:** [Tables](/contract/tables/), [Files](/contract/files/), [Tests and assumptions](/contract/tests/).

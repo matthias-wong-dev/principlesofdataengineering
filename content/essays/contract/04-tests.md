@@ -131,6 +131,10 @@ A conforming framework produces the following results.
 | A check passes, and an object it reads is then reloaded. | Its result is reported as stale. |
 | The same test is written in two supported languages. | The same comparison, outcome and record. |
 
+## Implementations
+
+This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Test documents](https://docs.weaverstack.dev/reference/weaver-documents/test/) and [Assumption documents](https://docs.weaverstack.dev/reference/weaver-documents/assumption/).
+
 ## See also
 
 **Other sheets:** [Tables](/contract/tables/), [Files](/contract/files/), [Pipelines](/contract/pipelines/).
