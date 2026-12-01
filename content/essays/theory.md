@@ -20,7 +20,7 @@ Further off, there is a body of deeply considered thought about information itse
 
 This work is careful, and much of it anticipates what a theory of data engineering needs. But it was written by researchers, for researchers, about conceptual models and the systems that capture data. It seldom reaches the people who build pipelines, and it says little about the work they do: acquiring data, loading it, tracking its changes, recovering from failure, shaping it for use. It is a theory of information systems, not of data engineering.
 
-All of these contain parts of a theory, especially within the scope of their approach. It would be absurd to say otherwise. But they do not amount to a theory of the discipline itself.
+All of these contain parts of a theory, especially within the scope of their approach. All of them are foundational and greatly influential. It would be absurd to say otherwise. But they do not amount to a theory of the discipline itself.
 
 A theory of the discipline starts with its fundamentals: a few definitions of its primitives, its boundaries, its goals, and its relation to reality. From these, it derives principles for meeting those goals. The principles yield practices, and the practices are grounded in the real-world delivery of data engineering.
 
@@ -76,9 +76,9 @@ From this follows what data engineering is.
 
 > Data engineering is an activity in which business intent is applied to data to create information—first for sight, then insight.
 
-This sets the field's boundary and its goal. Data engineering does not end when data has been moved, cleaned or stored. It ends when the business can see itself through the data. Good data engineering establishes a correspondence between business reality and its representation in data, and sustains it as reality changes.
+This sets the field's boundary and its goal. Data engineering establishes a correspondence between business reality and its representation in data, and sustains it as reality changes.
 
-From the goal come principles: expressive entities, meaningful fragments, affordance, anticipating errors, proportionate change, illuminating ambiguity, finding the root cause. From the principles come practices, and this is where the existing methods return. They are not discarded; they are placed, and each gains a reason that does not depend on the method.
+From the goal come principles: enduring principles that apply across technologies, and guide us whichever technology we are working in. From the principles come practices, and this is where the existing methods return. They are not discarded. Their power is illuminated through a common language, and their insights are carried forward beyond themselves.
 
 But a theory does not earn its place by being elegant. It has to prove itself by solving real problems, the kind a data engineer meets on an ordinary working day, better than the field can solve them without it.
 
@@ -92,13 +92,13 @@ A junior developer writes a measure, `[Inspection count]`, as a distinct count o
 
 It runs. It returns a number. It may even match last month's report. So how do you tell them it is wrong?
 
-With the theory, you can simply talk it through:
+With the theory, the explanation is straightforward:
 
-"What are you actually counting here? Not inspections. You're counting the rows the system happens to write when an inspector records one. Today that's one row per car. But suppose the vendor changes the backend tomorrow, and every inspection is saved as two rows. Your measure doubles overnight. Did the inspectors work twice as hard?
+"When you count `[Inspection ID]`, you are counting records in the inspection system, not the inspections themselves. Today they may line up, one row for each car. But the backend could change tomorrow, and an inspector might record two rows for each car instead of one. Your measure would double, though the effort hasn't.
 
-"So before you count `[Inspection ID]`, find out how it gets created. Talk to someone who uses the system. Is it one per car, or one per save, or one per screen? Could that change in the next upgrade?
+"So before using it as a measure, it's worth understanding the process that creates `[Inspection ID]`, and whether that process is fragile.
 
-"Better still, count something that exists outside the system: the number of cars inspected, the hours spent, the number of inspectors. The system can change however it likes, and an hour is still an hour."
+"Better still, count something in the real world: the number of cars inspected, the hours spent, the number of inspectors. Those hold steady whatever the system does. An hour is still an hour."
 
 That conversation follows directly from the first definition:
 
