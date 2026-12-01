@@ -94,7 +94,7 @@ It runs. It returns a number. It may even match last month's report. So how do y
 
 With the theory, the explanation is straightforward:
 
-"Counting `[Inspection ID]` is just counting the artefacts of the recording system, not the inspections themselves.
+"Counting `[Inspection ID]` is just counting the artefacts of the recording system, not the inspections themselves. Tomorrow the system may change, and an inspector may record one inspection across three rows instead of one. Your count triples, but the effort is the same.
 
 "So before using it as a measure, it's worth understanding the process that creates `[Inspection ID]`, and whether that process is fragile.
 
