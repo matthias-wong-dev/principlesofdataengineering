@@ -21,7 +21,6 @@ Lineage: text
 File key: { pattern |
     - pattern
     [ ...n ] }
-[ On violation: { reject | abort } ]
 [ Incremental: { true | false } ]
 
 [ Dependencies: { [] |
@@ -29,6 +28,9 @@ File key: { pattern |
     [ ...n ] } ]
 [ Static: { false | true } ]
 [ Prohibit rebuild: { false | true } ]
+
+[ On rejects: { continue | abort } ]
+[ On failure: { continue | block | stop } ]
 ```
 
 The conventions are those of the [Tables](/contract/tables/#syntax) syntax. A `pattern` is a glob relative to the folder, such as `"sales_*.json"`.
@@ -58,11 +60,12 @@ Defaults apply when a key is omitted.
 | `Lineage` | Yes | | Where the files come from, traced back until it can be followed outside the warehouse. |
 | `Notes` | No | | Free text. |
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |
-| `On violation` | No | `reject` | What a load does when staged files are rejected. With `reject`, the run's fault tolerance decides whether the accepted files are published. With `abort`, the load aborts and the destination is unchanged. |
 | `Incremental` | No | `true` | Whether the logic stages only new and changed files (`true`) or a complete snapshot of the managed set (`false`). |
 | `Dependencies` | No | Inferred | The objects this folder reads. Inferred from the logic; when declared, the list replaces inference. See [Pipelines](/contract/pipelines/#dependencies). |
 | `Static` | No | `false` | Whether the folder loads only once. After a clean load, ordinary runs skip it. |
 | `Prohibit rebuild` | No | `false` | Whether existing files are kept when the definition changes. |
+| `On rejects` | No | `continue` | What a load with rejected files does in a fault-tolerant run. With `continue`, the accepted files are published. With `abort`, the load aborts and the destination is unchanged. Without fault tolerance, any reject aborts the load. |
+| `On failure` | No | From the run | What a failure of this folder does to the rest of the run: `continue`, `block` or `stop`, as for a [table](/contract/tables/#fault-tolerance). Undeclared, it follows the run: `continue` with fault tolerance, `stop` without. See [Pipelines](/contract/pipelines/#failure). |
 
 Unlike a table, a folder is incremental by default. A folder that receives a complete snapshot declares `Incremental: false`.
 
@@ -97,7 +100,7 @@ Files to delete are named by exact relative path. Each must match the `File key`
 
 **F4. Deletes.** For a snapshot folder, managed files absent from staging are deletes. For an incremental folder, only the files explicitly named for deletion are deletes.
 
-**F5. Rejection.** Rejected files must be kept apart from the destination, with the reason for rejection, and must never be published. Under `On violation: reject`, whether a rejection fails the load or lets the accepted files proceed is the pipeline's fault-tolerance policy. Under `On violation: abort`, any rejection must abort the load and leave the destination unchanged, even in a fault-tolerant run.
+**F5. Rejection.** Rejected files must be kept apart from the destination, with the reason for rejection, and must never be published. In a fault-tolerant run, `On rejects` decides the load: under `continue`, the accepted files are published; under `abort`, the load must abort and leave the destination unchanged. Without fault tolerance, any rejection must abort the load. An abort then follows the folder's `On failure` (see [Pipelines](/contract/pipelines/#failure)).
 
 ### Apply and record
 

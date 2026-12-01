@@ -32,7 +32,6 @@ Lineage: text
 [ Not null:
     - column_name
     [ ...n ] ]
-[ On violation: { reject | abort } ]
 [ Identity: column_name ]
 [ Foreign keys:
     - column_list: qualified_name[column_list]
@@ -49,6 +48,8 @@ Lineage: text
 [ Delete percentage threshold: integer ]
 [ Update percentage threshold: integer ]
 [ Stability row threshold: integer ]
+[ On rejects: { continue | abort } ]
+[ On failure: { continue | block | stop } ]
 
 [ Static: { false | true } ]
 [ Prohibit rebuild: { false | true } ]
@@ -153,10 +154,6 @@ Assertions state what must be true of every row. The framework checks them on ev
 | `Unique keys` | Uniqueness | Further column sets that must each be unique among current rows. None may repeat the primary key. |
 | `Not null` | Existence | Columns that must have a value. Primary-key columns are already not null and are not repeated here. |
 
-| Key | Default | Meaning |
-|---|---|---|
-| `On violation` | `reject` | What a load does when rows break the assertions. With `reject`, the rows are rejected and the run's fault tolerance decides whether the rest are applied. With `abort`, the load aborts and the target is unchanged, whatever the run's fault tolerance. Declared where the table must never be published with rows missing. |
-
 ### Identity
 
 | Key | Default | Meaning |
@@ -183,13 +180,17 @@ Assertions state what must be true of every row. The framework checks them on ev
 | `Comparison columns` | Every non-key column | The columns compared to decide whether a matched row has genuinely changed. Requires a primary key, and may not include key columns. |
 | `History` | `discard` | What happens to the previous version of a row when it is updated or deleted: `discard`, `retain` or `archive`. See [History](#history). `retain` and `archive` require a primary key. |
 
-### Stability
+### Fault tolerance
+
+Three sets of keys decide what happens when a load goes wrong, and they are read in order. The stability thresholds can abort a load in any run ([T5](#check)). `On rejects` decides whether a load with rejected rows publishes the rest ([T6](#check)). `On failure` decides what any failure of the table, an abort or an error, does to the rest of the run ([P7](/contract/pipelines/#failure)).
 
 | Key | Default | Meaning |
 |---|---|---|
 | `Delete percentage threshold` | `5` | The largest share of existing rows a single load may delete. `100` disables the check. |
 | `Update percentage threshold` | `20` | The largest share of existing rows a single load may update. `100` disables the check. |
 | `Stability row threshold` | `1000000` | The table size at which the percentage checks begin to apply. |
+| `On rejects` | `continue` | What a load with rejected rows does in a fault-tolerant run. With `continue`, the accepted rows are published. With `abort`, the load aborts and the target is unchanged. Without fault tolerance, any reject aborts the load. Declared `abort` where the table must never be published with rows missing. |
+| `On failure` | From the run | What a failure of this table does to the rest of the run. With `continue`, its dependants run on its last published state, and everything else continues. With `block`, its dependants are blocked, and independent branches continue. With `stop`, no new work starts anywhere in the run. Undeclared, it follows the run: `continue` with fault tolerance, `stop` without. See [Pipelines](/contract/pipelines/#failure). |
 
 ### Lifecycle
 
@@ -264,7 +265,7 @@ A conforming framework provides every guarantee below for every keyed table, in 
 
 **T4. Deletes.** Unless the table is incremental, target rows whose keys are absent from staging are deletes. For an incremental table, only the explicitly returned delete keys are deletes. The framework must not delete on absence when `Incremental: true`.
 
-**T5. Stability.** Before writing to a table holding at least `Stability row threshold` rows, the framework must compute the proposed updates and deletes as shares of the existing rows. If either exceeds its threshold, the load must abort, leaving the target unchanged. The framework may allow a single invocation to waive these thresholds explicitly. A waiver must be recorded, and must not persist beyond that invocation.
+**T5. Stability.** Before writing to a table holding at least `Stability row threshold` rows, the framework must compute the proposed updates and deletes as shares of the existing rows. If either exceeds its threshold, the load must abort, leaving the target unchanged, whether or not the run is fault tolerant. The framework may allow a single invocation to waive these thresholds explicitly. A waiver must be recorded, and must not persist beyond that invocation.
 
 **T6. Assertions.** The framework must reject rows that break the declared assertions:
 
@@ -273,7 +274,7 @@ A conforming framework provides every guarantee below for every keyed table, in 
 
 The last check is against the final state of the target. A row keeping its own value is not a violation, and neither is a row taking a value another row gives up in the same load. Foreign keys are not checked.
 
-Rejected rows must be kept with the reason for rejection, and must never reach the target. Under `On violation: reject`, whether a rejection fails the load or lets the safe rows proceed is the pipeline's fault-tolerance policy (see [Pipelines](/contract/pipelines/)). Under `On violation: abort`, any rejection must abort the load and leave the target unchanged, even in a fault-tolerant run. Either way, the outcome must record that rows were rejected.
+Rejected rows must be kept with the reason for rejection, and must never reach the target. In a fault-tolerant run, `On rejects` decides the load: under `continue`, the accepted rows are published; under `abort`, the load must abort and leave the target unchanged. Without fault tolerance, any rejection must abort the load. Either way, the outcome must record that rows were rejected, and an abort then follows the table's `On failure` (see [Pipelines](/contract/pipelines/#failure)).
 
 ### Apply
 
@@ -321,9 +322,10 @@ A conforming framework produces the following results.
 | Remove a row from the return of a table that is not incremental. | One delete, with its delete datetime visible to consumers. |
 | Leave a row out of the return of an incremental table. | The row is unchanged. |
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
-| Return a row with a null `Not null` column. | The row is rejected with its reason, and does not appear in the target. |
+| Return a row with a null `Not null` column, in a fault-tolerant run. | The row is rejected with its reason, and does not appear in the target. The other rows are published. |
+| Return a row with a null `Not null` column, in a run without fault tolerance. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
 | Return two rows with the same primary key. | They are rejected. The target never holds two current rows with that key. |
-| Return one row with a null `Not null` column to a table declaring `On violation: abort`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
+| Return one row with a null `Not null` column to a table declaring `On rejects: abort`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
 | Return two rows that swap their values in a unique key. | Both are applied. No uniqueness violation. |
 | Update a row with `Identity` and `History: discard` or `archive`. | Its identity is unchanged. |
 | Update a row with `Identity` and `History: retain`. | The new version has a new identity; the earlier version keeps its own. Both carry the same primary key. |
