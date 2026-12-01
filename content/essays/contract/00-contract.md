@@ -77,7 +77,9 @@ Checks in data engineering answer two fundamentally different questions, and the
 
 A failing test means our logic is wrong, and the engineer fixes the code. A failing assumption means the data has changed under the logic, and someone has to look at the data, often with the business. The code may be fine.
 
-A test compares an expected result with an actual one, each calculated independently, and passes when they agree. An assumption returns the rows that contradict something we believe about the data, and passes when it returns none. Either could be written as the other, but that would hide who needs to act. A framework should declare, record and report them as different things.
+A test compares an expected result with an actual one, each calculated independently, and passes when they agree. An assumption returns the rows that contradict something we believe about the data, and passes when it returns no rows. Either could be written as the other, but that would hide who needs to act.
+
+Tests and assumptions are common tools for engineers to target the sources of failure. They should be defined in the contract, so that the machinery for running them, recording their results and acting on them can be expected.
 
 ## An open specification
 
