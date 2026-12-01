@@ -80,6 +80,6 @@ But it is a statement of where data engineering, and the tools we have today, st
 
 Nothing would bring me more joy than seeing dbt close these gaps across the major platforms and languages. It would mean I don't have to do the work.
 
-I have offered Weaver as an example of what that work looks like. People have asked whether I should be creating another framework when dbt is already so widely used. The simple answer is that I had to. There was no other choice, because I need an end-to-end pipeline I can rely on.
+I have offered Weaver as an example of what that work looks like. People have asked whether I should be creating another framework when dbt is already so widely used. The simple answer is that I had to. There was no other choice, because I need an end-to-end pipeline I can rely on, and I don't want to make it more complex than it already is with layers of macros.
 
 If a few other people find it helpful, that would be great. If the contract is extended to other platforms, even better. But if not, I hope it can serve as an example of the data engineering we should expect.
