@@ -55,7 +55,7 @@ CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
 # The essays, as cards on the home page and under each essay ("Read next").
 ESSAY_CARDS = [
     {"url": "/manifesto/", "label": "01 · Manifesto", "title": "A manifesto for data engineering",
-     "summary": "A theory is necessary to determine quality. A contract is necessary to work together. The field has neither."},
+     "summary": "A theory is necessary to determine quality. A contract is necessary to work together."},
     {"url": "/theory/", "label": "02 · Essay", "title": "Towards a theory of data engineering",
      "summary": "An understanding of the field that outlasts its technology."},
     {"url": "/contract/", "label": "03 · Open specification", "title": "The data engineering contract",
