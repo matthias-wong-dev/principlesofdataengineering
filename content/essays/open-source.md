@@ -54,6 +54,8 @@ These gaps can be patched with macros and custom strategies, and no doubt some p
 
 dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop the models downstream from running, and it can store the failing rows for inspection. But anything that reads the table directly, such as a report, already sees the duplicate, and it stays there until someone fixes it.
 
+Incremental models are the worst affected. Once a duplicate is in, later loads will not take it out: they only insert and update. It stays until someone rebuilds the table.
+
 Faced with a violation, a data engineer needs one of two outcomes: reject the offending rows and let the rest through, or abort the load and leave the table as it was. dbt's tests offer neither. Whatever the test's severity, the error is already in the table. Failing the test stops the models downstream, and the business goes without its data. Relaxing it to a warning lets the duplicate flow on.
 
 Declared constraints do not close the gap. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement. That is an abort, but there is still no way to reject the offending row.
