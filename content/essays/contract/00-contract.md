@@ -66,6 +66,18 @@ This is basic. Without it, engineers fall back on proxies, such as the latest up
 
 Every engineer needs this built in, not derived again from first principles. With a contract, when a situation calls for an incremental load, the framework supplies the components, and the pattern is ready to apply.
 
+### Defining tests and assumptions
+
+Automated testing is an essential part of any serious engineering framework, and many data engineering frameworks already provide parts of it. Given its importance, it should be clearly defined, so that we can say what we expect of it, just as we do of loading.
+
+There are two kinds of check, and they are often mixed: tests and assumptions.
+
+A test checks the logic we wrote. It calculates the same result in two independent ways, an expected and an actual, and passes when they agree. A test can declare a primary key, so that when the two sides disagree, each difference is attributed to the entity it belongs to: this depot's count, that month's total. A failing test means the engineering is wrong.
+
+An assumption checks the world the logic depends on. It states something we believe about the data, and returns the rows that contradict it: a code with no mapping, a source that has stopped updating, a value no one anticipated. It passes when it returns nothing. An assumption that returns rows means the world has moved, and someone needs to look.
+
+On the surface they can appear similar, and in principle one can be restated as the other: an assumption is a test whose expected result is empty. But they answer different questions and call for different responses, so a framework should declare, record and report them as different things.
+
 ## An open specification
 
 This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, identity, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. Where a framework falls short, the specification shows the gap.
