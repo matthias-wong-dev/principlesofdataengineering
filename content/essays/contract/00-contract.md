@@ -3,7 +3,7 @@ title: The data engineering contract
 nav_title: The data engineering contract
 url: /contract/
 weight: 0
-label: Contract · Draft 0.1
+label: Contract · Open specification
 lede: What a framework must satisfy to be a data engineering framework, whatever the language or engine.
 description: What a framework must satisfy to be a data engineering framework, whatever the language or engine. An opening essay and three sheets, for tables, files and pipelines.
 ---
