@@ -14,7 +14,7 @@ There are, for sure, time-tested methods: Codd's normalisation, Inmon's enterpri
 
 Then there are frameworks and technologies: SQL, Spark, dbt, distributed systems. They carry real engineering knowledge, but the knowledge is bound to the technology that carries it.
 
-And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole. Even the best-known attempt at the fundamentals, Reis and Housley's *Fundamentals of Data Engineering*, is organised around a lifecycle of technologies rather than a theory of the work.
+And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole. Even the best-known attempt at the fundamentals, Reis and Housley's *Fundamentals of Data Engineering*, is organised around a lifecycle of activities: ingestion, transformation, storage, serving. It describes what the work does, not why.
 
 Further off, there is a body of deeply considered thought about information itself. William Kent's *Data and Reality* (1978) asked how far records can ever capture the things they describe. Yair Wand and Ron Weber gave an account, grounded in ontology, of what it means for an information system to represent the real world faithfully. Richard Wang and Diane Strong showed that, to the people who use data, quality means far more than accuracy.
 
@@ -25,6 +25,8 @@ All of these contain parts of a theory, especially within the scope of their app
 A theory of the discipline starts with its fundamentals: a few definitions of its primitives, its boundaries, its goals, and its relation to reality. From these, it derives principles for meeting those goals. The principles yield practices, and the practices are grounded in the real-world delivery of data engineering.
 
 Done well, a theory does not overthrow or disregard what our predecessors and today's practitioners do. It honours the lessons they learned, absorbs them, and organises the field with a vocabulary that can be reused.
+
+Technology tells us what we can do. Methods tell us how to do it. A theory tells us what we ought to do.
 
 ## Do we need a theory?
 
@@ -96,7 +98,7 @@ With the theory, you can simply talk it through:
 
 "So before you count `[Inspection ID]`, find out how it gets created. Talk to someone who uses the system. Is it one per car, or one per save, or one per screen? Could that change in the next upgrade?
 
-"Better still, count something that exists outside the system: the hours inspectors spent, or the cars they inspected. The system can change however it likes, and an hour is still an hour."
+"Better still, count something that exists outside the system: the number of cars inspected, the hours spent, the number of inspectors. The system can change however it likes, and an hour is still an hour."
 
 That conversation follows directly from the first definition:
 
