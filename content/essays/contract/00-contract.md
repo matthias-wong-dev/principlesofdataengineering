@@ -79,7 +79,7 @@ A failing test means our logic is wrong, and the engineer fixes the code. A fail
 
 A test compares an expected result with an actual one, each calculated independently, and passes when they agree. An assumption returns the rows that contradict something we believe about the data, and passes when it returns no rows. Either could be written as the other, but that would hide who needs to act.
 
-Tests and assumptions are common tools for engineers to target the sources of failure. They should be defined in the contract, so that the machinery for running them, recording their results and acting on them can be expected.
+Tests and assumptions are common tools for engineers to target the sources of failure. Engineers should not be hand-writing their own symmetric differences to compare expected and actual results, or building separate logging for every check. Tests and assumptions should be defined in the contract, so that the machinery for running them, comparing their results, recording them and acting on them can be expected.
 
 ## An open specification
 
