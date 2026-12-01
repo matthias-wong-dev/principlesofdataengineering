@@ -394,9 +394,6 @@ def build(out: Path, base_url: str) -> list[str]:
         write_page(out, url, html)
         urls.append(url)
 
-    # The book's landing page is now part of the home page.
-    write_page(out, "/book/", REDIRECT_PAGE.format(title="Principles of Data Engineering", target="/#book", canonical=f"{base_url}/"))
-
     # The landing page: content/_index.md, unless site/pages/index.html takes "/".
     if "/" not in urls and LANDING_SOURCE.exists():
         _, body = split_front_matter(LANDING_SOURCE)
