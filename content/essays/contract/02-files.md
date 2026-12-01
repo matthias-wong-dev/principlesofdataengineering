@@ -8,17 +8,36 @@ lede: The declaration and guarantees for a managed set of files, such as an acqu
 description: The data engineering contract for files. The declaration header for a managed set of files, and what a conforming framework must guarantee about staging, reconciliation and change records.
 ---
 
-## Scope
+Extracts, exports, documents and API responses often arrive as files, and the files are often the first place the data is held. A folder is a set of files that the framework manages: the authored logic acquires or writes the files, and the framework determines what has changed and keeps a record of it. A folder is to files what a [table](/contract/tables/) is to rows, with the file's relative path as its key.
 
-Not all data arrives as rows. Extracts, exports, documents and API responses arrive as files, and the files are often the first place the data is held. A *folder* is a set of files that the framework manages: the authored logic acquires or writes the files, and the framework decides what has changed and keeps a record of it.
+## Syntax
 
-A folder plays the part for files that a [table](/contract/tables/) plays for rows. Its key is the file's relative path.
+```text
+Folder ID: schema_name.folder_name
+Description: text
+Lineage: text
+[ Notes: text ]
+[ Revision notes:
+    - date text
+    [ ...n ] ]
 
-## Declaration
+File key: { pattern |
+    - pattern
+    [ ...n ] }
+[ Incremental: { true | false } ]
 
-A folder is declared by a header, under the same rules as a [table's](/contract/tables/#declaration): one YAML mapping at the start of the file that holds its logic, using the keys below. The header is the contract; the logic that acquires the files is not.
+[ Dependencies: { [] |
+    - schema_name.object_name
+    [ ...n ] } ]
+[ Static: { false | true } ]
+[ Prohibit rebuild: { false | true } ]
+```
+
+The conventions are those of the [Tables](/contract/tables/#syntax) syntax. A `pattern` is a glob relative to the folder, such as `"sales_*.json"`.
 
 ## Keys
+
+Defaults apply when a key is omitted.
 
 | Key | Required | Default | Meaning |
 |---|---|---|---|
@@ -30,19 +49,25 @@ A folder is declared by a header, under the same rules as a [table's](/contract/
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |
 | `Incremental` | No | `true` | Whether the logic stages only new and changed files (`true`) or a complete snapshot of the managed set (`false`). |
 | `Dependencies` | No | Inferred | The objects this folder reads. Inferred from the logic; when declared, the list replaces inference. See [Pipelines](/contract/pipelines/#dependencies). |
-| `Static` | No | `false` | Load once. After a clean load, ordinary runs skip the folder. |
-| `Prohibit rebuild` | No | `false` | When the definition changes, keep the existing files. |
+| `Static` | No | `false` | Whether the folder loads only once. After a clean load, ordinary runs skip it. |
+| `Prohibit rebuild` | No | `false` | Whether existing files are kept when the definition changes. |
 
-Note the default. Files are usually acquired a few at a time, so a folder is incremental unless it says otherwise. A folder that receives a complete snapshot must declare `Incremental: false`.
+Unlike a table, a folder is incremental by default, because files are usually acquired a few at a time. A folder that receives a complete snapshot declares `Incremental: false`.
 
-## What the logic returns
+## Remarks
+
+### The header
+
+A folder is declared by a header under the same rules as a [table](/contract/tables/#the-header): one YAML mapping at the start of the file that holds its logic. Only the header is part of the contract, not the logic that acquires the files.
+
+### What the logic returns
 
 The authored logic writes files into a staging area the framework provides for that load, then returns it.
 
 | Declaration | The logic returns | Managed files not staged |
 |---|---|---|
 | `Incremental: false` | The staging area, holding the complete managed set. | Deleted. |
-| `Incremental: true` | The staging area, holding new and changed files, and optionally a list of files to delete. Or nothing, when there is no work. | Kept. Only an explicit delete deletes. |
+| `Incremental: true` | The staging area, holding new and changed files, and optionally a list of files to delete; or nothing, when there is no work. | Kept. |
 
 Files to delete are named by exact relative path. Each must match the `File key`, and none may also be staged.
 
@@ -78,6 +103,8 @@ Files to delete are named by exact relative path. Each must match the `File key`
 
 ## Conformance tests
 
+A conforming framework produces the following results.
+
 | Test | Expected result |
 |---|---|
 | Stage the same files twice. | The second load records no inserts or updates. |
@@ -102,4 +129,7 @@ Lineage: The CakeV2 orders API, called each morning for the previous day's chang
 File key: "sales_*.json"
 ```
 
-The reasoning is in [Acquiring information](/docs/efficient-stable-pipeline/acquiring-information/).
+## See also
+
+- [Acquiring information](/docs/efficient-stable-pipeline/acquiring-information/)
+- [Tables](/contract/tables/) and [Pipelines](/contract/pipelines/)
