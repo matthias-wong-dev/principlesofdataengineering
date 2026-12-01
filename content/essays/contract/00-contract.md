@@ -26,24 +26,6 @@ And there is Kimball's account of the subsystems every warehouse needs: change d
 
 All of these are valuable, and each has shaped how we work. But none is an agreed set of expectations that every data engineering framework must meet.
 
-## Do we need a contract?
-
-Yes, for two reasons.
-
-### A table is a table
-
-A production table needs the same things whether Python, Spark SQL or T-SQL populates it: staging, primary keys, change detection, merging, auditing, and the ability to resume safely after a failure. These are requirements of data engineering, not features of a language.
-
-Yet in practice the standard changes when the language does. The table loaded by a SQL framework gets staged merges and tests. The table beside it, loaded by a Python notebook, gets whatever its author had time to write.
-
-The table's consumers neither know nor care which language filled it. To them, a table is a table.
-
-### Every platform is a discovery exercise
-
-Without a contract, joining a team or a platform begins with discovery. What does this framework do when a key is duplicated? Does it keep history? What happens when a load fails halfway? Each answer has to be found, often by trial and error, and what is missing has to be built.
-
-We have no way to look at a framework and say: this is what we expect, and if it is not built in, these are the problems we will run into.
-
 ## What does a contract look like?
 
 A contract divides the work between the engineer and the framework.
@@ -56,7 +38,7 @@ The framework **guarantees** what follows from the declaration. Given a primary 
 
 The engineer should be able to swap the engine, from T-SQL to Python, and the same contract should still hold, with the same engineering outcome.
 
-The contract does not say how a guarantee is met. It names no engine, storage format or language. A framework may meet it however it likes. But a framework that leaves a guarantee to each engineer has left part of the work undone.
+The contract does not say how a guarantee is met. It is independent of engine and language, and a framework should meet it in whatever way works best on its platform, so that engineers get the best outcome on each. What a framework should not do is ask the engineer to reinvent the basics.
 
 ## What a contract solves
 
