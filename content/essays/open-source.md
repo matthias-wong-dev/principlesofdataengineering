@@ -36,9 +36,15 @@ These gaps can be patched with macros and custom strategies, and no doubt some p
 
 ### Constrained to SQL
 
-dbt is a SQL framework first. Python models exist on some platforms, but with narrower support, and not at all on Fabric. Yet data engineering is broader than SQL. It includes Python. It is also broader than tables: it includes files. All of these need the same engineering guarantees.
+This should be the most obvious gap. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not at all on Fabric.
 
-Work done outside dbt sits outside its guarantees, and the engineer has to build them again. The boundaries rarely join up smoothly. Bronze ingestion in Python, a Spark SQL project for Silver and a SQL project for Gold are treated as separate concerns, when they are really one pipeline, with changes propagating through it.
+But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
+
+Where a pipeline begins is where the guarantees matter most. Data acquired from outside carries no change datetimes of its own. Acquisition has to assign them, or every table downstream has to reinterpret the source's timeline for itself. If the first stage sits outside the framework, the record of change starts too late.
+
+Data engineering is also broader than tables. Acquired files need the same guarantees: what arrived, when, and what changed.
+
+So a typical project ends up in pieces: Python notebooks for ingestion, a Spark SQL project for Silver, a SQL project for Gold. Each has its own standard, and the boundaries between them rarely join up. Yet it is one pipeline, with changes propagating through it. A table is a table, whichever language filled it, and it deserves the same guarantees.
 
 ### A partial treatment of incremental loads
 
@@ -58,4 +64,4 @@ This is not to downplay the importance of dbt, or its significance for our indus
 
 But it is a statement of where data engineering, and the tools we have today, still have gaps, and of the direction we need to take to close them.
 
-Whether that comes in the next version of dbt or in a new framework, closing these gaps will let data engineers worry less about machinery, and more about the business logic that rightly defines our craft.
+Nothing would bring me more joy than seeing dbt close these gaps across the major platforms and languages. It would mean I don't have to do the work.
