@@ -2,16 +2,36 @@
 
 {% block content %}
 <div class="pd-wrap">
-  <section class="pd-hero">
+  <section class="pd-book-hero pd-split" id="book">
+    <div style="flex:3 1 520px;min-width:0">
+      <div class="pd-label">The book</div>
+      <h1>Principles of Data Engineering</h1>
+      <p class="pd-book-sub">A guide to building data representations that make business reality visible.</p>
+      <div class="pd-book-intro">
+        <p style="margin:0">Most data engineering books teach pipelines, platforms and tools. This book is about something more fundamental: turning fragments of reality into reliable information that organisations can use to understand, decide and act.</p>
+      </div>
+      <div class="pd-actions">
+        {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Read the book →</a>{% endif %}
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
+        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
+      </div>
+    </div>
+    <aside class="pd-book-contents" aria-label="Contents" style="flex:2 1 320px;min-width:0">
+      <div class="pd-label" style="margin-bottom:16px">Contents</div>
+      {% for p in book_parts %}
+      <div class="pd-part">
+        <div class="pd-label">Part {{ loop.index }}</div>
+        <a href="{{ p.chapters[0].url if p.chapters else '#' }}">{{ p.title }}</a>
+      </div>
+      {% endfor %}
+    </aside>
+  </section>
+
+  <section class="pd-hero" aria-label="A theory and a contract">
     {% include "_geometry.svg" %}
 
-    <div class="pd-label">Principles of Data Engineering</div>
-    <h1>Data engineering needs a theory and a contract.</h1>
-    <div class="pd-actions" style="margin-top:20px">
-      {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Read the book →</a>{% endif %}
-      <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
-      <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
-    </div>
+    <div class="pd-label">Essays</div>
+    <h2 class="pd-hero-title">Data engineering needs a theory and a contract.</h2>
     <div class="pd-rule"></div>
 
     <div class="pd-manifesto">
@@ -32,7 +52,7 @@
       </ul>
       <p>The next decade does not need more tools. <strong>It needs a theoretical foundation: a way of understanding that connects what we are trying to do with what we are actually doing.</strong> One that goes beneath technology, back to first principles.</p>
       <p>And it needs a contract: what a framework must satisfy to be a data engineering framework, whatever the language or engine.</p>
-      <p style="margin:0">These are essays and thoughts drawn from <a href="#book"><em>Principles of Data Engineering</em></a>, made available to the data engineering community.</p>
+      <p style="margin:0">These are essays and thoughts drawn from <em>Principles of Data Engineering</em>, made available to the data engineering community.</p>
     </div>
   </section>
 
@@ -45,30 +65,6 @@
     </div>
   </section>
 
-  <section class="pd-book-hero pd-split" id="book">
-    <div style="flex:3 1 520px;min-width:0">
-      <div class="pd-label">The book</div>
-      <h2 class="pd-book-title">Principles of Data Engineering</h2>
-      <p class="pd-book-sub">A guide to building data representations that make business reality visible.</p>
-      <div class="pd-book-intro">
-        <p style="margin:0">Most data engineering books teach pipelines, platforms and tools. This book is about something more fundamental: turning fragments of reality into reliable information that organisations can use to understand, decide and act.</p>
-      </div>
-      <div class="pd-actions">
-        {% if book_chapters %}<a class="pd-button pd-button-solid" href="{{ book_chapters[0].url }}">Start reading</a>{% endif %}
-        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.pdf">Download PDF</a>
-        <a class="pd-button" href="/downloads/Principles%20of%20Data%20Engineering.epub">Download ePub</a>
-      </div>
-    </div>
-    <aside class="pd-book-contents" aria-label="Contents" style="flex:2 1 320px;min-width:0">
-      <div class="pd-label" style="margin-bottom:16px">Contents</div>
-      {% for p in book_parts %}
-      <div class="pd-part">
-        <div class="pd-label">Part {{ loop.index }}</div>
-        <a href="{{ p.chapters[0].url if p.chapters else '#' }}">{{ p.title }}</a>
-      </div>
-      {% endfor %}
-    </aside>
-  </section>
 
   <section class="pd-section pd-split" aria-label="The principles">
     <div class="pd-label"><a href="/docs/foundations/the-principles-of-data-engineering/" style="color:inherit">The principles</a></div>

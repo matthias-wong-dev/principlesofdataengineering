@@ -55,7 +55,7 @@ CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
 PAGE_META = {
     "index.html": {
         "title": "Principles of Data Engineering",
-        "description": "Data engineering needs a theory and a contract.",
+        "description": "A guide to building data representations that make business reality visible.",
     },
     "search.html": {
         "title": "Search • Principles of Data Engineering",
