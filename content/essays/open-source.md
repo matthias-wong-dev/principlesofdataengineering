@@ -42,7 +42,7 @@ So a typical project ends up in pieces: Python notebooks for ingestion, a Spark 
 
 ### The engineering depends on how the table is loaded
 
-We have learned, the hard way, that every table needs the same guarantees. In dbt, the engineering a table receives depends on how it is materialised.
+In dbt, the engineering a table receives depends on how it is materialised.
 
 A table model is rebuilt on every run, with no record of when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model, and rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
 
@@ -79,3 +79,7 @@ This is not to downplay the importance of dbt, or its significance for our indus
 But it is a statement of where data engineering, and the tools we have today, still have gaps, and of the direction we need to take to close them.
 
 Nothing would bring me more joy than seeing dbt close these gaps across the major platforms and languages. It would mean I don't have to do the work.
+
+I have offered Weaver as an example of what that work looks like. People have asked whether I should be creating another framework when dbt is already so widely used. The simple answer is that I had to. There was no other choice, because I need an end-to-end pipeline I can rely on.
+
+If a few other people find it helpful, that would be great. If the contract is extended to other platforms, even better. But if not, I hope it can serve as an example of the data engineering we should expect.
