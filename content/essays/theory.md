@@ -16,7 +16,7 @@ Then there are frameworks and technologies: SQL, Spark, dbt, distributed systems
 
 And there are the elementary tutorials: the medallion architecture, the common patterns for staging and loading. They are often dismissed as 101. Yet they are the closest thing we have to a theory of data engineering, because they are the only material that tries to describe the work as a whole.
 
-One of the best-known books on the subject, Reis and Housley's *Fundamentals of Data Engineering*, surveys the field and equips engineers, new and experienced, with practical options for common problems. The deeper judgement behind those options is exercised rather than articulated. What we need is a theory that articulates it: one that starts from what data is, and says what makes one representation of the business better than another.
+One of the best-known books on the subject, Reis and Housley's *Fundamentals of Data Engineering*, surveys the field and equips engineers, new and experienced, with practical options for common problems. The deeper judgement behind those options is exercised rather than articulated. New engineers may learn the options, and not necessarily the intellectual foundation that underpins Reis and Housley's judgement.
 
 Further off, there is a body of deeply considered thought about information itself. William Kent's *Data and Reality* (1978) asked how far records can ever capture the things they describe. Yair Wand and Ron Weber gave an account, grounded in ontology, of what it means for an information system to represent the real world faithfully. Richard Wang and Diane Strong showed that, to the people who use data, quality means far more than accuracy.
 
