@@ -94,7 +94,7 @@ It runs. It returns a number. It may even match last month's report. So how do y
 
 With the theory, the explanation is straightforward:
 
-"When you count `[Inspection ID]`, you are counting records in the inspection system, not the inspections themselves. Today they may line up, one row for each car. But the backend could change tomorrow, and an inspector might record two rows for each car instead of one. Your measure would double, though the effort hasn't.
+"Counting `[Inspection ID]` is just counting the artefacts of the recording system, not the inspections themselves.
 
 "So before using it as a measure, it's worth understanding the process that creates `[Inspection ID]`, and whether that process is fragile.
 
