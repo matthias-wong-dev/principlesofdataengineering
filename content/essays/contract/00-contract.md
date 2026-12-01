@@ -77,7 +77,7 @@ Checks in data engineering answer two fundamentally different questions, and the
 
 A failing test means our logic is wrong, and the engineer fixes the code. A failing assumption means the data has changed under the logic, and someone has to look at the data, often with the business. The code may be fine.
 
-A test calculates the same result in two independent ways and expects them to agree; a declared primary key traces each disagreement to the entity it belongs to. An assumption returns the rows that contradict something we believe about the data. Either could be written as the other, but that would hide who needs to act. A framework should declare, record and report them as different things.
+A test compares an expected result with an actual one, each calculated independently, and passes when they agree. An assumption returns the rows that contradict something we believe about the data, and passes when it returns none. Either could be written as the other, but that would hide who needs to act. A framework should declare, record and report them as different things.
 
 ## An open specification
 
