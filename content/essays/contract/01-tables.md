@@ -13,13 +13,10 @@ A table is a set of rows produced by authored logic: a query, a function or a pr
 ## Syntax
 
 ```text
-Table ID: schema_name.table_name
+Table ID: qualified_name
 Description: text
 Lineage: text
 [ Notes: text ]
-[ Revision notes:
-    - date text
-    [ ...n ] ]
 
 [ Schema:
     column_name: data_type
@@ -37,11 +34,11 @@ Lineage: text
     [ ...n ] ]
 [ Identity: column_name ]
 [ Foreign keys:
-    - column_list: schema_name.table_name[column_list]
+    - column_list: qualified_name[column_list]
     [ ...n ] ]
 
 [ Dependencies: { [] | 
-    - schema_name.object_name
+    - qualified_name
     [ ...n ] } ]
 
 [ Incremental: { false | true } ]
@@ -55,6 +52,7 @@ Lineage: text
 [ Static: { false | true } ]
 [ Prohibit rebuild: { false | true } ]
 
+qualified_name ::= a name unique within the project, normally Schema.Object
 column_list ::= column_name [ , ...n ]
 ```
 
@@ -103,7 +101,7 @@ Notes: Neither system deletes a sale; a cancellation is a change of status. A la
 History: archive
 ```
 
-`CakeV2.Sales` is loaded by Python. A framework cannot know what a program will return until it runs, so the table declares its schema. It receives only the sales that changed, so it is incremental.
+`CakeV2.Sales` is loaded by Python, whose result the framework cannot infer, so it declares its schema. It receives only the sales that changed, so it is incremental.
 
 ```yaml
 Table ID: CakeV2.Sales
@@ -132,11 +130,10 @@ Defaults apply when a key is omitted.
 
 | Key | Required | Meaning |
 |---|---|---|
-| `Table ID` | Yes | The table's identity, as `Schema.Object`. It must agree with the file's name and location. |
+| `Table ID` | Yes | The table's identity: a name unique within the project, normally `Schema.Object`. It must agree with the file's name and location. |
 | `Description` | Yes | The business concept the table represents, in business terms: what it is, how it is derived, and when it is unsafe to rely on. It does not restate the row grain, which the primary key carries. Placeholder values such as `tbd` and `n/a` are not accepted. |
 | `Lineage` | Yes | Where the data comes from, traced back until it can be followed outside the warehouse: to the system, process or organisation it was acquired from. Within the warehouse, it names the objects the data came from, so the trail can be followed upstream. It does not create a dependency. |
 | `Notes` | No | Free text for anything a reader should know. |
-| `Revision notes` | No | A list of dated notes recording how the definition has changed. |
 
 ### Shape
 

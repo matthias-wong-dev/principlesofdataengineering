@@ -16,7 +16,7 @@ A pipeline has no header of its own. Two keys in each object's header belong to 
 
 ```text
 [ Dependencies: { [] |
-    - schema_name.object_name
+    - qualified_name
     [ ...n ] } ]
 [ Static: { false | true } ]
 ```
@@ -25,7 +25,7 @@ The conventions are those of the [Tables](/contract/tables/#syntax) syntax.
 
 ## Example
 
-`Cake.SalesProductionMap` links each cake sale to the production batch it was made from, so that a quality failure can be traced to the customers who bought from that batch. Its logic finds the batch through a helper the framework cannot see into, so it declares its dependencies.
+`Cake.SalesProductionMap` links each cake sale to the production batch it was made from. Its logic finds the batch through a helper the framework cannot inspect, so it declares its dependencies.
 
 ```yaml
 Table ID: Cake.SalesProductionMap
@@ -68,11 +68,11 @@ Dependencies are normally inferred from the logic: a SQL query names its relatio
 | `Dependencies: [A, B]` | Exactly `A` and `B`. The list replaces inference; it does not add to it. |
 | `Dependencies: []` | None, even if the logic appears to read other objects. |
 
-`Lineage` and `Foreign keys` do not create dependencies. Only what an object reads does.
+Only what an object reads creates a dependency; `Lineage` and `Foreign keys` do not.
 
 ### Pipeline state
 
-Each load leaves facts about itself: its outcome, what it changed, and how far it has read. The contract treats these facts as an input to the next load. Pipeline state must therefore be kept as data, in the same catalogue as the declarations, rather than only in an orchestrator's run history. It must also be available to the object's own logic, in the language that logic is written in. The minimum is the bookmark.
+Pipeline state is the record of each object's loads: its current status, its history of attempts, its change statistics and its bookmark. It is kept as data in the same catalogue as the declarations ([P10](#state)), and an object's logic can read its own bookmark ([P11](#state)).
 
 ### The bookmark
 
@@ -82,11 +82,11 @@ A bookmark is the instant immediately before an object's latest clean load began
 change datetime > bookmark
 ```
 
-The change datetime comes from the source: `Row update datetime` on a managed table, the change record of a managed folder, or the change information an external source supplies. The bookmark belongs to the consumer. The two are needed together. A bookmark without change datetimes records when the consumer last ran, but not what changed since. Change datetimes without a bookmark record what changed, but not relative to what.
+The change datetime comes from the source: `Row update datetime` on a managed table, the change record of a managed folder, or the change information an external source supplies. The bookmark belongs to the consumer.
 
-A bookmark cannot be inferred from the target, for example from the largest datetime the target holds. A delete leaves no row behind. A table with several sources has several clocks. A load that found nothing writes nothing. A maximum cannot distinguish a clean boundary from a partial one. Progress must therefore be recorded.
+The bookmark is recorded by the framework. It is not derived from the data in the target, such as the largest datetime the target holds.
 
-The logic reads its own bookmark in whatever language it is written in. How it does so is the framework's choice. Weaver, for example, gives Python logic `self.bookmark()` and SQL logic a `_.Bookmark` table.
+How the logic reads its bookmark is the framework's choice.
 
 ## Guarantees
 
@@ -106,9 +106,9 @@ The logic reads its own bookmark in whatever language it is written in. How it d
 
 **P6. Outcomes.** Every object planned for a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, blocked (an upstream object did not succeed), skipped, or pending (not reached).
 
-**P7. Fail fast by default.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
+**P7. Fail fast.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
 
-**P8. Fault tolerance on request.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
+**P8. Fault tolerance.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
 
 **P9. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
 
@@ -123,17 +123,17 @@ The logic reads its own bookmark in whatever language it is written in. How it d
 
 **P11. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports.
 
-**P12. One bookmark per consumer.** The bookmark belongs to the consumer, not the source. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
+**P12. Bookmark ownership.** The bookmark belongs to the consumer, not the source. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
 
-**P13. The bookmark leads.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
+**P13. Bookmark timing.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
 
-**P14. Only a clean load moves it.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted, blocked or skipped load, or on one that published with rejects. The next load then asks again for the same window.
+**P14. Bookmark advance.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted, blocked or skipped load, or on one that published with rejects. The next load then asks again for the same window.
 
-**P15. A known starting point.** Before an object's first clean load, its bookmark must hold a fixed lower bound, such as `1900-01-01`, so that the first load reads all available history.
+**P15. Initial bookmark.** Before an object's first clean load, its bookmark must hold a fixed lower bound, such as `1900-01-01`, so that the first load reads all available history.
 
-**P16. Reset on rebuild.** When an object is rebuilt or reloaded, its bookmark must be reset to the starting point, because the new object has processed nothing.
+**P16. Bookmark reset.** When an object is rebuilt or reloaded, its bookmark must be reset to the starting point, because the new object has processed nothing.
 
-**P17. One time basis.** Bookmarks and the change datetimes of managed tables and folders must share one time basis, such as UTC, and must be written by the load itself. With dependency order (P3), this guarantees that everything a producer wrote carries a datetime earlier than its consumer's next bookmark.
+**P17. Time basis.** Bookmarks and the change datetimes of managed tables and folders must share one time basis, such as UTC, and must be written by the load itself. With dependency order (P3), this guarantees that everything a producer wrote carries a datetime earlier than its consumer's next bookmark.
 
 ## Conformance tests
 

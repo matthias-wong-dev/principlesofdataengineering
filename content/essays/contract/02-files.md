@@ -8,18 +8,15 @@ lede: The declaration and guarantees for a managed set of files, such as an acqu
 description: The data engineering contract for files. The declaration header for a managed set of files, and what a conforming framework must guarantee about staging, reconciliation and change records.
 ---
 
-Extracts, exports, documents and API responses often arrive as files, and the files are often the first place the data is held. A folder is a set of files that the framework manages: the authored logic acquires or writes the files, and the framework determines what has changed and keeps a record of it. A folder is to files what a [table](/contract/tables/) is to rows, with the file's relative path as its key.
+A folder is a set of files managed by the framework. The authored logic acquires or writes the files; the framework determines what has changed and records it. A folder is to files what a [table](/contract/tables/) is to rows, with each file's relative path as its key.
 
 ## Syntax
 
 ```text
-Folder ID: schema_name.folder_name
+Folder ID: qualified_name
 Description: text
 Lineage: text
 [ Notes: text ]
-[ Revision notes:
-    - date text
-    [ ...n ] ]
 
 File key: { pattern |
     - pattern
@@ -27,7 +24,7 @@ File key: { pattern |
 [ Incremental: { true | false } ]
 
 [ Dependencies: { [] |
-    - schema_name.object_name
+    - qualified_name
     [ ...n ] } ]
 [ Static: { false | true } ]
 [ Prohibit rebuild: { false | true } ]
@@ -55,18 +52,17 @@ Defaults apply when a key is omitted.
 
 | Key | Required | Default | Meaning |
 |---|---|---|---|
-| `Folder ID` | Yes | | The folder's identity, as `Schema.Object`. It must agree with the file's name and location. |
+| `Folder ID` | Yes | | The folder's identity: a name unique within the project, normally `Schema.Object`. It must agree with the file's name and location. |
 | `Description` | Yes | | The business concept the files represent, in business terms, including how they are acquired and how far back they reach. |
 | `Lineage` | Yes | | Where the files come from, traced back until it can be followed outside the warehouse. |
 | `Notes` | No | | Free text. |
-| `Revision notes` | No | | Dated notes recording how the definition has changed. |
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |
 | `Incremental` | No | `true` | Whether the logic stages only new and changed files (`true`) or a complete snapshot of the managed set (`false`). |
 | `Dependencies` | No | Inferred | The objects this folder reads. Inferred from the logic; when declared, the list replaces inference. See [Pipelines](/contract/pipelines/#dependencies). |
 | `Static` | No | `false` | Whether the folder loads only once. After a clean load, ordinary runs skip it. |
 | `Prohibit rebuild` | No | `false` | Whether existing files are kept when the definition changes. |
 
-Unlike a table, a folder is incremental by default, because files are usually acquired a few at a time. A folder that receives a complete snapshot declares `Incremental: false`.
+Unlike a table, a folder is incremental by default. A folder that receives a complete snapshot declares `Incremental: false`.
 
 ## Remarks
 

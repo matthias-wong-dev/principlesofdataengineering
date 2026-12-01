@@ -13,28 +13,22 @@ A test checks the logic that was written: it compares an expected result with an
 ## Syntax
 
 ```text
-Test ID: schema_name.test_name
+Test ID: qualified_name
 Description: text
 [ Primary key: column_list ]
 [ Dependencies: { [] |
-    - schema_name.object_name
+    - qualified_name
     [ ...n ] } ]
 [ Notes: text ]
-[ Revision notes:
-    - date text
-    [ ...n ] ]
 ```
 
 ```text
-Assumption ID: schema_name.assumption_name
+Assumption ID: qualified_name
 Description: text
 [ Dependencies: { [] |
-    - schema_name.object_name
+    - qualified_name
     [ ...n ] } ]
 [ Notes: text ]
-[ Revision notes:
-    - date text
-    [ ...n ] ]
 ```
 
 The conventions are those of the [Tables](/contract/tables/#syntax) syntax.
@@ -63,13 +57,12 @@ Description: Every status code in either ordering system maps to a conformed sta
 
 | Key | Applies to | Required | Meaning |
 |---|---|---|---|
-| `Test ID` | Test | Yes | The test's identity, as `Schema.Object`. It must agree with the file's name and location. |
-| `Assumption ID` | Assumption | Yes | The assumption's identity, as `Schema.Object`. It must agree with the file's name and location. |
+| `Test ID` | Test | Yes | The test's identity: a name unique within the project, normally `Schema.Object`. It must agree with the file's name and location. |
+| `Assumption ID` | Assumption | Yes | The assumption's identity: a name unique within the project, normally `Schema.Object`. It must agree with the file's name and location. |
 | `Description` | Both | Yes | What the check asserts, in business terms. |
 | `Primary key` | Test | No | Columns that pair expected and actual rows for the same entity, so that each difference is attributed to it. It does not change whether the test passes. |
 | `Dependencies` | Both | No | The objects the check reads. Inferred from the logic; a declared list replaces inference. A check cannot itself be a dependency. |
 | `Notes` | Both | No | Free text. |
-| `Revision notes` | Both | No | Dated notes recording how the definition has changed. |
 
 A header declares exactly one of `Test ID` and `Assumption ID`. Tests and assumptions share one namespace.
 
@@ -86,11 +79,11 @@ A test or assumption is declared by a header under the same rules as a [table](/
 | Test | Two results, expected and actual, with the same columns in the same order. | The two agree in both directions. |
 | Assumption | The rows that contradict what is believed. | No rows are returned. |
 
-The engineer does not write the comparison. The framework compares expected and actual, so that every test is judged the same way.
+The framework, not the engineer, compares expected and actual ([V1](#evaluate)).
 
 ### Tests and assumptions
 
-The two answer different questions. A test asks whether the logic was built right; a failure means the code needs fixing. An assumption asks whether the world is still what the logic was built for; a failure means someone needs to look at the data, and the code may be fine. Recording them as different kinds keeps that distinction visible to whoever acts on the result.
+A failed test indicates an error in the logic. A failed assumption indicates that the data no longer matches what the logic assumes; the logic may still be correct. The two are recorded as different kinds ([V6](#record)).
 
 ## Guarantees
 
