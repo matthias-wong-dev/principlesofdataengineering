@@ -83,7 +83,7 @@ Tests and assumptions are common tools for engineers to target the sources of fa
 
 ## An open specification
 
-This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, identity, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. Where a framework falls short, the specification shows the gap.
+This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, identity, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. It also shows where a framework falls short.
 
 It is set out in four sheets: [Tables](/contract/tables/), [Files](/contract/files/), [Pipelines](/contract/pipelines/), and [Tests and assumptions](/contract/tests/). In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
 

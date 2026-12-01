@@ -28,8 +28,6 @@ A theory of the discipline starts with its fundamentals: a few definitions of it
 
 Done well, a theory does not overthrow or disregard what our predecessors and today's practitioners do. It honours the lessons they learned, absorbs them, and organises the field with a vocabulary that can be reused.
 
-Technology tells us what we can do. Methods tell us how to do it. A theory tells us what we ought to do.
-
 ## Do we need a theory?
 
 Yes, for three reasons.
@@ -64,7 +62,7 @@ Each is a statement about data engineering, not about a technology. Without a th
 
 New engineers are bewildered when they approach the field. Again and again, we see them searching online for where to start, and finding that most recommendations are about SQL, Spark or Python. They cannot tell which of it will still matter in five years, or what lies underneath it all.
 
-A field with a theory can hand it on. A field without one hands on its tools, and hopes the judgement follows.
+Without a theory, we can pass on tools and methods, but not the judgement behind them.
 
 ## What does a theory of data engineering look like?
 
@@ -82,7 +80,7 @@ This sets the field's boundary and its goal. Data engineering establishes a corr
 
 From the goal come principles: enduring principles that apply across technologies, and guide us whichever technology we are working in. From the principles come practices, and this is where the existing methods return. They are not discarded. Their power is illuminated through a common language, and their insights are carried forward beyond themselves.
 
-But a theory does not earn its place by being elegant. It has to prove itself by solving real problems, the kind a data engineer meets on an ordinary working day, better than the field can solve them without it.
+A theory also has to prove itself by solving real problems, the kind a data engineer meets on an ordinary working day, better than the field can solve them without it.
 
 ## Testing the theory
 
@@ -152,4 +150,4 @@ My motivation is not to be first, or to win some hypothetical contest of intelle
 
 Data engineering matters more now than it ever has. In the age of AI, institutions, businesses and governments will base critical decisions on pipelines buried deep inside their systems. Those pipelines cannot afford to be fragile, misleading or wasteful. Above all, they cannot pass their complexity on to their users and abandon them to guessing.
 
-This is a first attempt, and it will be wrong in places. I would rather it were argued with than ignored. A theory that is wrong in places can be corrected. A field without one can only go on guessing.
+This is a first attempt, and it will be wrong in places. I would rather it were argued with than ignored.

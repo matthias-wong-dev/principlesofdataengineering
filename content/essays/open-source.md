@@ -24,7 +24,7 @@ Partly. And this is why specifying a contract is helpful.
 
 dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
 
-dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. It is a different division of responsibility, not a missing list of features. Even dbt's model contracts, which can declare constraints, are about a model's shape: its columns, types and constraints. They do not supply the machinery that makes those constraints hold.
+dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. The two divide the responsibility differently. Even dbt's model contracts, which can declare constraints, are about a model's shape: its columns, types and constraints. They do not supply the machinery that makes those constraints hold.
 
 And there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
 
@@ -34,7 +34,7 @@ The most obvious gap is language. dbt is primarily a SQL transformation framewor
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
-dbt was designed as the transformation layer, leaving ingestion to other tools. That is a reasonable choice for a tool. But the contract is about the pipeline, and a pipeline does not stop at the boundary of a tool.
+dbt was designed as the transformation layer, leaving ingestion to other tools. That is a reasonable choice for a tool. But the contract covers the whole pipeline, including the parts outside any one tool.
 
 Where a pipeline begins is where the guarantees matter most. Data acquired from outside does not necessarily carry reliable change datetimes. Acquisition needs to record when data arrived and when it changed, and, where the source provides its own change information, preserve it. If the first stage sits outside the framework, the record of change starts too late.
 
@@ -72,7 +72,7 @@ These sound like edge cases, but they are not. They are engineering realities th
 
 dbt's newer microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry the batches that fail. Its documentation even speaks of a bookmark. But it answers a different question: which window of event time to process next, not where the pipeline last successfully began reading its sources.
 
-A source's event time is information about the data. A pipeline's consumption point is information about the pipeline. They are not interchangeable, and microbatch relies on the former. It is still a proxy.
+Event time describes the data, and a consumption point describes the pipeline. Microbatch relies on event time. It is still a proxy.
 
 The outcome is that a data engineer either accepts a fragile incremental load, or invents machinery around it to compensate.
 

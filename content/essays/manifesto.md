@@ -22,13 +22,13 @@ Instead, it has tools, frameworks, and methods. Look up data engineering today a
 
 Consider the methods of data engineering. Normalisation, dimensional modelling, Data Vault, functional data engineering, the ETL subsystems: each is a way of doing part of the work, and each carries its own idea of good. But that idea of good is scoped to the method. Codd's criteria judge relational schemas; Kimball's judge dimensional models. None judges the work as a whole, or provides a common basis for judging between methods.
 
-And in practice, the idea of good comes second. It is attached to the method, not the source of it. A data engineer can learn dimensional modelling—the stars, the grain, the slowly changing dimensions—without ever meeting Kimball's reasons for them. The method is taught; the reason is optional.
+And in practice, the idea of good comes second. It is attached to the method, not the source of it. A data engineer can learn dimensional modelling—the stars, the grain, the slowly changing dimensions—without ever meeting Kimball's reasons for them. The method is taught, and the reason often is not.
 
 Music is different. Blues, classical, and pop are distinct genres, each with its own conventions. Yet we can articulate what each is doing, and compare them, because music theory provides a language for quality that goes beyond any one genre.
 
-Data engineering has its genres. It has no such language.
+Data engineering has its genres, but no such language.
 
-A theory provides that language. It starts with what good data engineering is, and derives the methods from it. Then the reason is not optional, because the method is its consequence. And it can judge any method, including ones it did not produce.
+A theory provides that language. It starts with what good data engineering is, and derives the methods from it. The reason then comes with the method, and the theory can be used to judge other methods as well.
 
 ## The missing contract
 
@@ -38,11 +38,11 @@ A data engineering contract is a set of basic expectations that every data engin
 
 Electrical engineering has had this for a century. Standard voltages, colour-coded wiring, earthing, circuit breakers: these are agreed in advance, so an electrician can walk into any building and know what to expect, and what is missing or unsafe. No one negotiates them project by project. They were learned the hard way, often through fires, and written down so that no one would have to learn them again.
 
-Data engineering has learned its lessons the hard way too. Declare a table's keys, and we know what should follow: duplicates caught, changes detected and propagated, history kept, dependencies ordered, a failed load safely rerun, what is known about quality recorded. Every experienced engineer knows these. None of them is guaranteed.
+Data engineering has learned its lessons the hard way too. Declare a table's keys, and we know what should follow: duplicates caught, changes detected and propagated, history kept, dependencies ordered, a failed load safely rerun, what is known about quality recorded. Every experienced engineer knows these, but no framework guarantees them.
 
-Instead, we have tools, and some cover more than others. But a tool is not a shared understanding between engineers; it is what one vendor chooses to expose through its parameters. So every team discovers, platform by platform, what it has been given and what it must still build—and reinvents the wheel in the gaps.
+Instead, we have tools, and some cover more than others. But a tool provides what its vendor chooses to expose through its parameters, which is not the same as a shared understanding between engineers. So every team discovers, platform by platform, what it has been given and what it must still build—and reinvents the wheel in the gaps.
 
-A contract belongs to no tool, and every tool can be judged against it. With one, an engineer arriving on any platform knows exactly what to expect, and exactly what is missing and must be filled in.
+A contract is independent of any tool. With one, an engineer arriving on any platform knows what to expect, and what is missing and must be filled in.
 
 ## A fresh perspective
 
@@ -60,7 +60,7 @@ The contract begins with a clause:
 
 > Declare the keys, and the plumbing should come for free, in any language.
 
-It may take new terminology, or old terminology seen differently. New terms let us say what we have long assumed but never expressed. That is the nature of theory.
+It may take new terminology, or old terminology seen differently. New terms let us say what we have long assumed but never expressed.
 
 I believe a theory and a contract are what will take our discipline forward. This is a first attempt, and it will be wrong in places. But I believe it is a solid foundation to argue from.
 
