@@ -36,11 +36,11 @@ A production table needs the same things whether Python, Spark SQL or T-SQL popu
 
 Yet in practice the standard changes when the language does. The table loaded by a SQL framework gets staged merges and tests. The table beside it, loaded by a Python notebook, gets whatever its author had time to write.
 
-But the table's consumers neither know nor care which language filled it. To them, a table is a table.
+The table's consumers neither know nor care which language filled it. To them, a table is a table.
 
 ### Every platform is a discovery exercise
 
-Without a contract, joining a team or a platform begins with discovery. What does this framework do when a key is duplicated? Does it keep history? What happens when a load fails halfway? Each answer has to be found, often the hard way, and what is missing has to be built.
+Without a contract, joining a team or a platform begins with discovery. What does this framework do when a key is duplicated? Does it keep history? What happens when a load fails halfway? Each answer has to be found, often by trial and error, and what is missing has to be built.
 
 We have no way to look at a framework and say: this is what we expect, and if it is not built in, these are the problems we will run into.
 
