@@ -23,6 +23,21 @@ A pipeline has no header of its own. Two keys in each object's header belong to 
 
 The conventions are those of the [Tables](/contract/tables/#syntax) syntax.
 
+## Example
+
+`Cake.SalesProductionMap` links each cake sale to the production batch it was made from, so that a quality failure can be traced to the customers who bought from that batch. Its logic finds the batch through a helper the framework cannot see into, so it declares its dependencies.
+
+```yaml
+Table ID: Cake.SalesProductionMap
+Description: Which production batch each cake sale was made from, so that a quality failure in production can be traced to the customers who bought from that batch.
+Lineage: Cake.Sales and Cake.Production, matched by the bake reference each system records.
+Dependencies:
+  - Cake.Sales
+  - Cake.Production
+```
+
+`CakeV2.Sales` is declared `Incremental: true`. On each load, its logic asks for the export files changed since its bookmark, and returns the latest state of the sales in them. Sales it does not return are left alone. If the load fails, the bookmark stays where it was, and the next load asks for the same files again.
+
 ## Keys
 
 | Key | Default | Meaning |
@@ -137,21 +152,6 @@ A conforming framework produces the following results.
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
 | The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
-
-## Example
-
-`Cake.SalesProductionMap` links each cake sale to the production batch it was made from, so that a quality failure can be traced to the customers who bought from that batch. Its logic finds the batch through a helper the framework cannot see into, so it declares its dependencies.
-
-```yaml
-Table ID: Cake.SalesProductionMap
-Description: Which production batch each cake sale was made from, so that a quality failure in production can be traced to the customers who bought from that batch.
-Lineage: Cake.Sales and Cake.Production, matched by the bake reference each system records.
-Dependencies:
-  - Cake.Sales
-  - Cake.Production
-```
-
-`CakeV2.Sales` is declared `Incremental: true`. On each load, its logic asks for the export files changed since its bookmark, and returns the latest state of the sales in them. Sales it does not return are left alone. If the load fails, the bookmark stays where it was, and the next load asks for the same files again.
 
 ## See also
 

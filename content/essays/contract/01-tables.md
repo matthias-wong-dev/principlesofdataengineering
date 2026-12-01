@@ -67,6 +67,63 @@ column_list ::= column_name [ , ...n ]
 
 In `Foreign keys`, the brackets around the parent columns, written without spaces, are literal. In `Dependencies`, `[]` is a literal empty list.
 
+## Examples
+
+`Cake.Sales` is the conformed sales table from [Conforming systems](/docs/creating-information/conforming-systems/). Its logic is a SQL query, so its schema and dependencies are inferred, not declared.
+
+```yaml
+Table ID: Cake.Sales
+
+Description: Cakes sold to customers through either ordering system, with each system's statuses and campaigns conformed to the shared references. A sale is recorded when it is ordered; whether it was paid, collected or refunded is its status. Sales value is in dollars, including GST.
+
+Lineage: CakeV1.Sales and CakeV2.Sales, combined, with each system's status codes mapped through Cake.StatusMap and campaign codes through Cake.CampaignMap.
+
+Primary key: Sales ID, Source system
+
+Identity: Sales SK
+
+Not null:
+  - Sales date
+  - Status ID
+  - Sales value
+
+Foreign keys:
+  - Status ID: Cake.RefStatus[Status ID]
+  - Campaign ID: Cake.RefCampaign[Campaign ID]
+  - Sales date: Cake.RefCalendar[Date]
+
+Column notes:
+  Sales ID: The sale's number in its own system. The two systems number independently, so the same number can appear in both.
+  Campaign ID: The campaign the sale was made under. CakeV1 records no campaign, so its sales carry the default campaign.
+
+Delete percentage threshold: 1
+
+Notes: Neither system deletes a sale; a cancellation is a change of status. A large delete therefore means a broken extract, and is held for review.
+
+History: archive
+```
+
+`CakeV2.Sales` is loaded by Python. A framework cannot know what a program will return until it runs, so the table declares its schema. It receives only the sales that changed, so it is incremental.
+
+```yaml
+Table ID: CakeV2.Sales
+
+Description: Sales recorded in the CakeV2 ordering system, with CakeV2's own status and campaign codes. A sale changed on several days takes its latest state.
+
+Lineage: CakeV2.SalesExport, the daily exports from the CakeV2 orders API.
+
+Primary key: Sales ID
+
+Incremental: true
+
+Schema:
+  Sales ID: int
+  Sales date: date
+  Status code: string
+  Campaign code: string
+  Sales value: decimal(10,2)
+```
+
 ## Keys
 
 Defaults apply when a key is omitted.
@@ -273,63 +330,6 @@ A conforming framework produces the following results.
 | Load a table without a primary key twice, with different rows. | The target holds exactly the second set of rows. |
 | Omit `Schema` and `Dependencies` from a SQL table. | Both are inferred and recorded in the catalogue. |
 | Supply the same declaration and logic in two supported languages. | The same guarantees, the same managed columns, the same log. |
-
-## Examples
-
-`Cake.Sales` is the conformed sales table from [Conforming systems](/docs/creating-information/conforming-systems/). Its logic is a SQL query, so its schema and dependencies are inferred, not declared.
-
-```yaml
-Table ID: Cake.Sales
-
-Description: Cakes sold to customers through either ordering system, with each system's statuses and campaigns conformed to the shared references. A sale is recorded when it is ordered; whether it was paid, collected or refunded is its status. Sales value is in dollars, including GST.
-
-Lineage: CakeV1.Sales and CakeV2.Sales, combined, with each system's status codes mapped through Cake.StatusMap and campaign codes through Cake.CampaignMap.
-
-Primary key: Sales ID, Source system
-
-Identity: Sales SK
-
-Not null:
-  - Sales date
-  - Status ID
-  - Sales value
-
-Foreign keys:
-  - Status ID: Cake.RefStatus[Status ID]
-  - Campaign ID: Cake.RefCampaign[Campaign ID]
-  - Sales date: Cake.RefCalendar[Date]
-
-Column notes:
-  Sales ID: The sale's number in its own system. The two systems number independently, so the same number can appear in both.
-  Campaign ID: The campaign the sale was made under. CakeV1 records no campaign, so its sales carry the default campaign.
-
-Delete percentage threshold: 1
-
-Notes: Neither system deletes a sale; a cancellation is a change of status. A large delete therefore means a broken extract, and is held for review.
-
-History: archive
-```
-
-`CakeV2.Sales` is loaded by Python. A framework cannot know what a program will return until it runs, so the table declares its schema. It receives only the sales that changed, so it is incremental.
-
-```yaml
-Table ID: CakeV2.Sales
-
-Description: Sales recorded in the CakeV2 ordering system, with CakeV2's own status and campaign codes. A sale changed on several days takes its latest state.
-
-Lineage: CakeV2.SalesExport, the daily exports from the CakeV2 orders API.
-
-Primary key: Sales ID
-
-Incremental: true
-
-Schema:
-  Sales ID: int
-  Sales date: date
-  Status code: string
-  Campaign code: string
-  Sales value: decimal(10,2)
-```
 
 ## See also
 
