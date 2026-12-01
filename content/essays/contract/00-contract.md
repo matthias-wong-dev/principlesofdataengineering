@@ -42,19 +42,19 @@ We have no way to look at a framework and say: this is what we expect, and if it
 
 A contract divides the work between the engineer and the framework.
 
-The engineer **declares** what only the engineer can know: what the table represents, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The declaration is a short header at the top of the file, the same whatever the language below it. What the framework can work out for itself, such as the columns a query returns or the tables it reads, need not be declared.
+The engineer **declares** what only the engineer can know: what the table represents, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The engineer should not have to describe the plumbing.
 
-The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps the bookmark. The engineer writes the logic that produces the rows. The framework does the plumbing.
-
-The first clause is the one from the [manifesto](/manifesto/):
+The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps the bookmark. The engineer writes the logic that produces the rows.
 
 > Declare the keys, and the plumbing should come for free, in any language.
+
+The engineer should be able to swap the engine, from T-SQL to Python, and the same contract should still hold, with the same engineering outcome.
 
 The contract does not say how a guarantee is met. It names no engine, storage format or language. A framework may meet it however it likes. What it may not do is leave a guarantee to each engineer, and still call itself a data engineering framework.
 
 ## Testing the contract
 
-A contract earns its place the same way a theory does: by being useful on an ordinary working day. Here are three cases.
+A contract solves many common problems, and allows engineers to work together. Here are some examples.
 
 ### Controlling change
 
@@ -62,7 +62,7 @@ A batch load that controls its changes follows a known pattern. Stage the incomi
 
 These have been the basics of data engineering since the first data warehouses. We know that pipelines work up to a point without them, and then start paying the price, usually sooner rather than later.
 
-If we need them, why does every data engineer learn them from scratch, rather than find them built in? Why can't we look at any data engineering framework and say, "This is what we expect. If it is not first class, these are the problems I am going to run into"?
+With a contract, a data engineer can join any team and expect them to be there. Or, where they are not first class, know exactly which problems they are going to run into.
 
 ### Rejecting a stray row
 
@@ -76,12 +76,12 @@ A proper incremental load needs two things. The first is a resume point: when th
 
 This is basic. Without it, engineers fall back on proxies, such as the latest update datetime already in the target. That works for the easy cases. But things go wrong, and when they do, the proxies are a nightmare to untangle.
 
-Every engineer needs this built in, not derived again from first principles.
+Every engineer needs this built in, not derived again from first principles. With a contract, when a situation calls for an incremental load, the framework supplies the components, and the pattern is ready to apply.
 
-## A first draft
+## An open specification
 
-The sheets that follow are my attempt to write the contract down, in three parts: [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/). Each gives the declaration, the guarantees a framework must provide, and tests that show whether it does. In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
+This proposes an open specification for data engineering. It is simply a statement, in plain language, of what a data engineer declares, such as primary keys, unique keys, columns that must not be null, dependencies and history, and of what a data engineer should expect a framework to provide in return. Where a framework falls short, the specification shows the gap.
 
-The declarations follow [Weaver](https://weaverstack.dev/), an open-source implementation, because a specification is easier to argue with when something already meets it. But the contract belongs to no tool.
+It is set out in three sheets: [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/). In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
 
-This is a first draft. Some guarantees will prove too strong, some too weak, and some are missing. The reasoning behind each is in the book, chiefly in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/). Where a sheet and the book disagree, that is a fault in the sheet, and worth reporting.
+The specification belongs to no tool. An [open-source implementation](/open-source/) shows that it can be met. The reasoning behind each guarantee is in the book, chiefly in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/).
