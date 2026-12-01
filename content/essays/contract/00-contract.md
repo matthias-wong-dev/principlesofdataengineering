@@ -8,64 +8,80 @@ lede: What a framework must satisfy to be a data engineering framework, whatever
 description: What a framework must satisfy to be a data engineering framework, whatever the language or engine. An opening essay and three sheets, for tables, files and pipelines.
 ---
 
-Data engineering has learned its lessons the hard way.
+## We lack a contract
 
-A load ran twice and doubled the month's revenue. A source dropped half its rows overnight, and the pipeline faithfully deleted them from the warehouse. A customer was removed upstream, and no table downstream ever heard about it. A load failed, was rerun the next morning, and quietly skipped the window it had missed. A report changed and no one could say what had changed, or when.
+Our field lacks a contract. Again, we should be clear about what this means.
 
-Every experienced engineer has lived through some of these, and the remedies are well known. Stage the incoming data before touching the target. Compare on the key, and apply only genuine changes. Stop when a change is abnormally large. Reject the bad rows, and let the good ones through. Keep history, so that downstream tables know what changed. Record what happened. Move the bookmark only when the load succeeds.
+There are tools, and many of them do a great deal. dbt brings incremental models, snapshots and tests. Modern engines offer `MERGE`, change feeds and time travel. Orchestrators order dependencies and retry failures. But what a tool provides is what its vendor chose to expose, and it changes with the tool. Move from one to another, and the engineer must find out again what is given and what must be built.
 
-None of this is advanced. Every one of these is basic engineering. What is missing is a guarantee. Each team rebuilds these remedies table by table and platform by platform, and each rebuild is another chance to get one wrong. The lessons were learned, but they were never written down as something a framework owes the engineer.
+There are data contracts: a growing practice of agreeing schemas and expectations between the producers and consumers of data. They describe the data. They do not say what a framework must do with it.
 
-This is an attempt to write them down.
+And there is Kimball's account of the subsystems every warehouse needs: change data capture, surrogate keys, slowly changing dimensions, error handling, auditing, dependency management. It is the nearest thing we have to a contract, and anyone who knows it will recognise much of what follows. But it is a list of things for each team to build, not a set of guarantees a framework owes.
 
-## A table is a table
+All of these are valuable, and each has shaped how we work. But none is an agreed set of expectations that every data engineering framework must meet.
+
+## Do we need a contract?
+
+Yes, for two reasons.
+
+### A table is a table
 
 A production table needs the same things whether Python, Spark SQL or T-SQL populates it: staging, primary keys, change detection, merging, auditing, and the ability to resume safely after a failure. These are not features of a language. They are data engineering requirements.
 
-Yet in practice the standard changes when the language does. The table loaded by a SQL framework gets staged merges and tests. The table beside it, loaded by a Python notebook, gets whatever its author had time to write. The same happens between engines, between platforms, and between teams on the same platform.
+Yet in practice the standard changes when the language does. The table loaded by a SQL framework gets staged merges and tests. The table beside it, loaded by a Python notebook, gets whatever its author had time to write.
 
-The table does not know which language filled it, and its consumers do not care. A table is a table. The same holds for a set of acquired files, and for the pipeline that runs them both.
+The table does not know which language filled it, and its consumers do not care. A table is a table.
 
-## Declaration and guarantee
+### Every platform is a discovery exercise
 
-The contract divides the work between the engineer and the framework.
+Without a contract, joining a team or a platform begins with discovery. What does this framework do when a key is duplicated? Does it keep history? What happens when a load fails halfway? Each answer has to be found, often the hard way, and what is missing has to be built.
 
-The engineer **declares** what only the engineer can know: what the object is, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The declaration is a short header at the top of the file, in the same form whatever the language below it.
+We have no way to look at a framework and say: this is what we expect, and if it is not first class, these are the problems we will run into.
 
-What the framework can work out for itself, the engineer need not declare. The columns a query returns and the tables it reads are already in the code. Declaring them is optional, and a declaration replaces the inference where the inference would be wrong.
+## What does a contract look like?
 
-The framework **guarantees** what follows mechanically from that declaration. Given a primary key, it stages, compares, asserts uniqueness and existence, applies, keeps or discards history, maintains change datetimes, orders the load by its dependencies, logs, and keeps the bookmark. The engineer writes the logic that produces the rows. The framework does the plumbing.
+A contract divides the work between the engineer and the framework.
 
-This is the clause from the [manifesto](/manifesto/), stated properly:
+The engineer **declares** what only the engineer can know: what the table represents, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The declaration is a short header at the top of the file, the same whatever the language below it. What the framework can work out for itself, such as the columns a query returns or the tables it reads, need not be declared.
+
+The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps the bookmark. The engineer writes the logic that produces the rows. The framework does the plumbing.
+
+The first clause is the one from the [manifesto](/manifesto/):
 
 > Declare the keys, and the plumbing should come for free, in any language.
 
-Nothing in the contract says *how* a guarantee is met. It names no engine, storage format, or physical naming convention. A framework may meet it with stored procedures, Spark jobs, or a runtime library. What it may not do is leave a guarantee to each engineer and call the result a data engineering framework.
+The contract does not say how a guarantee is met. It names no engine, storage format or language. A framework may meet it however it likes. What it may not do is leave a guarantee to each engineer, and still call itself a data engineering framework.
 
-## Three sheets
+## Testing the contract
 
-The contract is written as three sheets, in the manner of an open specification:
+A contract earns its place the same way a theory does: by being useful on an ordinary working day. Here are three cases.
 
-| Sheet | Covers |
-|---|---|
-| [Tables](/contract/tables/) | A keyed or unkeyed table, loaded in full or incrementally, from any language. |
-| [Files](/contract/files/) | A managed set of files, such as an acquired extract or a landing area. |
-| [Pipelines](/contract/pipelines/) | The order objects load in, what happens when one fails, and the state the pipeline keeps about itself. |
+### Controlling change
 
-Each sheet gives the declaration header, what each key means, and the guarantees a conforming framework must provide. The words **must**, **must not**, **should** and **may** carry their usual specification meanings: a *must* is a requirement, a *should* is a strong default that a framework may depart from only for a stated reason.
+A batch load that controls its changes follows a known pattern. Stage the incoming data. Compare it with the target on the keys, to find what is new and what has changed. Anti-join to find what has gone. Merge the changes, apply the deletes, and along the way record when each row was inserted, updated and deleted.
 
-The headers follow [Weaver](https://weaverstack.dev/), an open-source implementation on Microsoft Fabric, because a specification is easier to argue with when something already satisfies it. But the contract belongs to no tool. Another framework may spell a key differently, or declare it in another place, and still conform, so long as the same declaration produces the same guarantees.
+These have been the basics of data engineering since the first data warehouses. We know that pipelines work up to a point without them, and then start paying the price, usually sooner rather than later.
 
-A framework that provides only some of the guarantees is not wrong to exist. It is incomplete, and the contract says exactly where. That is its purpose: an engineer arriving on any platform can hold it against the sheets and know what has been given, and what must still be built.
+If we need them, why does every data engineer learn them from scratch, rather than find them built in? Why can't we look at any data engineering framework and say, "This is what we expect. If it is not first class, these are the problems I am going to run into"?
 
-## What the contract is not
+### Rejecting a stray row
 
-It is not a data contract in the usual sense, an agreement between a producer and a consumer about what the data will look like. A data contract describes the data. This contract describes what a framework must *do* with it.
+Every pipeline eventually meets a row that duplicates a primary key. In almost every case, stopping ten thousand rows because of one violation is a bad idea: the business does not get its data because of one stray row. Most often, the right thing to do is to reject the violation, keep it for attention, and let the rest continue.
 
-Nor is it a methodology. It does not tell the engineer how to model a business, which tables to build, or whether a dimension should be a snapshot. Those are questions for the [theory](/theory/) and for judgement. The contract covers the part of the work that should never need judgement twice.
+Not in every case, certainly. But in many. And a data engineer should not need to hand-roll that default for every engine they touch.
 
-## Draft 0.1
+### Loading incrementally
 
-This is a first draft. Some guarantees will prove too strong, some too weak, and some are missing. The reasoning behind each is set out in the book, chiefly in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/). Where a sheet and the book disagree, that is a fault in the sheet, and worth reporting.
+A proper incremental load needs two things. The first is a resume point: when the table last loaded successfully. The second is a record of how its sources have changed, so that the resume point can be compared with upstream data to pick up the changed rows.
 
-The sheets follow.
+This is basic. Without it, engineers fall back on proxies, such as the latest update datetime already in the target. That works for the easy cases. But things go wrong, and when they do, the proxies are a nightmare to untangle.
+
+Every engineer needs this built in, not derived again from first principles.
+
+## A first draft
+
+The sheets that follow are my attempt to write the contract down, in three parts: [Tables](/contract/tables/), [Files](/contract/files/) and [Pipelines](/contract/pipelines/). Each gives the declaration, the guarantees a framework must provide, and tests that show whether it does. In them, *must* is a requirement, and *should* is a strong default that a framework may depart from only for a stated reason.
+
+The declarations follow [Weaver](https://weaverstack.dev/), an open-source implementation, because a specification is easier to argue with when something already meets it. But the contract belongs to no tool.
+
+This is a first draft. Some guarantees will prove too strong, some too weak, and some are missing. The reasoning behind each is in the book, chiefly in [Load mechanics](/docs/efficient-stable-pipeline/load-mechanics/), [Tracking changes](/docs/efficient-stable-pipeline/tracking-changes/) and [Fault tolerance](/docs/quality-reliability/fault-tolerance/). Where a sheet and the book disagree, that is a fault in the sheet, and worth reporting.
