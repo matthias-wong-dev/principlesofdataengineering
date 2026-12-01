@@ -67,18 +67,8 @@
 <div class="pd-chapter-layout pd-essay-next-wrap">
   <section class="pd-essay-next" aria-label="Read next">
     <div class="pd-label">Read next</div>
-    <div class="pd-cards">
-      {%- set series_root = series[0].url if series else current_url %}
-      {%- set cards = [
-        ("/theory/", "Essay", "Towards a theory of data engineering", "An understanding of the field that outlasts its technology."),
-        ("/contract/", "Contract", "The data engineering contract", "What a framework must satisfy to be a data engineering framework, whatever the language or engine."),
-        ("/#book", "Book", "The manual", "A theoretical and practical guide to data engineering, with a focus on quality, resilience and judgement, rather than code and technology."),
-        ("/open-source/", "Open source", "Open-source implementation", "An expectation for data engineering frameworks."),
-      ] %}
-      {%- for href, label, heading, summary in cards if href != current_url and href != series_root %}
-      <a class="pd-card" href="{{ href }}"><span class="pd-label">{{ label }}</span><h3>{{ heading }}</h3><p>{{ summary }}</p></a>
-      {%- endfor %}
-    </div>
+    {%- set skip = [current_url, series[0].url if series else current_url] %}
+    {% include "_essay_cards.html" %}
   </section>
 </div>
 {% endif %}

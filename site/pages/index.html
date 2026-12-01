@@ -56,13 +56,25 @@
     </div>
   </section>
 
-  <section aria-label="Start here" style="padding:24px 0 96px">
-    <div class="pd-cards">
-      <a class="pd-card" href="/manifesto/"><span class="pd-label">01 · Manifesto</span><h3>A manifesto for data engineering</h3><p>A theory is necessary to determine quality. A contract is necessary to work together. The field has neither.</p></a>
-      <a class="pd-card" href="/theory/"><span class="pd-label">02 · Essay</span><h3>Towards a theory of data engineering</h3><p>An understanding of the field that outlasts its technology.</p></a>
-      <a class="pd-card" href="/contract/"><span class="pd-label">03 · Open specification</span><h3>The data engineering contract</h3><p>What a framework must satisfy to be a data engineering framework, whatever the language or engine.</p></a>
-      <a class="pd-card" href="/open-source/"><span class="pd-label">04 · Open source</span><h3>Open-source implementation</h3><p>An expectation for data engineering frameworks.</p></a>
-      <a class="pd-card" href="https://ilovegov.datawithoutguessing.com/"><span class="pd-label">05 · Demonstrated</span><h3>I <span class="pd-heart" aria-hidden="true">♥</span><span class="pd-visually-hidden">love</span> Gov</h3><p>The principles demonstrated on public data: every department in one connected view of government, refreshed every night.</p></a>
+  <section aria-label="Essays" style="padding:24px 0 72px">
+    {% set skip = [] %}{% include "_essay_cards.html" %}
+  </section>
+
+  <section class="pd-band" aria-label="Beyond the book">
+    <div class="pd-label">Beyond the book</div>
+    <div class="pd-band-grid">
+      <div class="pd-band-card">
+        <div class="pd-label">Applied</div>
+        <h3>Microsoft Fabric</h3>
+        <p>The principles are technology-agnostic. The book applies them to Microsoft Fabric, with its core patterns automated in Weaver, an open-source runtime.</p>
+        <a class="pd-button pd-button-solid" href="https://weaverstack.dev/">Explore Weaver →</a>
+      </div>
+      <div class="pd-band-card">
+        <div class="pd-label">Demonstrated</div>
+        <h3>I <span class="pd-heart" aria-hidden="true">♥</span><span class="pd-visually-hidden">love</span> Gov</h3>
+        <p>Australian public data from every department in one connected view of government, refreshed every night. It demonstrates every principle in the book.</p>
+        <a class="pd-button pd-button-solid" href="https://ilovegov.datawithoutguessing.com/">Visit I <span class="pd-heart" aria-hidden="true">♥</span><span class="pd-visually-hidden">love</span> Gov →</a>
+      </div>
     </div>
   </section>
 </div>

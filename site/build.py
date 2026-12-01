@@ -52,6 +52,18 @@ ALERT_RE = re.compile(r"^\[!([A-Za-z]+)\]\s*$")
 ANY_SHORTCODE_RE = re.compile(r"\{\{[<%].*?[%>]\}\}")
 CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
 
+# The essays, as cards on the home page and under each essay ("Read next").
+ESSAY_CARDS = [
+    {"url": "/manifesto/", "label": "01 · Manifesto", "title": "A manifesto for data engineering",
+     "summary": "A theory is necessary to determine quality. A contract is necessary to work together. The field has neither."},
+    {"url": "/theory/", "label": "02 · Essay", "title": "Towards a theory of data engineering",
+     "summary": "An understanding of the field that outlasts its technology."},
+    {"url": "/contract/", "label": "03 · Open specification", "title": "The data engineering contract",
+     "summary": "What a framework must satisfy to be a data engineering framework, whatever the language or engine."},
+    {"url": "/open-source/", "label": "04 · Open source", "title": "Open-source implementation",
+     "summary": "An expectation for data engineering frameworks."},
+]
+
 PAGE_META = {
     "index.html": {
         "title": "Principles of Data Engineering",
@@ -378,6 +390,7 @@ def build(out: Path, base_url: str) -> list[str]:
         {"title": p.title, "url": p.url, "chapters": [chapter_view(c) for c in p.chapters]} for p in parts
     ]
     shared = {
+        "essay_cards": ESSAY_CARDS,
         "book_parts": book_parts,
         "book_chapters": [c for p in book_parts for c in p["chapters"]],
     }

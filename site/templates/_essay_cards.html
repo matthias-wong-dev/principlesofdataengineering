@@ -1,0 +1,6 @@
+{#- The essay cards, shared by the home page and the essays' "Read next". Pass `skip` to leave out the current essay. -#}
+<div class="pd-cards">
+  {%- for c in essay_cards if c.url not in (skip or []) %}
+  <a class="pd-card" href="{{ c.url }}"><span class="pd-label">{{ c.label }}</span><h3>{{ c.title }}</h3><p>{{ c.summary }}</p></a>
+  {%- endfor %}
+</div>
