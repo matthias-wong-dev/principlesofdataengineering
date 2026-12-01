@@ -106,12 +106,12 @@ How the logic reads its bookmark is the framework's choice.
 
 ### Failure
 
-**P6. Outcomes.** Every object in a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, skipped, or pending (not reached). An object pruned from the run ([P7](#failure)) is not run and receives no outcome.
+**P6. Outcomes.** Every object in a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, skipped, or pending (not reached). A load pruned from the run ([P7](#failure)) is not run and receives no outcome. Tests and assumptions are never pruned: they run and record their real outcome.
 
 **P7. Fault tolerance.** A fault is anything that keeps a load from publishing all it staged: an error, a stability breach, or rejected rows or files. For each object:
 
 1. **Thresholds** decide whether the object publishes. A load that breaches its delete or update threshold ([T5](/contract/tables/#check)) must abort, leaving the target unchanged; only a waiver for that run overrides it. A load whose rejects exceed its `Reject percentage threshold` ([T6](/contract/tables/#check), [F5](/contract/files/#check)) must abort, leaving the target unchanged, and the stability waiver does not override it. At or under the reject threshold, the accepted rows or files are published.
-2. **`Fault tolerance`** decides what a failure of the object, an error or an abort from any threshold, does to the rest of the run. Under `continue`, its dependants run on its last published state, and everything else continues. Under `block`, the whole chain beneath it is pruned from the run: those objects are not run and nothing is recorded for them. Independent branches continue. Under `stop`, no new work starts anywhere in the run.
+2. **`Fault tolerance`** decides what a failure of the object, an error or an abort from any threshold, does to the rest of the run. Under `continue`, its dependants run on its last published state, and everything else continues. Under `block`, the loads in the whole chain beneath it are pruned from the run: they are not run and nothing is recorded for them. Independent branches continue. Tests and assumptions are not pruned: they run against the data as it stands, which is their point, and record their real outcome. Under `stop`, no new work starts anywhere in the run, tests and assumptions included.
 
 Objects that ran on the last published state of a failed ancestor, or were pruned beneath it, must be reported as stale, because their ancestor failed.
 
@@ -155,7 +155,8 @@ A conforming framework produces the following results.
 | A producer fails without fault tolerance. | Nothing new starts; its consumers stay pending; every object in the run has an outcome. |
 | A producer that declares `Fault tolerance: continue` fails, in a run without fault tolerance. | The same: nothing new starts. |
 | A producer fails with fault tolerance and no `Fault tolerance` key. | Independent branches complete, and its consumers run on its last published state and are reported as stale. The run reports partial success, not success. |
-| A producer that declares `Fault tolerance: block` fails, with fault tolerance. | Every object beneath it is pruned: not run, no outcome recorded, and reported as stale. Independent branches complete. |
+| A producer that declares `Fault tolerance: block` fails, with fault tolerance. | Every load beneath it is pruned: not run, no outcome recorded, and reported as stale. Tests and assumptions beneath it still run. Independent branches complete. |
+| A test on a table pruned beneath a failed `block` producer, with fault tolerance. | The test runs and records its outcome. |
 | A producer that declares `Fault tolerance: stop` fails, with fault tolerance. | Nothing new starts anywhere in the run. |
 | A delete threshold is breached in a fault-tolerant run. | The load aborts, the target is unchanged, and the abort follows the object's `Fault tolerance`. |
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
