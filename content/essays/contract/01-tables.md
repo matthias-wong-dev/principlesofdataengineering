@@ -48,8 +48,8 @@ Lineage: text
 [ Delete percentage threshold: integer ]
 [ Update percentage threshold: integer ]
 [ Stability row threshold: integer ]
-[ On rejects: { continue | abort } ]
-[ On failure: { continue | block | stop } ]
+[ Reject percentage threshold: integer ]
+[ Fault tolerance: { continue | block | stop } ]
 
 [ Static: { false | true } ]
 [ Prohibit rebuild: { false | true } ]
@@ -182,15 +182,15 @@ Assertions state what must be true of every row. The framework checks them on ev
 
 ### Fault tolerance
 
-Three sets of keys decide what happens when a load goes wrong, and they are read in order. The stability thresholds can abort a load in any run ([T5](#check)). `On rejects` decides whether a load with rejected rows publishes the rest ([T6](#check)). `On failure` decides what any failure of the table, an abort or an error, does to the rest of the run ([P7](/contract/pipelines/#failure)).
+A fault is anything that keeps a load from publishing all it staged: an error, a stability breach, or rejected rows. The thresholds decide whether this table publishes: the delete and update thresholds ([T5](#check)) and the reject threshold ([T6](#check)). `Fault tolerance` decides what a failure of the table does to the rest of the run ([P7](/contract/pipelines/#failure)).
 
 | Key | Default | Meaning |
 |---|---|---|
 | `Delete percentage threshold` | `5` | The largest share of existing rows a single load may delete. `100` disables the check. |
 | `Update percentage threshold` | `20` | The largest share of existing rows a single load may update. `100` disables the check. |
-| `Stability row threshold` | `1000000` | The table size at which the percentage checks begin to apply. |
-| `On rejects` | `continue` | What a load with rejected rows does in a fault-tolerant run. With `continue`, the accepted rows are published. With `abort`, the load aborts and the target is unchanged. Without fault tolerance, any reject aborts the load. Declared `abort` where the table must never be published with rows missing. |
-| `On failure` | From the run | What a failure of this table does to the rest of the run. With `continue`, its dependants run on its last published state, and everything else continues. With `block`, its dependants are blocked, and independent branches continue. With `stop`, no new work starts anywhere in the run. Undeclared, it follows the run: `continue` with fault tolerance, `stop` without. See [Pipelines](/contract/pipelines/#failure). |
+| `Stability row threshold` | `1000000` | The table size at which the delete and update checks begin to apply. |
+| `Reject percentage threshold` | `5` | The largest share of staged rows a single load may reject, as rejected rows over staged rows. Above it, the load aborts and the target is unchanged; at or under it, the accepted rows are published. `0` aborts on any reject. It applies to tables of any size, and the stability waiver does not waive it. Without fault tolerance in the run, any reject aborts the load. Declared `0` where the table must never be published with rows missing. |
+| `Fault tolerance` | From the run | What a failure of this table, an error or an abort from any threshold, does to the rest of the run. With `continue`, its dependants run on its last published state, and everything else continues. With `block`, the whole chain beneath it is pruned from the run, and independent branches continue. With `stop`, no new work starts anywhere in the run. Undeclared, it follows the run: `continue` with fault tolerance, `stop` without. See [Pipelines](/contract/pipelines/#failure). |
 
 ### Lifecycle
 
@@ -274,7 +274,7 @@ A conforming framework provides every guarantee below for every keyed table, in 
 
 The last check is against the final state of the target. A row keeping its own value is not a violation, and neither is a row taking a value another row gives up in the same load. Foreign keys are not checked.
 
-Rejected rows must be kept with the reason for rejection, and must never reach the target. In a fault-tolerant run, `On rejects` decides the load: under `continue`, the accepted rows are published; under `abort`, the load must abort and leave the target unchanged. Without fault tolerance, any rejection must abort the load. Either way, the outcome must record that rows were rejected, and an abort then follows the table's `On failure` (see [Pipelines](/contract/pipelines/#failure)).
+Rejected rows must be kept with the reason for rejection, and must never reach the target. `Reject percentage threshold` decides whether the load aborts: if the rejected rows are more than that share of the staged rows, the load must abort and leave the target unchanged; otherwise the accepted rows are published. Without fault tolerance in the run, any rejection must abort the load. Either way, the outcome must record that rows were rejected, and an abort then follows the table's `Fault tolerance` (see [Pipelines](/contract/pipelines/#failure)).
 
 ### Apply
 
@@ -322,10 +322,12 @@ A conforming framework produces the following results.
 | Remove a row from the return of a table that is not incremental. | One delete, with its delete datetime visible to consumers. |
 | Leave a row out of the return of an incremental table. | The row is unchanged. |
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
-| Return a row with a null `Not null` column, in a fault-tolerant run. | The row is rejected with its reason, and does not appear in the target. The other rows are published. |
+| Stage 20 rows, one with a null `Not null` column, under the default reject threshold, in a fault-tolerant run. | The row is rejected with its reason, and does not appear in the target. The other 19 are published. |
+| Stage 10 rows, one with a null `Not null` column, under the default reject threshold, in a fault-tolerant run. | The load aborts, because 10% exceeds 5%. The target is unchanged, and the rejected row is kept with its reason. |
 | Return a row with a null `Not null` column, in a run without fault tolerance. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
 | Return two rows with the same primary key. | They are rejected. The target never holds two current rows with that key. |
-| Return one row with a null `Not null` column to a table declaring `On rejects: abort`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
+| Return one row with a null `Not null` column to a table declaring `Reject percentage threshold: 0`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
+| Waive the stability thresholds for a run in which a load rejects more than its reject threshold. | The load still aborts. |
 | Return two rows that swap their values in a unique key. | Both are applied. No uniqueness violation. |
 | Update a row with `Identity` and `History: discard` or `archive`. | Its identity is unchanged. |
 | Update a row with `Identity` and `History: retain`. | The new version has a new identity; the earlier version keeps its own. Both carry the same primary key. |

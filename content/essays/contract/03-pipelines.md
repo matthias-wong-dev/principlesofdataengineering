@@ -19,7 +19,7 @@ A pipeline has no header of its own. Three keys in each object's header belong t
     - qualified_name
     [ ...n ] } ]
 [ Static: { false | true } ]
-[ On failure: { continue | block | stop } ]
+[ Fault tolerance: { continue | block | stop } ]
 ```
 
 The conventions are those of the [Tables](/contract/tables/#syntax) syntax.
@@ -45,14 +45,14 @@ Dependencies:
 |---|---|---|
 | `Dependencies` | Inferred | The objects this object reads. A declared list replaces inference. `Dependencies: []` declares that there are none. |
 | `Static` | `false` | Whether the object loads only once. After a clean load, ordinary runs skip it. |
-| `On failure` | From the run | What a failure of this object does to the rest of the run: `continue`, `block` or `stop` ([P7](#failure)). |
+| `Fault tolerance` | From the run | What a failure of this object does to the rest of the run: `continue`, `block` or `stop` ([P7](#failure)). |
 
 ## Run options
 
 | Option | Meaning |
 |---|---|
 | Selection | The objects to run, optionally with their ancestors or descendants. |
-| Fault tolerant | Whether a load may publish around its rejects, and what an undeclared `On failure` means. It can make a run stricter than a declaration, never looser ([P8](#failure)). |
+| Fault tolerant | Whether a load may publish around rejects within its reject threshold, and what an undeclared `Fault tolerance` key means. It can make a run stricter than a declaration, never looser ([P8](#failure)). |
 | Reload | Rebuild the selected tables from nothing. |
 | Waive stability thresholds | Allow an intended large change, for this run only. |
 
@@ -106,15 +106,16 @@ How the logic reads its bookmark is the framework's choice.
 
 ### Failure
 
-**P6. Outcomes.** Every object planned for a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, blocked (an upstream object did not succeed), skipped, or pending (not reached).
+**P6. Outcomes.** Every object in a run must receive a recorded outcome: succeeded, succeeded with rejects, failed, aborted, skipped, or pending (not reached). An object pruned from the run ([P7](#failure)) is not run and receives no outcome.
 
-**P7. Fault tolerance.** For each object, the framework must read three sets of keys, in order:
+**P7. Fault tolerance.** A fault is anything that keeps a load from publishing all it staged: an error, a stability breach, or rejected rows or files. For each object:
 
-1. **Stability.** A load that breaches a stability threshold ([T5](/contract/tables/#check)) must abort, leaving the target unchanged, in any run. Only a waiver for that run overrides it.
-2. **Rejects.** In a fault-tolerant run, a load with rejects follows `On rejects`: under `continue`, it publishes its accepted rows or files; under `abort`, it aborts, leaving the target unchanged. Without fault tolerance, any reject aborts the load.
-3. **Failure.** Any failure of the object, whether an abort from the first two sets or an error, follows its `On failure`. Under `continue`, its dependants run on its last published state, and are recorded as having run on stale input; everything else continues. Under `block`, its dependants are blocked, and independent branches continue. Under `stop`, no new work starts anywhere in the run.
+1. **Thresholds** decide whether the object publishes. A load that breaches its delete or update threshold ([T5](/contract/tables/#check)) must abort, leaving the target unchanged; only a waiver for that run overrides it. A load whose rejects exceed its `Reject percentage threshold` ([T6](/contract/tables/#check), [F5](/contract/files/#check)) must abort, leaving the target unchanged, and the stability waiver does not override it. At or under the reject threshold, the accepted rows or files are published.
+2. **`Fault tolerance`** decides what a failure of the object, an error or an abort from any threshold, does to the rest of the run. Under `continue`, its dependants run on its last published state, and everything else continues. Under `block`, the whole chain beneath it is pruned from the run: those objects are not run and nothing is recorded for them. Independent branches continue. Under `stop`, no new work starts anywhere in the run.
 
-**P8. Precedence.** Where `On failure` is undeclared, it follows the run: `continue` in a fault-tolerant run, `stop` otherwise. The run option can make a run stricter than a declaration, never looser: without fault tolerance, every failure stops the run, whatever the object declares; with it, a declared `block` or `stop` still holds. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
+Objects that ran on the last published state of a failed ancestor, or were pruned beneath it, must be reported as stale, because their ancestor failed.
+
+**P8. Precedence.** Where `Fault tolerance` is undeclared, it follows the run: `continue` in a fault-tolerant run, `stop` otherwise. The run option can make a run stricter than a declaration, never looser. Without fault tolerance in the run, any reject aborts the load and every failure stops the run, whatever the object declares; with it, a declared `block` or `stop` still holds. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
 
 **P9. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
 
@@ -133,7 +134,7 @@ How the logic reads its bookmark is the framework's choice.
 
 **P13. Bookmark timing.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
 
-**P14. Bookmark advance.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted, blocked or skipped load, or on one that published with rejects. The next load then asks again for the same window.
+**P14. Bookmark advance.** The bookmark must advance only when a load completes cleanly, including a load that found nothing. It must not advance on a failed, aborted or skipped load, on one that published with rejects, or for an object pruned from the run. The next load then asks again for the same window.
 
 **P15. Initial bookmark.** Before an object's first clean load, its bookmark must hold a fixed lower bound, such as `1900-01-01`, so that the first load reads all available history.
 
@@ -151,12 +152,12 @@ A conforming framework produces the following results.
 | A load finds nothing to do. | It succeeds, and its bookmark advances. |
 | A source row changes while its consumer is loading. | The next load reads it, and applies it exactly once. |
 | Two tables read the same source; only one is loaded. | Only that table's bookmark moves. |
-| A producer fails without fault tolerance. | Its consumers are blocked; nothing new starts; every planned object has an outcome. |
-| A producer that declares `On failure: continue` fails, in a run without fault tolerance. | The same: nothing new starts. |
-| A producer fails with fault tolerance and no `On failure`. | Independent branches complete, and its consumers run on its last published state and are recorded as having run on stale input. The run reports partial success, not success. |
-| A producer that declares `On failure: block` fails, with fault tolerance. | Its consumers are blocked. Independent branches complete. |
-| A producer that declares `On failure: stop` fails, with fault tolerance. | Nothing new starts anywhere in the run. |
-| A stability threshold is breached in a fault-tolerant run. | The load aborts, the target is unchanged, and the abort follows the object's `On failure`. |
+| A producer fails without fault tolerance. | Nothing new starts; its consumers stay pending; every object in the run has an outcome. |
+| A producer that declares `Fault tolerance: continue` fails, in a run without fault tolerance. | The same: nothing new starts. |
+| A producer fails with fault tolerance and no `Fault tolerance` key. | Independent branches complete, and its consumers run on its last published state and are reported as stale. The run reports partial success, not success. |
+| A producer that declares `Fault tolerance: block` fails, with fault tolerance. | Every object beneath it is pruned: not run, no outcome recorded, and reported as stale. Independent branches complete. |
+| A producer that declares `Fault tolerance: stop` fails, with fault tolerance. | Nothing new starts anywhere in the run. |
+| A delete threshold is breached in a fault-tolerant run. | The load aborts, the target is unchanged, and the abort follows the object's `Fault tolerance`. |
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
 | The authored logic, in each supported language, asks for its bookmark. | It receives the same value. |
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
