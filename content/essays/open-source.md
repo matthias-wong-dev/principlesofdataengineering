@@ -26,17 +26,9 @@ dbt has been tremendously influential. It brought software engineering disciplin
 
 But measured against the contract, there are a few areas where it falls short.
 
-### The engineering depends on how the table is loaded
-
-We have learned, the hard way, that every table needs the same guarantees. In dbt, the engineering a table receives depends on how it is materialised.
-
-A table model is rebuilt on every run, with no record of when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model, and rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
-
-These gaps can be patched with macros and custom strategies, and no doubt some power users have done so. But that is not the same as saying, "This is my primary key. I expect the framework to keep my table safe against known engineering failures."
-
 ### Constrained to SQL
 
-This should be the most obvious gap. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not at all on Fabric.
+The most obvious gap is language. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not at all on Fabric.
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
@@ -45,6 +37,14 @@ Where a pipeline begins is where the guarantees matter most. Data acquired from 
 Data engineering is also broader than tables. Acquired files need the same guarantees: what arrived, when, and what changed.
 
 So a typical project ends up in pieces: Python notebooks for ingestion, a Spark SQL project for Silver, a SQL project for Gold. Each has its own standard, and the boundaries between them rarely join up. Yet it is one pipeline, with changes propagating through it. A table is a table, whichever language filled it, and it deserves the same guarantees.
+
+### The engineering depends on how the table is loaded
+
+We have learned, the hard way, that every table needs the same guarantees. In dbt, the engineering a table receives depends on how it is materialised.
+
+A table model is rebuilt on every run, with no record of when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model, and rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
+
+These gaps can be patched with macros and custom strategies, and no doubt some power users have done so. But that is not the same as saying, "This is my primary key. I expect the framework to keep my table safe against known engineering failures."
 
 ### A partial treatment of incremental loads
 
