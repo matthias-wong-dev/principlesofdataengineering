@@ -52,15 +52,15 @@ These gaps can be patched with macros and custom strategies, and no doubt some p
 
 ### Fault tolerance
 
-dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop the models downstream from running, and it can store the failing rows for inspection, but it cannot set them aside and let the rest of the load through.
+dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop the models downstream from running, and it can store the failing rows for inspection. But anything that reads the table directly, such as a report, already sees the duplicate, and it stays there until someone fixes it.
 
-So a pipeline faces a poor choice. Either one stray row stops the load, and the business goes without its data, or the test is relaxed to a warning, and the duplicate flows on downstream.
+Faced with a violation, a data engineer needs one of two outcomes: reject the offending rows and let the rest through, or abort the load and leave the table as it was. dbt's tests offer neither. Whatever the test's severity, the error is already in the table. Failing the test stops the models downstream, and the business goes without its data. Relaxing it to a warning lets the duplicate flow on.
 
-Declared constraints do not close the gap. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement, not the offending row.
+Declared constraints do not close the gap. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement. That is an abort, but there is still no way to reject the offending row.
 
 Fault tolerance is an engineering principle, and where it takes second place, a large pipeline will inevitably run into operational problems.
 
-The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), that should be the default, not something each engineer builds.
+The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue; or, where the engineer declares it, abort and leave the table untouched. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), both should come built in, with rejection as the default, not something each engineer builds.
 
 ### A partial treatment of incremental loads
 
