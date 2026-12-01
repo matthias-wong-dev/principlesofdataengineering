@@ -21,6 +21,7 @@ Lineage: text
 File key: { pattern |
     - pattern
     [ ...n ] }
+[ On violation: { reject | abort } ]
 [ Incremental: { true | false } ]
 
 [ Dependencies: { [] |
@@ -57,6 +58,7 @@ Defaults apply when a key is omitted.
 | `Lineage` | Yes | | Where the files come from, traced back until it can be followed outside the warehouse. |
 | `Notes` | No | | Free text. |
 | `File key` | Yes | | One glob pattern, or a list of them, relative to the folder. Together they define which files the framework manages. Patterns may not be absolute or climb out of the folder. |
+| `On violation` | No | `reject` | What a load does when staged files are rejected. With `reject`, the run's fault tolerance decides whether the accepted files are published. With `abort`, the load aborts and the destination is unchanged. |
 | `Incremental` | No | `true` | Whether the logic stages only new and changed files (`true`) or a complete snapshot of the managed set (`false`). |
 | `Dependencies` | No | Inferred | The objects this folder reads. Inferred from the logic; when declared, the list replaces inference. See [Pipelines](/contract/pipelines/#dependencies). |
 | `Static` | No | `false` | Whether the folder loads only once. After a clean load, ordinary runs skip it. |
@@ -95,7 +97,7 @@ Files to delete are named by exact relative path. Each must match the `File key`
 
 **F4. Deletes.** For a snapshot folder, managed files absent from staging are deletes. For an incremental folder, only the files explicitly named for deletion are deletes.
 
-**F5. Rejection.** Rejected files must be kept apart from the destination, with the reason for rejection, and must never be published. Whether a rejection fails the load or lets the accepted files proceed is the pipeline's fault-tolerance policy.
+**F5. Rejection.** Rejected files must be kept apart from the destination, with the reason for rejection, and must never be published. Under `On violation: reject`, whether a rejection fails the load or lets the accepted files proceed is the pipeline's fault-tolerance policy. Under `On violation: abort`, any rejection must abort the load and leave the destination unchanged, even in a fault-tolerant run.
 
 ### Apply and record
 

@@ -56,7 +56,7 @@ With a contract, a data engineer can join any team and expect them to be there. 
 
 Every pipeline eventually meets a row that duplicates a primary key. In almost every case, stopping ten thousand rows because of one violation is a bad idea: the business does not get its data because of one stray row. Most often, the right thing to do is to reject the violation, keep it for attention, and let the rest continue.
 
-That is not right in every case, but it is in many, and a data engineer should not need to hand-roll that default for every engine they touch.
+That is not right in every case. A table that must balance, such as a ledger, should never be published with a row missing, and its engineer declares that a violation aborts the load instead. But rejection is right in many cases, and a data engineer should not need to hand-roll it for every engine they touch.
 
 ### Loading incrementally
 

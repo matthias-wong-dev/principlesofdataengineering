@@ -108,7 +108,7 @@ How the logic reads its bookmark is the framework's choice.
 
 **P7. Fail fast.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
 
-**P8. Fault tolerance.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
+**P8. Fault tolerance.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones, unless it declares `On violation: abort`. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
 
 **P9. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
 

@@ -32,6 +32,7 @@ Lineage: text
 [ Not null:
     - column_name
     [ ...n ] ]
+[ On violation: { reject | abort } ]
 [ Identity: column_name ]
 [ Foreign keys:
     - column_list: qualified_name[column_list]
@@ -152,6 +153,10 @@ Assertions state what must be true of every row. The framework checks them on ev
 | `Unique keys` | Uniqueness | Further column sets that must each be unique among current rows. None may repeat the primary key. |
 | `Not null` | Existence | Columns that must have a value. Primary-key columns are already not null and are not repeated here. |
 
+| Key | Default | Meaning |
+|---|---|---|
+| `On violation` | `reject` | What a load does when rows break the assertions. With `reject`, the rows are rejected and the run's fault tolerance decides whether the rest are applied. With `abort`, the load aborts and the target is unchanged, whatever the run's fault tolerance. Declared where the table must never be published with rows missing. |
+
 ### Identity
 
 | Key | Default | Meaning |
@@ -268,7 +273,7 @@ A conforming framework provides every guarantee below for every keyed table, in 
 
 The last check is against the final state of the target. A row keeping its own value is not a violation, and neither is a row taking a value another row gives up in the same load. Foreign keys are not checked.
 
-Rejected rows must be kept with the reason for rejection, and must never reach the target. Whether a rejection fails the load or lets the safe rows proceed is the pipeline's fault-tolerance policy (see [Pipelines](/contract/pipelines/)). Either way, the outcome must record that rows were rejected.
+Rejected rows must be kept with the reason for rejection, and must never reach the target. Under `On violation: reject`, whether a rejection fails the load or lets the safe rows proceed is the pipeline's fault-tolerance policy (see [Pipelines](/contract/pipelines/)). Under `On violation: abort`, any rejection must abort the load and leave the target unchanged, even in a fault-tolerant run. Either way, the outcome must record that rows were rejected.
 
 ### Apply
 
@@ -318,6 +323,7 @@ A conforming framework produces the following results.
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
 | Return a row with a null `Not null` column. | The row is rejected with its reason, and does not appear in the target. |
 | Return two rows with the same primary key. | They are rejected. The target never holds two current rows with that key. |
+| Return one row with a null `Not null` column to a table declaring `On violation: abort`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
 | Return two rows that swap their values in a unique key. | Both are applied. No uniqueness violation. |
 | Update a row with `Identity` and `History: discard` or `archive`. | Its identity is unchanged. |
 | Update a row with `Identity` and `History: retain`. | The new version has a new identity; the earlier version keeps its own. Both carry the same primary key. |
