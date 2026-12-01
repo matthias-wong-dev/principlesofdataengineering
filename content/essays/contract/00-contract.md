@@ -14,6 +14,8 @@ Our field lacks a contract.
 
 A data engineering contract is an agreement on the mechanics of a data engineering pipeline that no one should have to reinvent: staging, merging, rejecting bad rows, keeping history, recording changes, ordering dependencies, resuming after a failure. Like the standards of electrical engineering, these are safety practices, learned the hard way, and they should be expected on any platform.
 
+Platform vendors should provide them, or frameworks can supply them for a platform. What a data engineer should never have to do is reinvent the machinery of record-keeping just to load a spreadsheet.
+
 We should be clear about what exists today.
 
 There are tools, and many of them do a great deal. dbt brings incremental models, snapshots and tests. Modern engines offer `MERGE`, change feeds and time travel. Orchestrators order dependencies and retry failures. But what a tool provides is what its vendor chose to expose, and it changes with the tool. Move from one to another, and the engineer must find out again what is given and what must be built.
