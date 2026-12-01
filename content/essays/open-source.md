@@ -24,11 +24,15 @@ Partly. And this is why specifying a contract is helpful.
 
 dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
 
-But there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
+dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. It is a different division of responsibility, not a missing list of features.
+
+dbt does have a feature called model contracts. A model contract fixes a model's columns and types, and, where the platform supports them, its constraints. It is a promise about the shape of the result. The contract here is about what the framework does to keep that result safe.
+
+And there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
 
 ### Beyond SQL
 
-The most obvious gap is language. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not in Microsoft's adapters for Fabric.
+The most obvious gap is language. dbt is primarily a SQL transformation framework. Python models are supported on selected platforms, but not in Microsoft's adapters for Fabric.
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
@@ -44,7 +48,7 @@ So a typical project ends up in pieces: Python notebooks for ingestion, a Spark 
 
 In dbt, the engineering a table receives depends on how it is materialised.
 
-A table model is rebuilt on every run, with no record of when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model, and rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
+A table model is rebuilt on every run. It does not, by itself, preserve when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model. And a `unique_key` tells dbt how to match incoming rows to existing ones. It does not make them unique. Rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
 
 These gaps can be patched with macros and custom strategies, and no doubt some power users have done so. But that is not the same as saying, "This is my primary key. I expect the framework to keep my table safe against known engineering failures."
 
@@ -54,7 +58,7 @@ dbt tests run after a model is built. When a uniqueness test fails, the duplicat
 
 So a pipeline faces a poor choice. Either one stray row stops the load, and the business goes without its data, or the test is relaxed to a warning, and the duplicate flows on downstream.
 
-Declared constraints do not close the gap. On most platforms, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, it fails the whole statement, not the offending row.
+Declared constraints do not close the gap. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement, not the offending row.
 
 Fault tolerance is an engineering principle, and where it takes second place, a large pipeline will inevitably run into operational problems.
 
@@ -66,7 +70,9 @@ Pipeline state is not available as data, and in particular, there is no bookmark
 
 Even a "row update datetime" injected into the target does not solve it. If it is included when rows are compared, every row appears to change. And even if it is applied correctly, it cannot account for a load that only deleted data, made no changes, or loaded only partially.
 
-These sound like edge cases, but they are not. They are engineering realities that every pipeline eventually meets. dbt's newer microbatch strategy processes recent windows by event time, but each run recomputes its window from the current time; it does not resume from a recorded point. It is still a proxy.
+These sound like edge cases, but they are not. They are engineering realities that every pipeline eventually meets.
+
+dbt's newer microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry the batches that fail. But a window answers a different question. It asks which range of time to process. A bookmark records where the table last began reading on a successful load. Microbatch works out its windows from the current time, not from a recorded point, so it is still a proxy.
 
 The outcome is that a data engineer either accepts a fragile incremental load, or invents machinery around it to compensate.
 

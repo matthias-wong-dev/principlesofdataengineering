@@ -20,7 +20,7 @@ We should be clear about what exists today.
 
 There are tools, and many of them do a great deal. dbt brings incremental models, snapshots and tests. Modern engines offer `MERGE`, change feeds and time travel. Orchestrators order dependencies and retry failures. But what a tool provides is what its vendor chose to expose, and it changes with the tool. Move from one to another, and the engineer must find out again what is given and what must be built.
 
-There are data contracts: a growing practice of agreeing schemas and expectations between the producers and consumers of data. They describe the data, rather than what a framework must do with it.
+There are data contracts: a growing practice of agreeing schemas and expectations between the producers and consumers of data. dbt's model contracts do something similar for a single model, fixing its columns, types and constraints. Both describe the data, rather than what a framework must do with it.
 
 And there is Kimball's account of the subsystems every warehouse needs: change data capture, surrogate keys, slowly changing dimensions, error handling, auditing, dependency management. It is the nearest thing we have to a contract, and anyone who knows it will recognise much of what follows. But it is a list of things for each team to build, not a set of guarantees a framework owes.
 
