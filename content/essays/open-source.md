@@ -24,11 +24,11 @@ Partly. And this is why specifying a contract is helpful.
 
 dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
 
-But measured against the contract, there are a few areas where it falls short.
+But there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
 
-### Constrained to SQL
+### Beyond SQL
 
-The most obvious gap is language. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not at all on Fabric.
+The most obvious gap is language. dbt is a SQL framework. Python models exist on some platforms, with narrower support, and not in Microsoft's adapters for Fabric.
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
@@ -68,7 +68,7 @@ Even a "row update datetime" injected into the target does not solve it. If it i
 
 These sound like edge cases, but they are not. They are engineering realities that every pipeline eventually meets. dbt's newer microbatch strategy processes recent windows by event time, but each run recomputes its window from the current time; it does not resume from a recorded point. It is still a proxy.
 
-The outcome is that a data engineer either accepts a compromised incremental load, or invents machinery around it to compensate.
+The outcome is that a data engineer either accepts a fragile incremental load, or invents machinery around it to compensate.
 
 Yet the answer is simple: keep a record of when each table last began reading its sources on a successful load, and start the next incremental batch from there.
 
