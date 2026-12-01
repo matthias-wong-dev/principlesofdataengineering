@@ -51,3 +51,11 @@ These sound like edge cases, but they are not. They are engineering realities th
 The outcome is that a data engineer either accepts a compromised incremental load, or invents machinery around it to compensate.
 
 Yet the answer is simple: keep a record of when each table last began reading its sources on a successful load, and start the next incremental batch from there.
+
+## Towards new standards
+
+This is not to downplay the importance of dbt, or its significance for our industry. It has been transformative, and that should be recognised.
+
+But it is a statement of where data engineering, and the tools we have today, still have gaps, and of the direction we need to take to close them.
+
+Whether that comes in the next version of dbt or in a new framework, closing these gaps will let data engineers worry less about machinery, and more about the business logic that rightly defines our craft.
