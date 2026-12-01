@@ -108,7 +108,7 @@ How the logic reads its bookmark is the framework's choice.
 
 **P7. Fail fast.** Without fault tolerance, the first failure must stop new work from starting. Its dependants are blocked.
 
-**P8. Fault tolerance.** With fault tolerance, independent branches must continue, and an object with rejected rows may publish its accepted ones, unless it declares `On violation: abort`. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
+**P8. Fault tolerance.** With fault tolerance, a failure must not stop other work. Every object that can still run must run, including the dependants of a failed object, which read its last published state. An object with rejected rows may publish its accepted ones, unless it declares `On violation: abort`. A failure must never be reported as a success, and a run with any failure must not report itself as succeeded.
 
 **P9. Rerun.** Rerunning from the current state must be a sufficient remedy for a failed run. The framework should be able to select only the objects that are not current.
 
@@ -146,7 +146,7 @@ A conforming framework produces the following results.
 | A source row changes while its consumer is loading. | The next load reads it, and applies it exactly once. |
 | Two tables read the same source; only one is loaded. | Only that table's bookmark moves. |
 | A producer fails without fault tolerance. | Its consumers are blocked; nothing new starts; every planned object has an outcome. |
-| A producer fails with fault tolerance. | Independent branches complete. The run reports partial success, not success. |
+| A producer fails with fault tolerance. | Independent branches complete, and its consumers run on its last published state. The run reports partial success, not success. |
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
 | The authored logic, in each supported language, asks for its bookmark. | It receives the same value. |
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
