@@ -68,15 +68,16 @@ Every engineer needs this built in, not derived again from first principles. Wit
 
 ### Defining tests and assumptions
 
-Automated testing is an essential part of any serious engineering framework, and many data engineering frameworks already provide parts of it. Given its importance, it should be clearly defined, so that we can say what we expect of it, just as we do of loading.
+Automated testing is an essential part of any serious engineering framework, and many data engineering frameworks already provide parts of it. Given its importance, we should be clear about what we expect of it.
 
-There are two kinds of check, and they are often mixed: tests and assumptions.
+Checks in data engineering answer two fundamentally different questions, and they are often mixed together:
 
-A test checks the logic we wrote. It calculates the same result in two independent ways, an expected and an actual, and passes when they agree. A test can declare a primary key, so that when the two sides disagree, each difference is attributed to the entity it belongs to: this depot's count, that month's total. A failing test means the engineering is wrong.
+- Did we build it right? That is a test.
+- Is the world still what we built it for? That is an assumption.
 
-An assumption checks the world the logic depends on. It states something we believe about the data, and returns the rows that contradict it: a code with no mapping, a source that has stopped updating, a value no one anticipated. It passes when it returns nothing. An assumption that returns rows means the world has moved, and someone needs to look.
+A failing test means our logic is wrong, and the engineer fixes the code. A failing assumption means the data has changed under the logic, and someone has to look at the data, often with the business. The code may be fine.
 
-On the surface they can appear similar, and in principle one can be restated as the other: an assumption is a test whose expected result is empty. But they answer different questions and call for different responses, so a framework should declare, record and report them as different things.
+A test calculates the same result in two independent ways and expects them to agree; a declared primary key traces each disagreement to the entity it belongs to. An assumption returns the rows that contradict something we believe about the data. Either could be written as the other, but that would hide who needs to act. A framework should declare, record and report them as different things.
 
 ## An open specification
 
