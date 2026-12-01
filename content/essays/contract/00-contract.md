@@ -30,7 +30,7 @@ A production table needs the same things whether Python, Spark SQL or T-SQL popu
 
 Yet in practice the standard changes when the language does. The table loaded by a SQL framework gets staged merges and tests. The table beside it, loaded by a Python notebook, gets whatever its author had time to write.
 
-Yet the table's consumers neither know nor care which language filled it. To them, a table is a table.
+But the table's consumers neither know nor care which language filled it. To them, a table is a table.
 
 ### Every platform is a discovery exercise
 
