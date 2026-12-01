@@ -6,7 +6,7 @@ A small standalone static-site builder, published by GitHub Pages:
     python site/build.py --out public --check  # also checks every internal link
 
 - ``site/pages/*.html`` are hand-authored Jinja pages (``index.html`` is ``/``,
-  ``book.html`` is ``/book/``). Without ``index.html``, ``content/_index.md`` is ``/``.
+  the book's landing is part of ``/``). Without ``index.html``, ``content/_index.md`` is ``/``.
 - Every chapter under ``content/docs`` (the same Markdown ``book/book.py`` reads
   for the PDF and EPUB) is rendered with ``templates/chapter.html`` at the
   ``url:`` in its front matter, so existing ``/docs/...`` links keep working.
@@ -60,10 +60,6 @@ PAGE_META = {
     "search.html": {
         "title": "Search • Principles of Data Engineering",
         "description": "Search Principles of Data Engineering.",
-    },
-    "book.html": {
-        "title": "The book • Principles of Data Engineering",
-        "description": "A guide to building data representations that make business reality visible.",
     },
 }
 
@@ -397,6 +393,9 @@ def build(out: Path, base_url: str) -> list[str]:
         html = env.get_template(source.name).render(**page_context(url, meta["title"], meta["description"], current_url=url))
         write_page(out, url, html)
         urls.append(url)
+
+    # The book's landing page is now part of the home page.
+    write_page(out, "/book/", REDIRECT_PAGE.format(title="Principles of Data Engineering", target="/#book", canonical=f"{base_url}/"))
 
     # The landing page: content/_index.md, unless site/pages/index.html takes "/".
     if "/" not in urls and LANDING_SOURCE.exists():

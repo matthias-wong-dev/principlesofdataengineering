@@ -84,7 +84,7 @@ But a theory does not earn its place by being elegant. It has to prove itself by
 
 ## Testing the theory
 
-[*Principles of Data Engineering*](/book/) lays out the theory from its first definition to its practices. Here are three examples drawn from the book. The first is about modelling: establishing a correspondence with reality. The second is about pipelines: sustaining it. The third is about aim: why we are doing this in the first place.
+[*Principles of Data Engineering*](/#book) lays out the theory from its first definition to its practices. Here are three examples drawn from the book. The first is about modelling: establishing a correspondence with reality. The second is about pipelines: sustaining it. The third is about aim: why we are doing this in the first place.
 
 ### Modelling: counting inspections
 

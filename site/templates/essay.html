@@ -72,7 +72,7 @@
       {%- set cards = [
         ("/theory/", "Essay", "Towards a theory of data engineering", "An understanding of the field that outlasts its technology."),
         ("/contract/", "Contract", "The data engineering contract", "What a framework must satisfy to be a data engineering framework, whatever the language or engine."),
-        ("/book/", "Book", "The manual", "A theoretical and practical guide to data engineering, with a focus on quality, resilience and judgement, rather than code and technology."),
+        ("/#book", "Book", "The manual", "A theoretical and practical guide to data engineering, with a focus on quality, resilience and judgement, rather than code and technology."),
         ("/open-source/", "Open source", "Open-source implementation", "An expectation for data engineering frameworks."),
       ] %}
       {%- for href, label, heading, summary in cards if href != current_url and href != series_root %}

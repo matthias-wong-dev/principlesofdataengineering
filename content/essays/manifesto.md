@@ -64,4 +64,4 @@ It may take new terminology, or old terminology seen differently. New terms let 
 
 I believe a theory and a contract are what will take our discipline forward. This is a first attempt, and it will be wrong in places. But I believe it is a solid foundation to argue from.
 
-This is what I have attempted to articulate through [*Principles of Data Engineering*](/book/).
+This is what I have attempted to articulate through [*Principles of Data Engineering*](/#book).
