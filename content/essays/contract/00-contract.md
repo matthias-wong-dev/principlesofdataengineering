@@ -42,7 +42,7 @@ We have no way to look at a framework and say: this is what we expect, and if it
 
 A contract divides the work between the engineer and the framework.
 
-The engineer **declares** what only the engineer can know: what the table represents, where it comes from, what makes a row unique, which values must exist, and whether a row that stops arriving should be deleted. The engineer should not have to describe the plumbing.
+The engineer **declares** the table: what it represents, its keys, the columns that must have a value, whether it loads incrementally, and whether it keeps history. The engineer does not describe the plumbing.
 
 The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps the bookmark. The engineer writes the logic that produces the rows.
 
