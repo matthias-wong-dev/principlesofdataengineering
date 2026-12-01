@@ -10,7 +10,11 @@ description: What a framework must satisfy to be a data engineering framework, w
 
 ## We lack a contract
 
-Our field lacks a contract. Again, we should be clear about what this means.
+Our field lacks a contract.
+
+A data engineering contract is an agreement on the mechanics of a data engineering pipeline that no one should have to reinvent: staging, merging, rejecting bad rows, keeping history, recording changes, ordering dependencies, resuming after a failure. Like the standards of electrical engineering, these are safety practices, learned the hard way, and they should be expected on any platform.
+
+We should be clear about what exists today.
 
 There are tools, and many of them do a great deal. dbt brings incremental models, snapshots and tests. Modern engines offer `MERGE`, change feeds and time travel. Orchestrators order dependencies and retry failures. But what a tool provides is what its vendor chose to expose, and it changes with the tool. Move from one to another, and the engineer must find out again what is given and what must be built.
 
@@ -36,7 +40,7 @@ But the table's consumers neither know nor care which language filled it. To the
 
 Without a contract, joining a team or a platform begins with discovery. What does this framework do when a key is duplicated? Does it keep history? What happens when a load fails halfway? Each answer has to be found, often the hard way, and what is missing has to be built.
 
-We have no way to look at a framework and say: this is what we expect, and if it is not first class, these are the problems we will run into.
+We have no way to look at a framework and say: this is what we expect, and if it is not built in, these are the problems we will run into.
 
 ## What does a contract look like?
 
@@ -44,7 +48,7 @@ A contract divides the work between the engineer and the framework.
 
 The engineer **declares** the table: what it represents, its keys, the columns that must have a value, whether it loads incrementally, and whether it keeps history. The engineer does not describe the plumbing.
 
-The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps the bookmark. The engineer writes the logic that produces the rows.
+The framework **guarantees** what follows from the declaration. Given a primary key, it stages, compares, rejects, applies, keeps history, records change datetimes, orders the load and keeps a resume point. The engineer writes the logic that produces the rows.
 
 > Declare the keys, and the plumbing should come for free, in any language.
 
@@ -52,7 +56,7 @@ The engineer should be able to swap the engine, from T-SQL to Python, and the sa
 
 The contract does not say how a guarantee is met. It names no engine, storage format or language. A framework may meet it however it likes. But a framework that leaves a guarantee to each engineer has left part of the work undone.
 
-## Testing the contract
+## What a contract solves
 
 A contract solves many common problems, and allows engineers to work together. Here are some examples.
 
@@ -62,7 +66,7 @@ A batch load that controls its changes follows a known pattern. Stage the incomi
 
 These have been the basics of data engineering since the first data warehouses. We know that pipelines work up to a point without them, and then start paying the price, usually sooner rather than later.
 
-With a contract, a data engineer can join any team and expect them to be there. Or, where they are not first class, know exactly which problems they are going to run into.
+With a contract, a data engineer can join any team and expect them to be there. Or, where they are not built in, know exactly which problems they are going to run into.
 
 ### Rejecting a stray row
 
