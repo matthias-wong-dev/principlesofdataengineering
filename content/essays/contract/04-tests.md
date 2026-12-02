@@ -113,7 +113,7 @@ A conforming framework provides every guarantee below, in every language it supp
 
 **V9. Currency.** A passed result must be reported as stale once an object the check reads has been loaded or rebuilt since. A rebuilt check is pending until it runs again.
 
-**V10. Independence.** A failed or invalid check must not prevent other checks from running.
+**V10. Independence.** A failed or invalid check must not prevent other checks from running. Nor must a failed or pruned load: a check runs against the data as it stands. Only a run that stops ([P7](/contract/pipelines/#failure)) halts checks.
 
 ## Conformance tests
 
