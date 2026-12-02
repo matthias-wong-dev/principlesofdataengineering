@@ -5,7 +5,7 @@ url: /contract/
 weight: 0
 label: Contract · Open specification
 lede: What a framework must satisfy to be a data engineering framework, whatever the language or engine.
-description: What a framework must satisfy to be a data engineering framework, whatever the language or engine. An opening essay and three sheets, for tables, files and pipelines.
+description: What a framework must satisfy to be a data engineering framework, whatever the language or engine. An opening essay and four sheets, for tables, files, pipelines, and tests and assumptions.
 ---
 
 ## We lack a contract

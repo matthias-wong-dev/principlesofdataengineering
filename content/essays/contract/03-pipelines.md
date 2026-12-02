@@ -60,11 +60,11 @@ Dependencies:
 
 An object depends on every object it reads. The dependencies form a graph, and the graph determines the order of every run: producers before consumers.
 
-Dependencies are normally inferred from the logic: a SQL query names its relations, and a Python program imports the objects it uses. Inference keeps the graph in step with the code. They are declared where inference is wrong or impossible, such as dynamic SQL, a read through a helper library, or a reference the framework cannot see.
+Dependencies are normally inferred from the logic: a SQL query names its relations, and a Python program imports the objects it uses. Inference keeps the graph in step with the code. Where a framework cannot inspect a language, its objects declare their dependencies instead. They are declared where inference is wrong or impossible, such as dynamic SQL, a read through a helper library, or a reference the framework cannot see.
 
 | Declaration | Dependencies |
 |---|---|
-| `Dependencies` omitted | Inferred from the logic. |
+| `Dependencies` omitted | Inferred from the logic, where the framework can inspect the language. Otherwise an error. |
 | `Dependencies: [A, B]` | Exactly `A` and `B`. The list replaces inference; it does not add to it. |
 | `Dependencies: []` | None, even if the logic appears to read other objects. |
 
@@ -92,13 +92,13 @@ How the logic reads its bookmark is the framework's choice.
 
 ### Order
 
-**P1. Inference.** Where `Dependencies` is absent, the framework must infer dependencies from the logic, in every language it supports, and must record what it inferred.
+**P1. Inference.** Where `Dependencies` is absent, the framework must infer dependencies from the logic in each language it can inspect statically, and must record what it inferred. In a language it cannot inspect, it must require `Dependencies` to be declared, and treat a missing declaration as an error rather than as no dependencies.
 
 **P2. Declaration.** Where `Dependencies` is present, it must replace inference entirely. Every declared entry must resolve to a declared object; an entry that does not is an error.
 
-**P3. Order.** The framework must finish every producer before any consumer of it begins. Objects with no path between them may run concurrently.
+**P3. Order.** The framework must finish every producer before any consumer of it begins, except across an edge broken under P4. Objects with no path between them may run concurrently.
 
-**P4. Cycles.** Objects changed in one run must not form a cycle. A cycle among them must be rejected before any work starts.
+**P4. Cycles.** Where dependencies form a cycle, the framework must either reject it before any work starts, or break it deterministically: the same edge is broken on every run, the object across that edge reads its producer's last published state, and the cycle is reported in the run's record. It must never deadlock or choose a different order from run to run.
 
 **P5. Visible graph.** The resolved graph must be recorded in the catalogue, so that an engineer can ask what an object depends on and what depends on it.
 

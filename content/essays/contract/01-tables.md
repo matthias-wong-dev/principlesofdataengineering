@@ -43,7 +43,8 @@ Lineage: text
     [ ...n ] } ]
 
 [ Incremental: { false | true } ]
-[ Comparison columns: column_list ]
+[ { Comparison columns: column_list
+  | Comparison exclusions: column_list } ]
 [ History: { discard | retain | archive } ]
 
 [ Delete percentage threshold: integer ]
@@ -173,7 +174,7 @@ Assertions state what must be true of every row. The framework checks them on ev
 
 | Key | Default | Meaning |
 |---|---|---|
-| `Dependencies` | Inferred | The objects this table reads. Inferred from the logic: relation references in SQL, imports in Python. When declared, the list replaces inference. `Dependencies: []` declares that there are none. See [Pipelines](/contract/pipelines/#dependencies). |
+| `Dependencies` | Inferred | The objects this table reads. Inferred from the logic where the framework can inspect it: relation references in SQL, imports in Python. When declared, the list replaces inference. `Dependencies: []` declares that there are none. See [Pipelines](/contract/pipelines/#dependencies). |
 
 ### Change
 
@@ -181,6 +182,7 @@ Assertions state what must be true of every row. The framework checks them on ev
 |---|---|---|
 | `Incremental` | `false` | Whether keys absent from the logic's return are deleted. With `false`, the logic returns the whole table, and a key it no longer returns is deleted. With `true`, a key the logic does not return is kept; only explicit delete keys remove rows. Requires a primary key. |
 | `Comparison columns` | Every non-key column | The columns compared to decide whether a matched row has genuinely changed. Requires a primary key, and may not include key columns. |
+| `Comparison exclusions` | None | Columns left out of the comparison, such as a source's own update timestamp; every other non-key column is compared. An alternative to `Comparison columns`: a table declares one or neither, not both. Requires a primary key. |
 | `History` | `discard` | What happens to the previous version of a row when it is updated or deleted: `discard`, `retain` or `archive`. See [History](#history). `retain` and `archive` require a primary key. |
 
 ### Stability
@@ -244,7 +246,7 @@ Without a primary key, the framework cannot match a returned row to an existing 
 | Staging and shape (T1, T2) | Genuine change and deletes (T3, T4) |
 | `Not null` and `Unique keys` (T6) | Stability thresholds (T5) |
 | Logging and statistics (T11, T12) | `History` other than `discard` (T9) |
-| Catalogue, rerun and reload (T13 to T15) | `Incremental` and `Comparison columns`, which are errors |
+| Catalogue, rerun and reload (T13 to T15) | `Incremental`, `Comparison columns` and `Comparison exclusions`, which are errors |
 
 The target is replaced wholesale on each load, and every row carries the datetime of the load that wrote it. Consumers cannot read the table incrementally.
 
@@ -297,7 +299,7 @@ Because unchanged rows are never written, `Row update datetime` moves only when 
 
 **T11. Log.** Every load attempt must be logged with its outcome (succeeded, succeeded with rejects, failed, aborted, or skipped), its start and end, and any failure message.
 
-**T12. Statistics.** Every completed load must record the rows staged, inserted, updated, deleted and rejected, and the table's resulting row count.
+**T12. Statistics.** Every completed load must record the rows staged, inserted, updated, deleted and rejected.
 
 **T13. Catalogue.** The declaration must be recorded in a catalogue that can be queried: description, lineage, schema, assertions, relationships and dependencies, whether declared or inferred, alongside the definition that was installed.
 
@@ -317,7 +319,7 @@ A conforming framework produces the following results.
 |---|---|
 | Load the same snapshot twice. | The second load writes nothing, and no `Row update datetime` changes. |
 | Change one non-key value in a snapshot of a million rows. | One update. |
-| Change a column excluded from `Comparison columns`. | No update. |
+| Change a column left out by `Comparison columns` or named in `Comparison exclusions`. | No update. |
 | Remove a row from the return of a table that is not incremental. | One delete, with its delete datetime visible to consumers. |
 | Leave a row out of the return of an incremental table. | The row is unchanged. |
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
@@ -336,7 +338,7 @@ A conforming framework produces the following results.
 
 ## Implementations
 
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/).
+This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/). Weaver currently implements `History: discard`; `retain`, `archive` and `On violation` are planned.
 
 ## See also
 

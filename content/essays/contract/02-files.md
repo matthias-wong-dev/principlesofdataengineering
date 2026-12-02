@@ -129,7 +129,7 @@ A conforming framework produces the following results.
 
 ## Implementations
 
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Folder documents](https://docs.weaverstack.dev/reference/weaver-documents/folder/).
+This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Folder documents](https://docs.weaverstack.dev/reference/weaver-documents/folder/). `On violation` is planned.
 
 ## See also
 

@@ -16,7 +16,7 @@ I have implemented this on Microsoft Fabric as a first example, through an open-
 
 Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work.
 
-There is nothing to stop the same code base being ported to other platforms. It should be relatively straightforward, and it would allow the major platforms to share the same standard of data engineering.
+There is nothing to stop the same contract being implemented on other platforms. It should be relatively straightforward, and it would allow the major platforms to share the same standard of data engineering.
 
 ## Isn't this what dbt provides?
 
