@@ -342,7 +342,7 @@ A conforming framework produces the following results.
 
 ## Implementations
 
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/). Weaver currently implements `History: discard`; `retain`, `archive` and `On violation` are planned.
+This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/). Weaver currently implements `History: discard`; `retain` and `archive` are planned.
 
 ## See also
 
