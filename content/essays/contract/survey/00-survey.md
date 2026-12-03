@@ -1,6 +1,6 @@
 ---
 title: How tools meet the contract
-nav_title: How tools meet the contract
+nav_title: Survey of tools
 url: /contract/survey/
 weight: 0
 label: Contract · Survey

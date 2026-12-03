@@ -5,28 +5,33 @@
 {% block content %}
 <div class="pd-chapter-layout">
 
-  {% if series %}
+  {% if sidebar %}
   <aside class="pd-contents" aria-label="Contents">
-    <div class="pd-label">{{ series[0].title }}</div>
+    {% for section in sidebar %}
+    <div class="pd-label">{{ section.title }}</div>
     <div class="pd-contents-part">
       <ul>
-        {% for s in series %}
-        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else "Introduction" }}</a></li>
+        {% for s in section["items"] %}
+        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else section.first_label }}</a></li>
         {% endfor %}
       </ul>
     </div>
+    {% endfor %}
   </aside>
   {% endif %}
 
   <article class="pd-chapter pd-essay">
-    {% if series %}
+    {% if sidebar %}
     <details class="pd-contents-mobile">
       <summary>Contents</summary>
+      {% for section in sidebar %}
+      {% if not loop.first %}<div class="pd-label">{{ section.title }}</div>{% endif %}
       <ul>
-        {% for s in series %}
-        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else "Introduction" }}</a></li>
+        {% for s in section["items"] %}
+        <li><a href="{{ s.url }}"{% if s.url == essay.url %} aria-current="page"{% endif %}>{{ s.title if not loop.first else section.first_label }}</a></li>
         {% endfor %}
       </ul>
+      {% endfor %}
     </details>
     {% endif %}
 

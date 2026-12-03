@@ -471,11 +471,33 @@ def build(out: Path, base_url: str) -> list[str]:
             "html": essay_html,
             "toc": essay_toc,
         })
+    # A series folder may hold a sub-series (content/essays/contract/survey/). Its pages
+    # and the parent's share one sidebar: the parent's contents, then each sub-series as
+    # a section below. The pager stays within each series.
+    series_by_folder: dict[Path, list[dict[str, Any]]] = {}
     for folder, essays in groups.items():
-        series = None
         if folder != ESSAYS_DIR:
             essays.sort(key=lambda e: (e["weight"], e["url"]))
-            series = [{"title": e["nav_title"], "url": e["url"], "label": e["label"]} for e in essays]
+            series_by_folder[folder] = [
+                {"title": e["nav_title"], "url": e["url"], "label": e["label"]} for e in essays
+            ]
+
+    def sidebar_for(folder: Path) -> list[dict[str, Any]]:
+        root = folder.parent if folder.parent in series_by_folder else folder
+        sections = [root] + sorted(f for f in series_by_folder if f.parent == root)
+        return [
+            {
+                "title": series_by_folder[f][0]["title"],
+                "first_label": "Introduction" if f == root else "Summary",
+                "items": series_by_folder[f],
+            }
+            for f in sections
+        ]
+
+    for folder, essays in groups.items():
+        series = series_by_folder.get(folder)
+        sidebar = sidebar_for(folder) if series else None
+        if series:
             for i, essay in enumerate(essays):
                 essay["prev"] = series[i - 1] if i > 0 else None
                 essay["next"] = series[i + 1] if i + 1 < len(series) else None
@@ -488,6 +510,7 @@ def build(out: Path, base_url: str) -> list[str]:
                 body_class="site-page essay-page",
                 essay=essay,
                 series=series,
+                sidebar=sidebar,
                 current_url=essay["url"],
             )
             write_page(out, essay["url"], essay_template.render(**context))
