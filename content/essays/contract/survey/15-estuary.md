@@ -3,7 +3,7 @@ title: "Estuary"
 url: "/contract/survey/estuary/"
 weight: 15
 label: "Survey \u00b7 Contemporary"
-lede: "How Estuary meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Real-time change data capture, delivered exactly once."
 description: "How Estuary meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

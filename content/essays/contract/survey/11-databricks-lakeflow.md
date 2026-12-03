@@ -3,7 +3,7 @@ title: "Databricks Lakeflow"
 url: "/contract/survey/databricks-lakeflow/"
 weight: 11
 label: "Survey \u00b7 Contemporary"
-lede: "How Databricks Lakeflow meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Declarative pipelines on the lakehouse, with expectations built in."
 description: "How Databricks Lakeflow meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

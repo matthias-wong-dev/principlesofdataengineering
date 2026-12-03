@@ -3,7 +3,7 @@ title: "SQL Server with SSIS"
 url: "/contract/survey/sql-server-ssis/"
 weight: 4
 label: "Survey \u00b7 Historical"
-lede: "How SQL Server with SSIS meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "The trusted workhorse of the Microsoft data platform, one package at a time."
 description: "How SQL Server with SSIS meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

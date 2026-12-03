@@ -3,7 +3,7 @@ title: "Snowflake"
 url: "/contract/survey/snowflake/"
 weight: 10
 label: "Survey \u00b7 Contemporary"
-lede: "How Snowflake meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "The data cloud that separated storage from compute."
 description: "How Snowflake meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

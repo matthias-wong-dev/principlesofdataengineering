@@ -3,7 +3,7 @@ title: "Fivetran"
 url: "/contract/survey/fivetran/"
 weight: 14
 label: "Survey \u00b7 Contemporary"
-lede: "How Fivetran meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Point it at a source, and the data arrives."
 description: "How Fivetran meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

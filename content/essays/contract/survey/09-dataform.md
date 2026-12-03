@@ -3,7 +3,7 @@ title: "Dataform"
 url: "/contract/survey/dataform/"
 weight: 9
 label: "Survey \u00b7 Contemporary"
-lede: "How Dataform meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "SQL workflows, native to BigQuery."
 description: "How Dataform meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

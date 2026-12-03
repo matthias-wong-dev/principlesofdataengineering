@@ -3,7 +3,7 @@ title: "Oracle (with Oracle Data Integrator)"
 url: "/contract/survey/oracle/"
 weight: 3
 label: "Survey \u00b7 Historical"
-lede: "How Oracle (with Oracle Data Integrator) meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "The database that ran the enterprise, with an error log for the rows it rejects."
 description: "How Oracle (with Oracle Data Integrator) meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

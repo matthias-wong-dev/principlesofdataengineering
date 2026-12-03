@@ -3,7 +3,7 @@ title: "Power Query"
 url: "/contract/survey/power-query/"
 weight: 12
 label: "Survey \u00b7 Contemporary"
-lede: "How Power Query meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Data preparation for everyone with Excel or Power BI."
 description: "How Power Query meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

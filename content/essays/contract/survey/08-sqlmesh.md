@@ -3,7 +3,7 @@ title: "SQLMesh"
 url: "/contract/survey/sqlmesh/"
 weight: 8
 label: "Survey \u00b7 Contemporary"
-lede: "How SQLMesh meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "A plan before every change, and environments without copying data."
 description: "How SQLMesh meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

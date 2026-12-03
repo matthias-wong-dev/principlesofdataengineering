@@ -3,7 +3,7 @@ title: "Informatica PowerCenter"
 url: "/contract/survey/informatica-powercenter/"
 weight: 5
 label: "Survey \u00b7 Historical"
-lede: "How Informatica PowerCenter meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "The ETL tool that defined what an ETL tool should be."
 description: "How Informatica PowerCenter meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

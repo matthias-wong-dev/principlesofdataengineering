@@ -3,7 +3,7 @@ title: "IBM DataStage"
 url: "/contract/survey/ibm-datastage/"
 weight: 6
 label: "Survey \u00b7 Historical"
-lede: "How IBM DataStage meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Parallel jobs, reject links, and the canvas that ran the enterprise."
 description: "How IBM DataStage meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

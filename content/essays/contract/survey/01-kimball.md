@@ -3,7 +3,7 @@ title: "Kimball's standards"
 url: "/contract/survey/kimball/"
 weight: 1
 label: "Survey \u00b7 The standard"
-lede: "What Kimball's subsystems of ETL and his architecture for data quality prescribe, for each of the fourteen expectations."
+lede: "The subsystems every warehouse needs, written down twenty years ago."
 description: "What Ralph Kimball's subsystems of ETL and architecture for data quality prescribe for each of the fourteen expectations of the data engineering contract."
 ---
 

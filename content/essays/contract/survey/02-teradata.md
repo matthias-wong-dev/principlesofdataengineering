@@ -3,7 +3,7 @@ title: "Teradata"
 url: "/contract/survey/teradata/"
 weight: 2
 label: "Survey \u00b7 Historical"
-lede: "How Teradata meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Massively parallel since the 1980s, and the warehouse many of us learned on."
 description: "How Teradata meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 

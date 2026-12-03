@@ -3,7 +3,7 @@ title: "Azure and Fabric Data Factory"
 url: "/contract/survey/azure-and-fabric-data-factory/"
 weight: 13
 label: "Survey \u00b7 Contemporary"
-lede: "How Azure and Fabric Data Factory meets the fourteen expectations of the data engineering contract, from its own documentation, December 2026."
+lede: "Moving data across the Microsoft cloud, at scale."
 description: "How Azure and Fabric Data Factory meets the fourteen expectations of the data engineering contract: a grade, its scope and sources for each."
 ---
 
