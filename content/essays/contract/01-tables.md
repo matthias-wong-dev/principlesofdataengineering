@@ -236,6 +236,8 @@ The logic returns business columns only, never the columns the framework manages
 
 Each version is current from its `Row update datetime` to its `Row delete datetime` ([T8](#apply)). Under `retain`, the primary key is unique among current rows rather than across the table. Under `archive`, the current table is the same as under `discard`, and the history table can be queried for the state at any moment.
 
+`discard` and `retain` are required of every conforming framework. `archive` is optional: a framework that does not support it must treat `History: archive` as an error, not fall back to another setting.
+
 Under every setting, a delete remains visible to downstream tables until they have had the chance to respond (see [Pipelines](/contract/pipelines/)).
 
 ### Tables without a primary key
@@ -292,7 +294,7 @@ Rejected rows must be kept with the reason for rejection, and must never reach t
 
 Because unchanged rows are never written, `Row update datetime` moves only when content changes. These columns are managed. The authored logic must not supply them, and no declared column may collide with their names.
 
-**T9. History.** The framework must treat previous versions as `History` declares: discard them, retain them in the table, or archive them to a history table. Under every setting, a deleted key must remain visible to consumers, with its delete datetime, until they can respond.
+**T9. History.** The framework must treat previous versions as `History` declares: discard them, retain them in the table, or, where it supports `archive`, archive them to a history table. A framework that does not support `archive` must treat its declaration as an error. Under every setting, a deleted key must remain visible to consumers, with its delete datetime, until they can respond.
 
 **T10. Identity.** Where `Identity` is declared, the framework must assign a new identity to every row it inserts, including every new version under `retain`. An update in place must keep the row's identity. An identity must never be reused.
 
@@ -331,11 +333,12 @@ A conforming framework produces the following results.
 | Return one row with a null `Not null` column to a table declaring `Reject percentage threshold: 0`, in a fault-tolerant run. | The load aborts. The target is unchanged, and the rejected row is kept with its reason. |
 | Waive the stability thresholds for a run in which a load rejects more than its reject threshold. | The load still aborts. |
 | Return two rows that swap their values in a unique key. | Both are applied. No uniqueness violation. |
-| Update a row with `Identity` and `History: discard` or `archive`. | Its identity is unchanged. |
+| Update a row with `Identity` and `History: discard` or, where supported, `archive`. | Its identity is unchanged. |
 | Update a row with `Identity` and `History: retain`. | The new version has a new identity; the earlier version keeps its own. Both carry the same primary key. |
 | Delete a row, then insert a new primary key. | The new row receives a new identity, never the deleted row's. |
 | Update a row with `History: retain`. | Two rows for the key. The earlier one's `Row delete datetime` equals the later one's `Row update datetime`. |
-| Update a row with `History: archive`. | One row for the key in the table; its previous version in the history table. |
+| Update a row with `History: archive`, where `archive` is supported. | One row for the key in the table; its previous version in the history table. |
+| Declare `History: archive` where `archive` is not supported. | An error; nothing is loaded. |
 | Load a table without a primary key twice, with different rows. | The target holds exactly the second set of rows. |
 | Omit `Schema` and `Dependencies` from a SQL table. | Both are inferred and recorded in the catalogue. |
 | Supply the same declaration and logic in two supported languages. | The same guarantees, the same managed columns, the same log. |
