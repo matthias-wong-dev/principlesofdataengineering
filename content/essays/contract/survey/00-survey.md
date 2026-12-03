@@ -4,68 +4,55 @@ nav_title: Survey of tools
 url: /contract/survey/
 weight: 0
 label: Contract · Survey
-lede: Fourteen historical and contemporary tools, measured against the fourteen expectations, with a source for every finding.
-description: A survey of fourteen historical and contemporary data engineering tools against the fourteen expectations of the data engineering contract, made in December 2026 from each vendor's documentation.
+lede: Which historical and contemporary tools provide each of the fourteen expectations, with a source for every finding.
+description: Which of fourteen historical and contemporary data engineering tools provide each of the fourteen expectations of the data engineering contract, made in December 2026 from each vendor's documentation.
 ---
 
-This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). It measures fourteen tools against the [fourteen expectations](/contract/#fourteen-expectations), with [Kimball's standards](/contract/survey/kimball/) as the measure. It was made in December 2026 from each vendor's own documentation. Each tool is measured within its own scope: what it is meant to offer. An ingestion service is not faulted for leaving transformation to others, nor a database for leaving change detection to the tools that run on it. Each tool has a page of its own, with the scope assessed, a grade for every expectation, and a link to every source. Tools change; where a finding is out of date, the source will show it.
+This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). For each of the [fourteen expectations](/contract/#fourteen-expectations), it records which tools provide it, in full or in part. Fourteen tools were surveyed: five historical and nine contemporary. [Kimball's standards](/contract/survey/kimball/) are the reference. The survey was made in December 2026 from each vendor's own documentation, and each tool has a page with its findings and sources.
 
 Orchestrators such as Airflow, Dagster and Prefect are not included. They run the code that loads data, and leave these expectations to it.
 
+If a tool provides something that is missing here, let me know and I can update the survey.
+
 ## Summary
 
-● meets it in full · ◐ partial · ○ by hand or not supported · – outside its scope.
+| Expectation | In full | In part | Tools |
+|---|---|---|---|
+| 1. Stage, then apply in one step | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Estuary](/contract/survey/estuary/) | [Teradata](/contract/survey/teradata/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 13 of 14 |
+| 2. Enforce the declared shape | [Teradata](/contract/survey/teradata/), [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Power Query](/contract/survey/power-query/) | 14 of 14 |
+| 3. Reject a row that breaks a key | [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/) | [Teradata](/contract/survey/teradata/), [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [Snowflake](/contract/survey/snowflake/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 7 of 14 |
+| 4. Abort above a limit | [Oracle](/contract/survey/oracle/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/) | [Teradata](/contract/survey/teradata/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 9 of 14 |
+| 5. Guard against abnormal change | — | [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | 8 of 14 |
+| 6. Write only rows that changed | — | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | 11 of 14 |
+| 7. Carry deletes through | [Snowflake](/contract/survey/snowflake/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 12 of 14 |
+| 8. Keep change datetimes and history | [Fivetran](/contract/survey/fivetran/) | [Teradata](/contract/survey/teradata/), [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/), [Estuary](/contract/survey/estuary/) | 12 of 14 |
+| 9. Record each load | [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Teradata](/contract/survey/teradata/), [Oracle](/contract/survey/oracle/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 14 of 14 |
+| 10. Make a rerun safe | [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Teradata](/contract/survey/teradata/), [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 14 of 14 |
+| 11. Order the work by its dependencies | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | — | 13 of 14 |
+| 12. Contain a failure | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/), [Fivetran](/contract/survey/fivetran/) | [Lakeflow](/contract/survey/databricks-lakeflow/), [Estuary](/contract/survey/estuary/) | 13 of 14 |
+| 13. Keep the resume point | [PowerCenter](/contract/survey/informatica-powercenter/), [SQLMesh](/contract/survey/sqlmesh/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [dbt](/contract/survey/dbt/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 11 of 14 |
+| 14. Test the data | [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Oracle](/contract/survey/oracle/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 11 of 14 |
 
-| Tool | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | Meets | Partial | In scope |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Historical** | | | | | | | | | | | | | | | | | |
-| [Teradata](/contract/survey/teradata/) | ◐ | ● | ◐ | ◐ | – | – | – | ◐ | ◐ | ◐ | – | – | – | – | 1 | 6 | 7 |
-| [Oracle (with Oracle Data Integrator)](/contract/survey/oracle/) | ● | ● | ◐ | ● | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ● | ◐ | ◐ | 5 | 8 | 14 |
-| [SQL Server with SSIS](/contract/survey/sql-server-ssis/) | ● | ● | ◐ | ○ | ○ | ◐ | ◐ | ◐ | ● | ◐ | ● | ● | ◐ | ○ | 5 | 6 | 14 |
-| [Informatica PowerCenter](/contract/survey/informatica-powercenter/) | ◐ | ● | ● | ● | ○ | ◐ | ○ | ◐ | ● | ◐ | ● | ● | ● | ● | 8 | 4 | 14 |
-| [IBM DataStage](/contract/survey/ibm-datastage/) | ◐ | ● | ● | ● | ○ | ◐ | ◐ | ◐ | ● | ◐ | ● | ● | ○ | ● | 7 | 5 | 14 |
-| **Contemporary** | | | | | | | | | | | | | | | | | |
-| [dbt](/contract/survey/dbt/) | ◐ | ● | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ● | ● | ◐ | ● | 5 | 8 | 14 |
-| [SQLMesh](/contract/survey/sqlmesh/) | ◐ | ◐ | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ● | ● | ● | ● | 5 | 8 | 14 |
-| [Dataform](/contract/survey/dataform/) | ◐ | ◐ | ○ | ○ | ◐ | ○ | ◐ | ○ | ◐ | ● | ● | ● | ○ | ● | 4 | 5 | 14 |
-| [Snowflake](/contract/survey/snowflake/) | ● | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ◐ | ● | ● | ● | ● | ● | ● | 8 | 6 | 14 |
-| [Databricks Lakeflow](/contract/survey/databricks-lakeflow/) | ● | ● | ○ | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ● | ● | ◐ | ● | ● | 7 | 6 | 14 |
-| [Power Query](/contract/survey/power-query/) | ● | ◐ | ○ | ○ | ◐ | ◐ | ◐ | – | ◐ | ● | ● | ● | ◐ | ○ | 4 | 6 | 13 |
-| [Azure and Fabric Data Factory](/contract/survey/azure-and-fabric-data-factory/) | ◐ | ● | ◐ | ◐ | ○ | ○ | ◐ | ◐ | ◐ | ◐ | ● | ● | ◐ | ◐ | 3 | 9 | 14 |
-| [Fivetran](/contract/survey/fivetran/) | ○ | ● | – | – | ◐ | ◐ | ● | ● | ● | ● | ● | ● | ● | ● | 9 | 2 | 12 |
-| [Estuary](/contract/survey/estuary/) | ● | ● | – | – | ◐ | ◐ | ● | ◐ | ● | ● | ● | ◐ | ● | ● | 8 | 4 | 12 |
+**In full** means the tool provides the expectation built in or by configuration, for ordinary tables, in every mode of load. **In part** means it holds for some kinds of object or some modes of load; the tool's page gives the detail. Expectations 3 and 4 concern the contract's bad row only: a duplicate on a primary or unique key, or a null in a required column.
 
-The columns are the fourteen expectations:
+Every expectation is provided by at least seven of the fourteen tools, and most by eleven or more. Several were standard features of the historical tools. Others, such as dependency ordering and tests, are more widely provided now than they were.
 
-1. Stage, then apply in one step
-2. Enforce the declared shape
-3. Reject a row that breaks a key
-4. Abort above a limit
-5. Guard against abnormal change
-6. Write only rows that changed
-7. Carry deletes through
-8. Keep change datetimes and history
-9. Record each load
-10. Make a rerun safe
-11. Order the work by its dependencies
-12. Contain a failure
-13. Keep the resume point
-14. Test the data
+## What has changed
 
-To meet an expectation in full, a tool must provide it built in or by configuration, for every table it manages, in every mode of load. **Partial** means it holds only for some kinds of object, or some modes of load, within the tool's own scope. An expectation outside a tool's scope is not counted; **In scope** gives how many are. Expectations 3 and 4 are graded against the contract's bad row only: a duplicate on a primary or unique key, or a null in a required column. The counts weigh every expectation equally, which they are not.
+**Rejecting bad rows.** The historical tools set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Above a limit, by count or percentage, they stopped. Among today's tools this is uncommon. A duplicate is usually loaded, because keys are not enforced, or merged into the existing row by an incremental model. Where a contemporary tool stops a load, it usually stops on the first violation.
 
-## What the survey found
+**Comparing rows.** Comparing incoming rows with the target, to write only those that changed, was a standard stage in the historical ETL tools. Today it is found mainly in history objects, such as dbt snapshots, SQLMesh type 2 models and Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row.
 
-**No tool meets every expectation within its scope.** The most any meets in full is nine. Most of the rest are partial: within what the tool sets out to do, the feature exists for one kind of object or one mode of load, but not for the others. dbt, for example, keeps the datetime a row changed in a snapshot, but not in an ordinary table.
+**History.** The historical databases keep history in the engine, through temporal tables. Today, history and change datetimes are kept by particular kinds of object, or by the ingestion services for the data they copy in.
 
-**Loading.** The historical tools set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest; above a limit, they stopped. Among today's tools, a duplicate is more often loaded, because keys are not enforced, or merged into the existing row by an incremental model. The ingestion services are the exception by design: their sources define the keys, and a repeated key is a newer version of the row. Where today's tools stop a load, they stop on the first violation. Most historical tools committed in batches as they loaded; today, publishing in one step is common for a single statement or model. No tool guards against a load changing an abnormal share of a table. Several now guard against an accidental rebuild, if the engineer asks.
+**Guarding change.** No tool guards against a load that changes an abnormal share of a table. Several contemporary tools guard against an accidental rebuild, if the engineer asks for it on each table.
 
-**Change and history.** Comparing rows to write only what changed was a stage in the older ETL tools, placed in the jobs that needed it. Today it survives mainly inside history objects, such as dbt snapshots, SQLMesh type 2 models and Lakeflow change capture from snapshots; ordinary incremental loads rewrite every matched row. Deletes and history are carried by the engines' temporal features, by change streams, and by the ingestion services for the data they copy in.
+**Running.** Recording loads, ordering work by its dependencies, containing a failure and testing the data are more widely provided now. Dependencies are inferred from the code, a failure commonly skips only what depends on it, and tests are built in, though most run after the table is written.
 
-**Running.** Recording loads, ordering by dependencies, containing a failure and testing the data are where today's tools are strongest. Dependencies are inferred from the code rather than declared by hand, and a failure commonly skips only what depends on it. Tests are built in widely, though most run after the table is written. Resume points are kept by Snowflake streams, SQLMesh and the ingestion services, and are still written by hand in classic dbt and Dataform incremental models.
+**Python.** Most of these features apply to SQL. dbt's model contracts, for example, do not apply to its Python models. Lakeflow is the main exception.
 
 ## How the survey was made
 
-Each tool was graded on each expectation as **built in** (by default, or as a core feature), **by configuration** (a documented setting provides it), **partial**, **by hand** (possible only if the engineer writes it), **not supported**, or **outside its scope** (left, by the tool's design, to another system). Every grade states its scope: the modes of load, from the first load through incremental loads, a rebuild and a rerun, and the kinds of object it holds for.
+Each tool was graded on each expectation as built in, by configuration, partial, by hand, or not supported, and each grade records the kinds of object and the modes of load it holds for: the first load, incremental loads, a rebuild and a rerun. Built in and by configuration count as in full when they hold for ordinary tables in every mode. The tool pages show the expectations each tool provides; where it does not provide one, the expectation is left off its page.
 
 Every finding was checked against the vendor's documentation. Where a page could not be read in full, the note says so, and the finding rests on the vendor's text as quoted elsewhere. This applies to most Teradata and Informatica PowerCenter findings.
