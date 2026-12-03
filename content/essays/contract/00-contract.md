@@ -91,11 +91,13 @@ Airflow, Dagster and Prefect do not manage loading. They run the code that does,
 | 12. Contain a failure | Trigger rules: by default a task whose upstream failed does not run. | Steps downstream of a failure are skipped. | A task whose upstream failed does not run. |
 | 14. Test the data | By configuration. | Asset checks, which can block downstream work. | By hand. |
 
-The survey was made in December 2026, from each vendor's documentation.
+The survey was made in December 2026, from each vendor's documentation. The [full survey](/contract/survey/) gives each tool's grade on each expectation, with the scope it holds for and a source for every finding.
 
 ## We need a contract
 
-The survey shows these expectations are widely understood and widely wanted. Every one of them has been built somewhere, much of it twenty years ago. But they are left to the engineer, or met in part, for one kind of object or one mode of load. None of the tools surveyed meets all fourteen, and none holds them across the whole cycle of a table: its first load, every incremental load, a rebuild and a rerun.
+The survey shows these expectations are widely understood and widely wanted. Nearly every one has been built somewhere, much of it twenty years ago. But they are left to the engineer, or met in part, for one kind of object or one mode of load. None of the tools surveyed meets all fourteen, and none holds them across the whole cycle of a table: its first load, every incremental load, a rebuild and a rerun.
+
+Being met in parts is harder to work with than it sounds, because each part comes attached to a choice. In dbt, a table that compares its rows before writing them must be a snapshot, which also takes on history and a different shape; an ordinary incremental model rewrites every matched row, and a rebuild compares nothing. SQLMesh compares rows only in its type 2 models, and Lakeflow only in change capture from snapshots. Fivetran carries deletes through only where the connector captures them. To get one guarantee, the engineer chooses a kind of object, and with it accepts whatever else that object does, or leaves out. Change the choice later, and the guarantees change with it.
 
 The guarantees that do exist are mostly built for SQL. dbt's model contracts, for example, do not apply to its [Python models](https://docs.getdbt.com/reference/resource-configs/contract). Lakeflow is the main exception. Yet Python is now an ordinary language for data engineering, used wherever SQL cannot reach.
 

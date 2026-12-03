@@ -18,6 +18,12 @@ Why Fabric? No reason, except that it is the platform I happened to be using, an
 
 There is nothing to stop the same contract being implemented on other platforms. It should be relatively straightforward, and it would allow the major platforms to share the same standard of data engineering.
 
+## Returning to what was routine
+
+None of this is new. Twenty years ago, much of it was routine. A load set aside a row with a duplicate key or a missing value, kept it with the database's reason, and loaded the rest; above a limit, it stopped. Change was detected by comparing rows. A resume point moved only when a load succeeded. Informatica, DataStage, Oracle and Teradata did these things, and Kimball wrote them down as standards.
+
+In the move to cloud platforms and SQL-first frameworks, much of it was left to the engineer, or kept only for particular kinds of object. Weaver is not an invention. It is an attempt to return to what we once accepted as routine, and to make it the default again: for every table, in every mode of load, in SQL or Python.
+
 ## Isn't this what dbt provides?
 
 Partly. And this is why specifying a contract is helpful.
