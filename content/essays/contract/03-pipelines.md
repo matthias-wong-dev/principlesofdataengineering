@@ -142,6 +142,12 @@ Objects that ran on the last published state of a failed ancestor, or were prune
 
 **P17. Time basis.** Bookmarks and the change datetimes of managed tables and folders must share one time basis, such as UTC, and must be written by the load itself. With dependency order (P3), this guarantees that everything a producer wrote carries a datetime earlier than its consumer's next bookmark.
 
+### Record
+
+**P18. Run record.** Every run must be recorded under an identifier of its own. Under it, the framework must record each object's outcome ([P6](#failure)), with its start and end, and for each completed load the rows or files staged, inserted, updated, deleted and rejected ([T12](/contract/tables/#record), [F8](/contract/files/#apply-and-record)). The record must be kept as data that can be queried.
+
+**P19. Row to run.** Every row a load inserts or changes must carry the same change datetime ([T8](/contract/tables/#apply)), and the load's entry in the run record must contain that datetime. A row then leads to the load that last wrote it, and the load to its run.
+
 ## Conformance tests
 
 A conforming framework produces the following results.
@@ -164,6 +170,8 @@ A conforming framework produces the following results.
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
 | The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
+| A run loads three tables. | One run identifier; under it, an outcome, start and end for each table, and the rows staged, inserted, updated, deleted and rejected for each completed load. |
+| Pick any row of a managed table. | Its `Row update datetime` falls within exactly one load's recorded entry for that table, and that entry names its run. |
 
 ## Implementations
 
