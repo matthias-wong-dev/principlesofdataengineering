@@ -9,6 +9,8 @@ description: "How Databricks Lakeflow meets the fourteen expectations of the dat
 
 Delta Live Tables was announced in 2021 and became generally available in 2022. In 2025 Databricks renamed it Lakeflow Declarative Pipelines (the docs now also call it "Lakeflow Spark Declarative Pipelines"). The engineer declares streaming tables, materialized views and flows in SQL or Python. The framework infers the dataflow graph, runs it, enforces data-quality "expectations" and records everything in an event log. It sits on Delta Lake, which supplies ACID transactions, time travel and the change data feed. `APPLY CHANGES` (now `AUTO CDC`) gives declarative SCD type 1 and type 2 merges, and bitemporal history.
 
+**Scope assessed.** A pipeline framework on Databricks: every table it builds.
+
 | Expectation | Grade | What it does, and where it holds | Sources |
 |---|---|---|---|
 | 1. Stage, then apply in one step | Built in | Each flow's write to a table is a Delta transaction. With `expect_or_fail`, "if the operation is a table update, the system atomically rolls back the transaction", so the target keeps its previous state. In a triggered pipeline the failure of one flow does not fail other parallel flows; in a continuous pipeline it stops the flow and its dependent flows. Scope: every dataset type (streaming tables, materialized views, AUTO CDC targets) and incremental updates. For a full refresh of a streaming table (which "clears data from streaming tables, clears checkpoints from flows, and reprocesses all records"), the docs do not say whether the clear and the reload are one transaction. | [1](https://docs.databricks.com/aws/en/ldp/expectations) [2](https://learn.microsoft.com/en-us/azure/databricks/ldp/updates) |

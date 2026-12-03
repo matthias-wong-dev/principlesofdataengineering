@@ -9,6 +9,8 @@ description: "How Snowflake meets the fourteen expectations of the data engineer
 
 Snowflake (founded 2012, generally available 2014-15) is a cloud data platform. It is assessed here as an engine plus its built-in pipeline features: `COPY INTO` and Snowpipe for loading, streams (change data capture on tables, 2019), tasks and task graphs (scheduled SQL with dependencies), dynamic tables (declarative, automatically refreshed tables, generally available 2024), Time Travel, data metric functions (DMFs, 2024) and error logging for loads and DML (2025-26).
 
+**Scope assessed.** The platform, including its pipeline features: streams, tasks and dynamic tables.
+
 | Expectation | Grade | What it does, and where it holds | Sources |
 |---|---|---|---|
 | 1. Stage, then apply in one step | Built in | Statements and explicit transactions are atomic; `CREATE OR REPLACE` statements "are atomic", the old object deleted and the new one created in a single transaction; `COPY INTO` defaults to `ON_ERROR = ABORT_STATEMENT`, leaving the table unchanged on error (Snowpipe's default differs). Zero-copy `CLONE` and `ALTER TABLE ... SWAP WITH` ("renames two tables in a single transaction") support a staged build-then-swap. Scope: all statements and table types; with error logging turned on (expectation 3) a statement deliberately writes the valid rows. | [1](https://docs.snowflake.com/en/sql-reference/sql/create-table) [2](https://docs.snowflake.com/en/sql-reference/sql/copy-into-table) [3](https://docs.snowflake.com/en/sql-reference/sql/alter-table) |

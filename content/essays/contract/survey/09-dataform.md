@@ -9,6 +9,8 @@ description: "How Dataform meets the fourteen expectations of the data engineeri
 
 Dataform (startup founded 2018, acquired by Google in 2020; generally available in Google Cloud for BigQuery since 2023) compiles SQLX files (SQL plus a JavaScript `config` block) into a graph of actions run in BigQuery. Action types include `table`, `view`, `incremental`, `operations`, `assertion`, `declaration` and `test`. Dependencies come from `ref()`/`${ref()}` and `dependencies`. Execution happens as "workflow invocations" with per-action states.
 
+**Scope assessed.** A transformation framework: every table it builds.
+
 | Expectation | Grade | What it does, and where it holds | Sources |
 |---|---|---|---|
 | 1. Stage, then apply in one step | Built in (via BigQuery statement atomicity; build failure only) | Tables are produced by a single create-or-replace statement and incremental tables by a single `INSERT` or, with `uniqueKey`, `MERGE`; each BigQuery statement is atomic, so a failed action leaves the target as it was. Assertions run after the table is written and do not roll it back. The docs say a full refresh "recreates the table with a CREATE OR REPLACE statement" and that with `uniqueKey` Dataform "merges rows ... instead of appending them"; the atomicity itself is a BigQuery property, not a stated Dataform guarantee. Scope: table and incremental actions, incremental and full-refresh runs; no gating on checks in any mode. | [1](https://docs.cloud.google.com/dataform/docs/create-tables) [2](https://docs.cloud.google.com/dataform/docs/test-data) |
