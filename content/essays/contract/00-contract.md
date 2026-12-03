@@ -24,26 +24,27 @@ In 2007, Kimball's [architecture for data quality](https://www.kimballgroup.com/
 
 Kimball's own preferences differ from this contract in places: he favoured tagging a bad record and letting it through over setting it aside. But anyone who knows this work will recognise most of what follows. What Kimball described is a set of standards for each team to build to. It is not a set of guarantees a framework owes.
 
-## Fourteen expectations
+## Fifteen expectations
 
-Drawn together, Kimball's subsystems and the practice since amount to fourteen expectations of any data engineering framework.
+Drawn together, Kimball's subsystems and the practice since amount to fifteen expectations of any data engineering framework.
 
-1. **Stage, then apply in one step**, so that a failed load leaves its target as it was. *(Recovery and restart.)*
-2. **Enforce the declared shape**: the keys, and the columns that must have a value. *(Quality screens on columns and structures.)*
-3. **Reject a row that breaks a key** — a duplicate, or a missing value — and keep it with the reason, while the rest loads. *(Error event tracking.)*
-4. **Abort above a limit**, leaving the target unchanged. *(A screen's action to halt.)*
-5. **Guard against abnormal change**: a load that deletes or updates an unusual share of a table, or a rebuild that would drop its data. *(Screens against history.)*
-6. **Write only rows that changed**, found by comparison. *(Change data capture, by comparing with the prior copy.)*
-7. **Carry deletes through** to the tables that depend on them. *(Change data capture.)*
-8. **Keep change datetimes and history.** *(The slowly changing dimension manager and surrogate key generator.)*
-9. **Record each load**, with its outcome and the rows it inserted, updated, deleted and rejected. *(The audit dimension and workflow monitor.)*
-10. **Make a rerun safe**, and a reload a controlled operation. *(Recovery and restart.)*
-11. **Order the work by its dependencies.** *(The job scheduler; lineage and dependency.)*
-12. **Contain a failure** to what depends on it. *(The job scheduler; problem escalation.)*
-13. **Keep the resume point** for each incremental load. *(Change data capture: "all changed data must be identified".)*
-14. **Test the data**, and keep what fails. *(Quality screens, each "simply a test".)*
+1. **Validate in staging before writing to the target.** Every check runs on the staged data before the target is touched. If the apply then fails partway, running it again from staging completes it. *(Recovery and restart.)*
+2. **Enforce keys and required columns.** The declared primary and unique keys, and the columns that must not be null, hold for every row written. *(Quality screens on columns and structures.)*
+3. **Reject rows with a duplicate key or a null, with the reason.** The rejected rows are kept with the reason, and the remaining rows load. *(Error event tracking.)*
+4. **Abort when rejected rows exceed a threshold.** The threshold is a count or a percentage of the batch. Above it, the load stops before the target is written. *(A screen's action to halt.)*
+5. **Abort when changed rows exceed a threshold.** A load that would delete or update more than a set share of the table stops before the target is written. *(Screens against history.)*
+6. **Block unplanned rebuilds.** A rebuild that would drop a table's data, and with it any history the sources no longer hold, runs only when explicitly allowed.
+7. **Compare rows, and write only those that changed.** Incoming rows are compared with the target, and unchanged rows are not rewritten. *(Change data capture, by comparing with the prior copy.)*
+8. **Apply deletes to the target and its dependants.** A row deleted at source is deleted, or marked deleted, in the target and in the tables built from it. *(Change data capture.)*
+9. **Record insert, update and delete datetimes on every row.** Every table carries, for each row, when it was inserted, last updated and deleted. *(The audit dimension.)*
+10. **Keep prior versions where history is declared.** A table declared to keep history keeps each prior version of a row. *(The slowly changing dimension manager.)*
+11. **Log each load's outcome and row counts.** The log records the outcome, start and end, and the rows inserted, updated, deleted and rejected. *(The audit dimension and workflow monitor.)*
+12. **Run loads in dependency order.** A table loads after the tables it reads from. *(The job scheduler; lineage and dependency.)*
+13. **On failure, skip only dependent loads.** Loads that do not depend on the failed one still run. *(The job scheduler; problem escalation.)*
+14. **Advance the bookmark only on success.** The point from which the next incremental load reads moves only when the load commits. *(Change data capture: "all changed data must be identified".)*
+15. **Run data tests and keep failing rows.** Tests run on the data, and the rows that fail are kept for inspection. *(Quality screens, each "simply a test".)*
 
-The rebuild guard in the fifth is the one this contract adds outright; the rest have a source in Kimball.
+Blocking unplanned rebuilds is the one expectation without a source in Kimball. A safe rerun is not listed separately: it follows from validating before the write, writing by key, and advancing the bookmark only on success.
 
 ## How tools have met them
 
@@ -55,36 +56,37 @@ A tool counts for an expectation if it provides it, in full or in part. Many fea
 
 | Expectation | Historical tools | Contemporary tools |
 |---|---|---|
-| 1. Stage, then apply in one step | Teradata MultiLoad applies from work tables; Oracle Data Integrator applies from a staging table in one transaction. Others commit in batches as they load. | Common for a single statement or model. dbt and Lakeflow publish a model in one step; SQLMesh promotes a plan only after its audits pass; Estuary commits transactionally. |
-| 2. Enforce the declared shape | Built into the engines: types, `NOT NULL`, primary and unique keys. | Types and `NOT NULL` are enforced; primary and unique keys mostly are not, on Snowflake and Databricks. dbt's contracts enforce what the platform supports, for SQL models. |
-| 3. Reject a row that breaks a key | Standard for rows the database refused: Oracle `LOG ERRORS` (every null; duplicates on conventional inserts), Teradata error tables (primary-index duplicates and nulls), PowerCenter reject files, DataStage reject links, SSIS error outputs (row by row, without fast load). Each keeps the database's reason. Some paths still fail the whole statement. | Rare. Snowflake keeps rows with nulls in an error table and loads the rest; Azure Data Factory does the same for duplicate keys and nulls on SQL destinations. Elsewhere a duplicate is loaded, because keys are not enforced, or merged into the existing row by an incremental model; an engineer who wants it set aside has to build that by hand. A null is usually caught by a test after the table is written, or fails the whole load. |
-| 4. Abort above a limit | Oracle `REJECT LIMIT` and Teradata `LOGGING ERRORS WITH LIMIT` count these rows and roll back above the limit. DataStage aborts after a count or a percentage; PowerCenter stops after a number of errors. Teradata's utility limits exclude duplicates, and SSIS has no limit for them. | Zero tolerance only: an enforced `not_null` in a dbt contract, Lakeflow's `expect_or_fail` and Estuary's schema fail on the first violation. Snowflake's limit is per file. dbt tests take thresholds, but run after the table is published. |
-| 5. Guard against abnormal change | Kimball's screens against history; no tool found. No rebuild guard found. | No guard on the share of change found. Rebuild guards, opt-in per table: dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`. A Fivetran re-sync keeps existing rows in its soft-delete and history modes. |
+| 1. Validate in staging before writing to the target | Oracle Data Integrator checks keys, nulls and an error limit in its staging table before the apply. Teradata MultiLoad acquires into work tables first, and a failed apply is restarted to completion. | SQLMesh runs blocking audits before it promotes a plan; dbt checks a model's contract before building it; Lakeflow applies its expectations as it writes. |
+| 2. Enforce keys and required columns | Built into the engines: types, `NOT NULL`, primary and unique keys. | Types and `NOT NULL` are enforced; primary and unique keys mostly are not, on Snowflake and Databricks. dbt's contracts enforce what the platform supports, for SQL models. |
+| 3. Reject rows with a duplicate key or a null, with the reason | Standard for rows the database refused: Oracle `LOG ERRORS` (every null; duplicates on conventional inserts), Teradata error tables (primary-index duplicates and nulls), PowerCenter reject files, DataStage reject links, SSIS error outputs (row by row, without fast load). Each keeps the database's reason. Some paths still fail the whole statement. | Rare. Snowflake keeps rows with nulls in an error table and loads the rest; Azure Data Factory does the same for duplicate keys and nulls on SQL destinations. Elsewhere a duplicate is loaded, because keys are not enforced, or merged into the existing row by an incremental model; an engineer who wants it set aside has to build that by hand. A null is usually caught by a test after the table is written, or fails the whole load. |
+| 4. Abort when rejected rows exceed a threshold | Oracle `REJECT LIMIT` and Teradata `LOGGING ERRORS WITH LIMIT` count these rows and roll back above the limit. DataStage aborts after a count or a percentage; PowerCenter stops after a number of errors. Teradata's utility limits exclude duplicates, and SSIS has no limit for them. | Zero tolerance only: an enforced `not_null` in a dbt contract, Lakeflow's `expect_or_fail` and Estuary's schema fail on the first violation. Snowflake's limit is per file. dbt tests take thresholds, but run after the table is published. |
+| 5. Abort when changed rows exceed a threshold | Kimball's screens against history. No tool found. | No tool found. |
+| 6. Block unplanned rebuilds | PowerCenter truncates a target only where the option is set on it. | Opt-in per table: dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`, Estuary `retain_existing_data_on_backfill`. A Fivetran re-sync keeps existing rows in its soft-delete and history modes. |
 
 **Change and history**
 
 | Expectation | Historical tools | Contemporary tools |
 |---|---|---|
-| 6. Write only rows that changed | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. Fivetran and Estuary take changes from the source rather than comparing. |
-| 7. Carry deletes through | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture; Estuary from change data capture; Fivetran as soft deletes, where the connector captures them. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
-| 8. Keep change datetimes and history | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture, Fivetran history mode. Fivetran stamps every row with its sync datetime. |
+| 7. Compare rows, and write only those that changed | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. Fivetran and Estuary take changes from the source rather than comparing. |
+| 8. Apply deletes to the target and its dependants | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture; Estuary from change data capture; Fivetran as soft deletes, where the connector captures them. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
+| 9. Record insert, update and delete datetimes on every row | Kept with history: Teradata transaction-time tables, SQL Server temporal tables, the effective dates of slowly changing dimension stages. | Kept with history: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture. Fivetran stamps every row with its sync datetime; Estuary with its last-modified datetime. |
+| 10. Keep prior versions where history is declared | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture, Fivetran history mode, Estuary history mode. |
 
 **Running**
 
 | Expectation | Historical tools | Contemporary tools |
 |---|---|---|
-| 9. Record each load | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results, Fivetran sync logs, Estuary statistics. |
-| 10. Make a rerun safe | PowerCenter resumes from a checkpoint; DataStage sequences restart; MultiLoad restarts its apply. | dbt `retry`; SQLMesh records the intervals it has processed; Snowflake `COPY` skips files it has loaded; Fivetran and Estuary resume from their checkpoints. |
-| 11. Order the work by its dependencies | Declared by hand: precedence constraints, workflow links, load plans. | Inferred from the code in dbt, SQLMesh, Dataform and Lakeflow. |
-| 12. Contain a failure | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
-| 13. Keep the resume point | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; Fivetran and Estuary keep their own cursors and checkpoints; dbt microbatch by configuration. |
-| 14. Test the data | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations. Most run after the table is written. |
+| 11. Log each load's outcome and row counts | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results, Fivetran sync logs, Estuary statistics. |
+| 12. Run loads in dependency order | Declared by hand: precedence constraints, workflow links, load plans. | Inferred from the code in dbt, SQLMesh, Dataform and Lakeflow. |
+| 13. On failure, skip only dependent loads | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
+| 14. Advance the bookmark only on success | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; Fivetran and Estuary keep their own cursors and checkpoints; dbt microbatch by configuration. |
+| 15. Run data tests and keep failing rows | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations. Most run after the table is written. |
 
 The survey was made in December 2026, from each vendor's documentation. The [full survey](/contract/survey/) lists the tools that provide each expectation, with a page for each tool and a source for every finding.
 
 ## We need a contract
 
-The survey shows these expectations are widely understood and widely wanted. Nearly every one has been built somewhere, much of it twenty years ago. Every expectation is provided by at least half the tools surveyed, and most by more. But each is provided separately, often for one kind of object or one mode of load, and some that were routine in the historical tools, such as setting aside a row with a duplicate key, are now largely gone, and an engineer who wants them has to build them by hand. They are seldom found together, holding for a table across its whole cycle: its first load, every incremental load, a rebuild and a rerun.
+The survey shows these expectations are widely understood and widely wanted. Nearly every one has been built somewhere, much of it twenty years ago. All but one are provided by at least half the tools surveyed, and most by more. The exception, aborting when changed rows exceed a threshold, Kimball set out and no tool surveyed provides. But each is provided separately, often for one kind of object or one mode of load, and some that were routine in the historical tools, such as setting aside a row with a duplicate key, are now largely gone, and an engineer who wants them has to build them by hand. They are seldom found together, holding for a table across its whole cycle: its first load, every incremental load, a rebuild and a rerun.
 
 Being met in parts is harder to work with than it sounds, because each part comes attached to a choice. In dbt, a table that compares its rows before writing them must be a snapshot, which also takes on history and a different shape; an ordinary incremental model rewrites every matched row, and a rebuild compares nothing. SQLMesh compares rows only in its type 2 models, and Lakeflow only in change capture from snapshots. The same holds for history: dbt keeps the datetime a row changed in a snapshot, but an ordinary table has no such column unless the engineer adds one. To get one guarantee, the engineer chooses a kind of object, and with it accepts whatever else that object does, or leaves out. Change the choice later, and the guarantees change with it.
 

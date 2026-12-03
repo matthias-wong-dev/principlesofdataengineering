@@ -8,11 +8,11 @@ description: The data engineering contract implemented on an industry platform, 
 
 ## A new expectation
 
-In [The data engineering contract](/contract/), we saw [fourteen expectations](/contract/#fourteen-expectations) of a data engineering framework, most of them set out by Kimball twenty years ago. They are important, and they are widely implemented, but in parts: for one kind of object, one mode of load, or one language, and often left to the engineer. In practice, they need to be implemented in full on the major platforms.
+In [The data engineering contract](/contract/), we saw [fifteen expectations](/contract/#fifteen-expectations) of a data engineering framework, most of them set out by Kimball twenty years ago. They are important, and they are widely implemented, but in parts: for one kind of object, one mode of load, or one language, and often left to the engineer. In practice, they need to be implemented in full on the major platforms.
 
 This means that a data engineer should be able to walk into a platform, declare a primary key in plain language, and expect all the standard machinery to be handled, and optimised.
 
-I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver implements all fourteen expectations, and meets the spirit of the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
+I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and meets the spirit of the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
 
 Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work.
 
