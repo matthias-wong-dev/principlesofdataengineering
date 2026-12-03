@@ -47,7 +47,7 @@ The rebuild guard in the fifth is the one this contract adds outright; the rest 
 
 ## How tools have met them
 
-Over the same decades, platforms and tools built many of these expectations in. To see how far, I surveyed seventeen of them against this contract. The historical group is Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. The contemporary group is dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, and the ingestion services Fivetran and Estuary. The orchestrators Airflow, Dagster and Prefect are taken separately below.
+Over the same decades, platforms and tools built many of these expectations in. To see how far, I surveyed fourteen of them against this contract. The historical group is Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. The contemporary group is dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, and the ingestion services Fivetran and Estuary. Orchestrators such as Airflow, Dagster and Prefect are not included: they run the code that loads data, and leave these expectations to it.
 
 A feature counts here only where it holds. Many exist only in one kind of object, or one mode of load. Where that is so, the tables say so.
 
@@ -79,17 +79,6 @@ A feature counts here only where it holds. Many exist only in one kind of object
 | 12. Contain a failure | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
 | 13. Keep the resume point | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; Fivetran and Estuary keep their own cursors and checkpoints; dbt microbatch by configuration. By hand in classic dbt and Dataform incremental models. |
 | 14. Test the data | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations. Most run after the table is written. |
-
-**Orchestrators**
-
-Airflow, Dagster and Prefect do not manage loading. They run the code that does, and the first eight expectations are left to it. What they manage is the running of the work.
-
-| Expectation | Airflow | Dagster | Prefect |
-|---|---|---|---|
-| 9. Record each load | Runs and task states; row counts by hand. | Runs and asset materialisations; row counts by hand. | Runs and events; row counts by hand. |
-| 11. Order by dependencies | Declared. | Inferred from asset inputs, or declared. | Inferred from data flow at run time. |
-| 12. Contain a failure | Trigger rules: by default a task whose upstream failed does not run. | Steps downstream of a failure are skipped. | A task whose upstream failed does not run. |
-| 14. Test the data | By configuration. | Asset checks, which can block downstream work. | By hand. |
 
 The survey was made in December 2026, from each vendor's documentation. The [full survey](/contract/survey/) gives each tool's grade on each expectation, with the scope it holds for and a source for every finding.
 
