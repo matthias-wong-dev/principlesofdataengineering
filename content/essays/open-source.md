@@ -8,11 +8,11 @@ description: The data engineering contract implemented on an industry platform, 
 
 ## A new expectation
 
-In [The data engineering contract](/contract/), I argued that data engineering has shared standards that no one should have to reinvent. In practice, those standards need to be implemented on the major platforms.
+In [The data engineering contract](/contract/), we saw [fourteen expectations](/contract/#fourteen-expectations) of a data engineering framework, most of them set out by Kimball twenty years ago. They are important, and they are widely implemented, but in parts: for one kind of object, one mode of load, or one language, and often left to the engineer. In practice, they need to be implemented in full on the major platforms.
 
 This means that a data engineer should be able to walk into a platform, declare a primary key in plain language, and expect all the standard machinery to be handled, and optimised.
 
-I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
+I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver implements all fourteen expectations, and meets the spirit of the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
 
 Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work.
 
@@ -22,6 +22,8 @@ There is nothing to stop the same contract being implemented on other platforms.
 
 Partly. And this is why specifying a contract is helpful.
 
+The [survey](/contract/#how-tools-have-met-them) shows that many tools implement these standards in parts, historical and contemporary alike. dbt is not the only one, but it is the most influential, so it is worth looking at closely how it implements them, and where it stops.
+
 dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
 
 dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. The two divide the responsibility differently. Even dbt's model contracts, which can declare constraints, are about a model's shape: its columns, types and constraints. They do not supply the machinery that makes those constraints hold.
@@ -30,7 +32,7 @@ And there are a few areas the contract asks for that dbt, as it stands at the en
 
 ### Beyond SQL
 
-The most obvious gap is language. dbt is primarily a SQL transformation framework. Python models are supported on selected platforms, but not in Microsoft's adapters for Fabric.
+The most obvious gap is language, and it is not only dbt's: the survey found the guarantees that exist are mostly built for SQL. dbt is primarily a SQL transformation framework. Python models are supported on selected platforms, but not in Microsoft's adapters for Fabric.
 
 But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
 
