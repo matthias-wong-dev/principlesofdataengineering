@@ -64,6 +64,8 @@ Declared constraints do not close the gap. On many analytical platforms, includi
 
 Fault tolerance is an engineering principle, and where it takes second place, a large pipeline will inevitably run into operational problems.
 
+This was once routine. As the [survey](/contract/#how-tools-have-met-them) shows, Oracle, Teradata, Informatica PowerCenter and IBM DataStage set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Among today's tools it is rare.
+
 The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue; or, where the engineer declares it, abort and leave the table untouched. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), both should come built in, with rejection as the default, not something each engineer builds.
 
 ### A partial treatment of incremental loads
