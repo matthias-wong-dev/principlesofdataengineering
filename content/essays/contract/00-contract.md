@@ -16,61 +16,94 @@ A data engineering contract is an agreement on the mechanics of a data engineeri
 
 Platform vendors should provide them, or frameworks can supply them for a platform. What a data engineer should never have to do is reinvent the machinery of record-keeping just to load a spreadsheet.
 
-## What has come before
+## Kimball's standards
 
-### Kimball set it out
-
-Ralph Kimball and his colleagues described nearly all of it more than twenty years ago. *The Data Warehouse ETL Toolkit* (Kimball and Caserta, 2004) set out the subsystems every warehouse needs, revised in 2007 as [34 subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/). Among them are change data capture, data cleansing, error event tracking, an audit dimension, a slowly changing dimension manager, a surrogate key generator, a job scheduler, recovery and restart, and lineage and dependency.
+Ralph Kimball and his colleagues described most of it more than twenty years ago. *The Data Warehouse ETL Toolkit* (Kimball and Caserta, 2004) set out the subsystems every warehouse needs, revised in 2007 as [34 subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/). Among them are change data capture, data cleansing, error event tracking, an audit dimension, a slowly changing dimension manager, a surrogate key generator, a job scheduler, recovery and restart, and lineage and dependency.
 
 In 2007, Kimball's [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/) described quality screens: tests run inside the load on columns, on structures such as primary keys, and on business rules. Each failure is recorded as a row in an [error event schema](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/error-event-schema/), with the screen, the record and the reason. Each screen has an action: halt the process, send the record to a suspense file, or tag it and let it through. Some screens compare a load with history, such as a total that should not move by more than 10% from one month to the next.
 
-Anyone who knows this work will recognise most of what follows. Kimball's own preferences differ in places: he favoured tagging a bad record and letting it through over setting it aside. But the substance is there. What Kimball described is a set of practices for each team to build. It is not a set of guarantees a framework owes.
+Kimball's own preferences differ from this contract in places: he favoured tagging a bad record and letting it through over setting it aside. But anyone who knows this work will recognise most of what follows. What Kimball described is a set of standards for each team to build to. It is not a set of guarantees a framework owes.
 
-### How tools have met it
+## Fourteen expectations
 
-Over the same decades, platforms and tools built many of these practices in. To see how far, I surveyed seventeen of them, historical and contemporary, against the guarantees in this contract. The historical group is Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. The contemporary group is dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, the ingestion services Fivetran and Estuary, and the orchestrators Airflow, Dagster and Prefect. The orchestrators do not manage loading: they hand it to the code they run.
+Drawn together, Kimball's subsystems and the practice since amount to fourteen expectations of any data engineering framework.
+
+1. **Stage, then apply in one step**, so that a failed load leaves its target as it was. *(Recovery and restart.)*
+2. **Enforce the declared shape**: the keys, and the columns that must have a value. *(Quality screens on columns and structures.)*
+3. **Reject a row that breaks a key** — a duplicate, or a missing value — and keep it with the reason, while the rest loads. *(Error event tracking.)*
+4. **Abort above a limit**, leaving the target unchanged. *(A screen's action to halt.)*
+5. **Guard against abnormal change**: a load that deletes or updates an unusual share of a table, or a rebuild that would drop its data. *(Screens against history.)*
+6. **Write only rows that changed**, found by comparison. *(Change data capture, by comparing with the prior copy.)*
+7. **Carry deletes through** to the tables that depend on them. *(Change data capture.)*
+8. **Keep change datetimes and history.** *(The slowly changing dimension manager and surrogate key generator.)*
+9. **Record each load**, with its outcome and the rows it inserted, updated, deleted and rejected. *(The audit dimension and workflow monitor.)*
+10. **Make a rerun safe**, and a reload a controlled operation. *(Recovery and restart.)*
+11. **Order the work by its dependencies.** *(The job scheduler; lineage and dependency.)*
+12. **Contain a failure** to what depends on it. *(The job scheduler; problem escalation.)*
+13. **Keep the resume point** for each incremental load. *(Change data capture: "all changed data must be identified".)*
+14. **Test the data**, and keep what fails. *(Quality screens, each "simply a test".)*
+
+The rebuild guard in the fifth is the one this contract adds outright; the rest have a source in Kimball.
+
+## How tools have met them
+
+Over the same decades, platforms and tools built many of these expectations in. To see how far, I surveyed seventeen of them against this contract. The historical group is Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. The contemporary group is dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, and the ingestion services Fivetran and Estuary. The orchestrators Airflow, Dagster and Prefect are taken separately below.
 
 A feature counts here only where it holds. Many exist only in one kind of object, or one mode of load. Where that is so, the tables say so.
 
 **Loading**
 
-| Practice | Kimball's standard | Historical tools | Contemporary tools |
-|---|---|---|---|
-| Stage, then apply in one step | The back room kept apart from what users query; staging as a restart point for recovery. | Teradata MultiLoad applies from work tables; Oracle Data Integrator applies from a staging table in one transaction. Others commit in batches as they load. | Common for a single statement or model. dbt and Lakeflow publish a model in one step; SQLMesh promotes a plan only after its audits pass. |
-| Reject bad rows, keep them with a reason | Error event tracking: each failed screen recorded, with the record and the reason. | Standard: Teradata and Oracle error tables, SSIS error outputs, PowerCenter reject files, DataStage reject links. | Power Query keeps errors per cell and loads the rest. Snowflake for file loads, and recently for DML. Fivetran repairs bad values with a warning, and skips bad rows without keeping them. By hand in dbt, SQLMesh, Dataform and Lakeflow. |
-| Abort above a limit | Each screen has an action: halt the process, set the record aside, or tag it. | Standard: Teradata `LOGGING ERRORS WITH LIMIT`, MultiLoad `ERRLIMIT`, Oracle `REJECT LIMIT`, DataStage abort after rows. A halt does not always leave the target as it was. | Snowflake `COPY` with `ON_ERROR`. Lakeflow fails on any violation of an `expect_or_fail`, and Estuary on any document that breaks its schema. dbt tests take thresholds, but run after the table is published. |
-| Guard against an abnormal share of change | Screens comparing a load with history, such as a 10% limit on monthly change. | None found. | None found. |
-| Guard against an accidental rebuild | — | None found. | dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`. Opt-in, per table. A Fivetran re-sync keeps existing rows in its soft-delete and history modes. |
+| Expectation | Historical tools | Contemporary tools |
+|---|---|---|
+| 1. Stage, then apply in one step | Teradata MultiLoad applies from work tables; Oracle Data Integrator applies from a staging table in one transaction. Others commit in batches as they load. | Common for a single statement or model. dbt and Lakeflow publish a model in one step; SQLMesh promotes a plan only after its audits pass; Estuary commits transactionally. Fivetran checkpoints rather than applying in one step. |
+| 2. Enforce the declared shape | Built into the engines: types, `NOT NULL`, primary and unique keys. | Types and `NOT NULL` are enforced; primary and unique keys mostly are not, on Snowflake and Databricks. dbt's contracts enforce what the platform supports, for SQL models. |
+| 3. Reject a row that breaks a key | Standard: Teradata and Oracle error tables, SSIS error outputs, PowerCenter reject files, DataStage reject links. | Power Query keeps errors per cell and loads the rest. Snowflake for file loads, and recently for DML. Fivetran repairs bad values with a warning, and skips bad rows without keeping them. By hand in dbt, SQLMesh, Dataform and Lakeflow. |
+| 4. Abort above a limit | Standard: Teradata `LOGGING ERRORS WITH LIMIT`, MultiLoad `ERRLIMIT`, Oracle `REJECT LIMIT`, DataStage abort after rows. A halt does not always leave the target as it was. | Snowflake `COPY` with `ON_ERROR`. Lakeflow fails on any violation of an `expect_or_fail`, and Estuary on any document that breaks its schema. dbt tests take thresholds, but run after the table is published. |
+| 5. Guard against abnormal change | Kimball's screens against history; no tool found. No rebuild guard found. | No guard on the share of change found. Rebuild guards, opt-in per table: dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`. A Fivetran re-sync keeps existing rows in its soft-delete and history modes. |
 
 **Change and history**
 
-| Practice | Kimball's standard | Historical tools | Contemporary tools |
-|---|---|---|---|
-| Write only rows that changed | Change data capture: compare with the prior copy, by a checksum on each record. | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. Fivetran and Estuary take changes from the source rather than comparing. |
-| Carry deletes through | Change data capture: detect records deleted at the source. | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture; Estuary from change data capture; Fivetran as soft deletes, where the connector captures them. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
-| Keep history, with change datetimes | Slowly changing dimension manager and surrogate key generator: effective and expiry dates, a new key for each version. | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture, Fivetran history mode. Fivetran stamps every row with its sync datetime. |
+| Expectation | Historical tools | Contemporary tools |
+|---|---|---|
+| 6. Write only rows that changed | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. Fivetran and Estuary take changes from the source rather than comparing. |
+| 7. Carry deletes through | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture; Estuary from change data capture; Fivetran as soft deletes, where the connector captures them. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
+| 8. Keep change datetimes and history | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture, Fivetran history mode. Fivetran stamps every row with its sync datetime. |
 
 **Running**
 
-| Practice | Kimball's standard | Historical tools | Contemporary tools |
+| Expectation | Historical tools | Contemporary tools |
+|---|---|---|
+| 9. Record each load | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results, Fivetran sync logs, Estuary statistics. |
+| 10. Make a rerun safe | PowerCenter resumes from a checkpoint; DataStage sequences restart; MultiLoad restarts its apply. | dbt `retry`; SQLMesh records the intervals it has processed; Snowflake `COPY` skips files it has loaded; Fivetran and Estuary resume from their checkpoints. |
+| 11. Order the work by its dependencies | Declared by hand: precedence constraints, workflow links, load plans. | Inferred from the code in dbt, SQLMesh, Dataform and Lakeflow. |
+| 12. Contain a failure | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
+| 13. Keep the resume point | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; Fivetran and Estuary keep their own cursors and checkpoints; dbt microbatch by configuration. By hand in classic dbt and Dataform incremental models. |
+| 14. Test the data | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations. Most run after the table is written. |
+
+**Orchestrators**
+
+Airflow, Dagster and Prefect do not manage loading. They run the code that does, and the first eight expectations are left to it. What they manage is the running of the work.
+
+| Expectation | Airflow | Dagster | Prefect |
 |---|---|---|---|
-| Record each load, with counts | Audit dimension and workflow monitor: each batch, with the records it processed. | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results, Fivetran sync logs, Estuary statistics. |
-| Order by dependencies | Job scheduler; lineage and dependency. | Declared by hand: precedence constraints, workflow links, load plans. | Inferred from the code in dbt, SQLMesh, Dataform, Lakeflow and Dagster, and from data flow at run time in Prefect. |
-| Contain a failure | Job scheduler and problem escalation. | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
-| Keep the resume point | Change data capture: "all changed data must be identified". | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; Fivetran and Estuary keep their own cursors and checkpoints; dbt microbatch by configuration. By hand in classic dbt and Dataform incremental models. |
-| Test the data | Quality screens, each "simply a test", with failures kept as rows. | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations, Dagster asset checks. Most run after the table is written. |
+| 9. Record each load | Runs and task states; row counts by hand. | Runs and asset materialisations; row counts by hand. | Runs and events; row counts by hand. |
+| 11. Order by dependencies | Declared. | Inferred from asset inputs, or declared. | Inferred from data flow at run time. |
+| 12. Contain a failure | Trigger rules: by default a task whose upstream failed does not run. | Steps downstream of a failure are skipped. | A task whose upstream failed does not run. |
+| 14. Test the data | By configuration. | Asset checks, which can block downstream work. | By hand. |
 
 The survey was made in December 2026, from each vendor's documentation.
 
-### What is missing
+## We need a contract
 
-Nearly every practice in this contract has existed somewhere, much of it for twenty years. The historical tools built rejection and limits in as standard, and change detection as stages. The contemporary frameworks made dependencies, failure handling and tests standard, but mostly left rejection to the engineer, and keep change detection only in their history objects. The ingestion services manage deletes, history and resume points for the data they copy in, but not for the tables an engineer builds from it. One practice, the guard against a load changing an abnormal share of a table, appears in Kimball and in no tool surveyed.
+The survey shows these expectations are widely understood and widely wanted. Every one of them has been built somewhere, much of it twenty years ago. But they are left to the engineer, or met in part, for one kind of object or one mode of load. None of the tools surveyed meets all fourteen, and none holds them across the whole cycle of a table: its first load, every incremental load, a rebuild and a rerun.
 
-Data contracts are a growing practice of agreeing schemas and expectations between the producers and consumers of data, and dbt's model contracts do something similar for a single model, fixing its columns, types and constraints. Both describe the data, rather than what a framework must do with it.
+The guarantees that do exist are mostly built for SQL. dbt's model contracts, for example, do not apply to its [Python models](https://docs.getdbt.com/reference/resource-configs/contract). Lakeflow is the main exception. Yet Python is now an ordinary language for data engineering, used wherever SQL cannot reach.
 
-What has never existed is the declaration: an engineer states a table's keys once, and the practices then hold for that table in every mode, including the first load, a rebuild and a rerun, on any platform. That is what a contract adds.
+Where the expectations are not met, the cost is familiar. Pipelines are fragile: a duplicate slips in, a delete never arrives, a failed load leaves half a table. Each team builds its own staging, comparison and logging, and builds them again on the next platform. And a newcomer has no way to know what is expected, because nothing written down says so.
 
-These practices are old enough, and common enough, to be written down as a contract.
+Data contracts, a growing practice, agree schemas and expectations between the producers and consumers of data, and dbt's model contracts do something similar for a single model. Both describe the data, rather than what a framework must do with it. What has never existed is the declaration: an engineer states a table's keys once, and the expectations then hold for that table in every mode, on any platform.
+
+These expectations are old enough, and common enough, to be written down as a contract.
 
 ## What does a contract look like?
 
