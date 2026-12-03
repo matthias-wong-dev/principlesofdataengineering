@@ -34,31 +34,31 @@ A feature counts here only where it holds. Many exist only in one kind of object
 
 **Loading**
 
-| Practice | Kimball | Historical tools | Contemporary tools |
+| Practice | Kimball's standard | Historical tools | Contemporary tools |
 |---|---|---|---|
-| Stage, then apply in one step | Back room separate from presentation; staging as a restart point. | Teradata MultiLoad applies from work tables; Oracle Data Integrator applies from a staging table in one transaction. Others commit in batches as they load. | Common for a single statement or model. dbt and Lakeflow publish a model in one step; SQLMesh promotes a plan only after its audits pass. |
-| Reject bad rows, keep them with a reason | Error event schema. | Standard: Teradata and Oracle error tables, SSIS error outputs, PowerCenter reject files, DataStage reject links. | Power Query keeps errors per cell and loads the rest. Snowflake for file loads, and recently for DML. By hand in dbt, SQLMesh, Dataform and Lakeflow. |
-| Abort above a limit | Halt as a screen action; threshold screens. | Standard: Teradata `LOGGING ERRORS WITH LIMIT`, MultiLoad `ERRLIMIT`, Oracle `REJECT LIMIT`, DataStage abort after rows. A halt does not always leave the target as it was. | Snowflake `COPY` with `ON_ERROR`. Lakeflow fails on any violation of an `expect_or_fail`. dbt tests take thresholds, but run after the table is published. |
-| Guard against an abnormal share of change | Screens against history. | None found. | None found. |
-| Guard against an accidental rebuild | Not addressed. | None found. | dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`. Opt-in, per table. |
+| Stage, then apply in one step | The back room kept apart from what users query; staging as a restart point for recovery. | Teradata MultiLoad applies from work tables; Oracle Data Integrator applies from a staging table in one transaction. Others commit in batches as they load. | Common for a single statement or model. dbt and Lakeflow publish a model in one step; SQLMesh promotes a plan only after its audits pass. |
+| Reject bad rows, keep them with a reason | Error event tracking: each failed screen recorded, with the record and the reason. | Standard: Teradata and Oracle error tables, SSIS error outputs, PowerCenter reject files, DataStage reject links. | Power Query keeps errors per cell and loads the rest. Snowflake for file loads, and recently for DML. By hand in dbt, SQLMesh, Dataform and Lakeflow. |
+| Abort above a limit | Each screen has an action: halt the process, set the record aside, or tag it. | Standard: Teradata `LOGGING ERRORS WITH LIMIT`, MultiLoad `ERRLIMIT`, Oracle `REJECT LIMIT`, DataStage abort after rows. A halt does not always leave the target as it was. | Snowflake `COPY` with `ON_ERROR`. Lakeflow fails on any violation of an `expect_or_fail`. dbt tests take thresholds, but run after the table is published. |
+| Guard against an abnormal share of change | Screens comparing a load with history, such as a 10% limit on monthly change. | None found. | None found. |
+| Guard against an accidental rebuild | — | None found. | dbt `full_refresh: false`, Dataform `protected`, SQLMesh `disable_restatement`, Lakeflow `pipelines.reset.allowed`. Opt-in, per table. |
 
 **Change and history**
 
-| Practice | Kimball | Historical tools | Contemporary tools |
+| Practice | Kimball's standard | Historical tools | Contemporary tools |
 |---|---|---|---|
-| Write only rows that changed | Compare with the prior copy; a checksum per record. | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. |
-| Carry deletes through | Discussed briefly, for facts at extract. | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
-| Keep history, with change datetimes | Slowly changing dimension manager; effective and expiry dates; surrogate keys. | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture. |
+| Write only rows that changed | Change data capture: compare with the prior copy, by a checksum on each record. | DataStage Change Capture, PowerCenter dynamic lookups, Oracle Data Integrator incremental update, the SSIS slowly changing dimension transform. Each in the jobs that use it. | Only in history objects: dbt snapshots, SQLMesh type 2 models, Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row. |
+| Carry deletes through | Change data capture: detect records deleted at the source. | Oracle Data Integrator journals; SQL Server change data capture. By hand elsewhere. | Snowflake streams and dynamic tables; Lakeflow change capture. dbt snapshots and SQLMesh type 2 models by configuration. Full rebuilds, by rebuilding. |
+| Keep history, with change datetimes | Slowly changing dimension manager and surrogate key generator: effective and expiry dates, a new key for each version. | Kept by the engine: Teradata temporal tables, Oracle Flashback Data Archive, SQL Server temporal tables. Type 2 wizards and stages in the ETL tools. | dbt snapshots, SQLMesh type 2 models, Lakeflow change capture. |
 
 **Running**
 
-| Practice | Kimball | Historical tools | Contemporary tools |
+| Practice | Kimball's standard | Historical tools | Contemporary tools |
 |---|---|---|---|
-| Record each load, with counts | Audit dimension; batch records. | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results. |
+| Record each load, with counts | Audit dimension and workflow monitor: each batch, with the records it processed. | PowerCenter and DataStage keep row counts per run; SSIS logs execution. | Lakeflow event log, Snowflake query history, dbt run results. |
 | Order by dependencies | Job scheduler; lineage and dependency. | Declared by hand: precedence constraints, workflow links, load plans. | Inferred from the code in dbt, SQLMesh, Dataform, Lakeflow and Dagster. |
-| Contain a failure | Problem escalation. | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
-| Keep the resume point | Change data capture must be "absolutely fool proof". | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; dbt microbatch by configuration. By hand in classic dbt and Dataform incremental models. |
-| Test the data | Quality screens; failures kept as rows. | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations, Dagster asset checks. Most run after the table is written. |
+| Contain a failure | Job scheduler and problem escalation. | By configuration: SSIS precedence constraints, workflow link conditions. | Mostly standard: a failure skips its descendants and the rest continue. |
+| Keep the resume point | Change data capture: "all changed data must be identified". | PowerCenter saves mapping variables only when a session succeeds; Oracle Data Integrator journals; SQL Server change tracking. | Snowflake streams advance only on commit; SQLMesh records processed intervals; dbt microbatch by configuration. By hand in classic dbt and Dataform incremental models. |
+| Test the data | Quality screens, each "simply a test", with failures kept as rows. | Add-ons: DataStage data rules, PowerCenter data validation. | Built in: dbt tests, SQLMesh audits, Dataform assertions, Lakeflow expectations, Dagster asset checks. Most run after the table is written. |
 
 The survey was made in December 2026, from each vendor's documentation.
 
