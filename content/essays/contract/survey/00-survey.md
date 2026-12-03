@@ -39,7 +39,7 @@ Every expectation is provided by at least seven of the fourteen tools, and most 
 
 ## What has changed
 
-**Rejecting bad rows.** The historical tools set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Above a limit, by count or percentage, they stopped. Among today's tools this is uncommon. A duplicate is usually loaded, because keys are not enforced, or merged into the existing row by an incremental model. Where a contemporary tool stops a load, it usually stops on the first violation.
+**Rejecting bad rows.** The historical tools set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Above a limit, by count or percentage, they stopped. Among today's tools, rejecting a duplicate is largely gone. The one exception found is Azure Data Factory's copy activity, which can skip and log a duplicate when the destination is a SQL database that enforces the key. Elsewhere a duplicate is loaded, because keys are not enforced, or merged into the existing row by an incremental model. An engineer who wants duplicates set aside, with the reason kept, has to build it by hand. Where a contemporary tool stops a load, it usually stops on the first violation.
 
 **Comparing rows.** Comparing incoming rows with the target, to write only those that changed, was a standard stage in the historical ETL tools. Today it is found mainly in history objects, such as dbt snapshots, SQLMesh type 2 models and Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row.
 
