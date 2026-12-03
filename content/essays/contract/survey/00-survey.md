@@ -8,11 +8,9 @@ lede: Which historical and contemporary tools provide each of the fifteen expect
 description: Which of fourteen historical and contemporary data engineering tools provide each of the fifteen expectations of the data engineering contract, made in December 2026 from each vendor's documentation.
 ---
 
-This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). For each of the [fifteen expectations](/contract/#fifteen-expectations), it records which tools provide it, in full or in part. Fourteen tools were surveyed: five historical and nine contemporary. [Kimball's standards](/contract/survey/kimball/) are the reference. The survey was made in December 2026 from each vendor's own documentation, and each tool has a page with its findings and sources.
+This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). For each of the [fifteen expectations](/contract/#fifteen-expectations), we record which tools provide it, in full or in part. We surveyed fourteen tools, five historical and nine contemporary, with [Kimball's standards](/contract/survey/kimball/) as the reference. The survey was made in December 2026 from each vendor's documentation. Each tool has a page with its findings and sources.
 
-Orchestrators such as Airflow, Dagster and Prefect are not included. They run the code that loads data, and leave these expectations to it.
-
-If a tool provides something that is missing here, let me know and I can update the survey.
+Orchestrators such as Airflow, Dagster and Prefect are not included, because they run the code that loads data and leave these expectations to it.
 
 ## Summary
 
@@ -34,28 +32,30 @@ If a tool provides something that is missing here, let me know and I can update 
 | 14. Advance the bookmark only on success | [PowerCenter](/contract/survey/informatica-powercenter/), [SQLMesh](/contract/survey/sqlmesh/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Oracle](/contract/survey/oracle/), [SQL Server and SSIS](/contract/survey/sql-server-ssis/), [dbt](/contract/survey/dbt/), [Power Query](/contract/survey/power-query/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 11 of 14 |
 | 15. Run data tests and keep failing rows | [PowerCenter](/contract/survey/informatica-powercenter/), [DataStage](/contract/survey/ibm-datastage/), [dbt](/contract/survey/dbt/), [SQLMesh](/contract/survey/sqlmesh/), [Dataform](/contract/survey/dataform/), [Snowflake](/contract/survey/snowflake/), [Lakeflow](/contract/survey/databricks-lakeflow/), [Fivetran](/contract/survey/fivetran/), [Estuary](/contract/survey/estuary/) | [Oracle](/contract/survey/oracle/), [Data Factory](/contract/survey/azure-and-fabric-data-factory/) | 11 of 14 |
 
+If a tool provides an expectation that is not recorded here, please contact [matthias@datawithoutguessing.com](mailto:matthias@datawithoutguessing.com).
+
 **In full** means the tool provides the expectation built in or by configuration, for ordinary tables, in every mode of load. **In part** means it holds for some kinds of object or some modes of load; the tool's page gives the detail. Expectations 3 and 4 concern the contract's bad row only: a duplicate on a primary or unique key, or a null in a required column.
 
-All but one expectation is provided by at least seven of the fourteen tools, and most by eleven or more. The exception is the fifth, aborting when changed rows exceed a threshold: Kimball sets it out as a screen against history, and no tool surveyed provides it. Several expectations were standard features of the historical tools. Others, such as dependency ordering, tests and blocking unplanned rebuilds, are more widely provided now.
+All but one expectation is provided by at least seven of the fourteen tools, and most by eleven or more. The exception is the fifth, aborting when changed rows exceed a threshold, which Kimball describes as a screen against history and no tool surveyed provides. Several expectations were standard in the historical tools. Others, such as dependency ordering, tests and blocking unplanned rebuilds, are more widely provided by the contemporary tools.
 
 ## What has changed
 
-**Rejecting bad rows.** The historical tools set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Above a limit, by count or percentage, they stopped. Among today's tools, rejecting a duplicate is largely gone. The one exception found is Azure Data Factory's copy activity, which can skip and log a duplicate when the destination is a SQL database that enforces the key. Elsewhere a duplicate is loaded, because keys are not enforced, or merged into the existing row by an incremental model. An engineer who wants duplicates set aside, with the reason kept, has to build it by hand. Where a contemporary tool stops a load, it usually stops on the first violation.
+**Validating before the write.** Oracle Data Integrator checks keys, nulls and an error limit in its staging table before the apply, and SQLMesh runs its blocking audits before it promotes a plan. In the other tools, checks run as rows are written, or after the table is published, as most data tests do.
 
-**Comparing rows.** Comparing incoming rows with the target, to write only those that changed, was a standard stage in the historical ETL tools. Today it is found mainly in history objects, such as dbt snapshots, SQLMesh type 2 models and Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row.
+**Rejecting rows.** The historical tools set aside rows that the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Above a limit, set as a count or a percentage, they stopped the load. Among the contemporary tools, rejecting a duplicate is uncommon. The one case found is the Azure Data Factory copy activity, which can skip and log a duplicate when the destination is a SQL database that enforces the key. Otherwise a duplicate is loaded, because keys are not enforced, or merged into the existing row by an incremental model, and an engineer who wants it set aside builds that by hand. Where a contemporary tool stops a load, it usually stops on the first violation.
 
-**Change datetimes and history.** No tool records insert, update and delete datetimes on every ordinary table. They come with particular kinds of object: temporal tables, slowly changing dimension stages, dbt snapshots, SQLMesh type 2 models. Keeping prior versions, where declared, is widely provided, by the historical databases in the engine and by today's tools through history objects.
+**Guarding change.** No tool stops a load that would change more than a set share of a table. Ten tools block or limit unplanned rebuilds, usually through a setting on each table.
 
-**Validating before the write.** Oracle Data Integrator checks keys, nulls and an error limit in its staging table before the apply, and SQLMesh runs its blocking audits before it promotes a plan. Elsewhere, checks either run as rows are written, or run after the table is published, as most data tests do.
+**Comparing rows.** Comparing incoming rows with the target, to write only those that changed, was a standard stage in the historical ETL tools. Among the contemporary tools it is found mainly in history objects, such as dbt snapshots, SQLMesh type 2 models and Lakeflow change capture from snapshots. Ordinary incremental loads rewrite every matched row.
 
-**Guarding change.** No tool stops a load that would change more than a set share of a table. Ten block or limit unplanned rebuilds, mostly by a setting on each table.
+**Change datetimes and history.** No tool records insert, update and delete datetimes on every ordinary table. They are recorded by particular kinds of object: temporal tables, slowly changing dimension stages, dbt snapshots and SQLMesh type 2 models. Keeping prior versions where declared is widely provided, in the engine by the historical databases and through history objects by the contemporary tools.
 
-**Running.** Recording loads, ordering work by its dependencies, containing a failure and testing the data are more widely provided now. Dependencies are inferred from the code, a failure commonly skips only what depends on it, and tests are built in, though most run after the table is written.
+**Running.** Logging loads, ordering work by its dependencies, skipping only dependent loads on failure, and testing data are more widely provided by the contemporary tools. Dependencies are inferred from the code, and tests are built in, though most run after the table is written.
 
 **Python.** Most of these features apply to SQL. dbt's model contracts, for example, do not apply to its Python models. Lakeflow is the main exception.
 
 ## How the survey was made
 
-Each tool was graded on each expectation as built in, by configuration, partial, by hand, or not supported, and each grade records the kinds of object and the modes of load it holds for: the first load, incremental loads, a rebuild and a rerun. Built in and by configuration count as in full when they hold for ordinary tables in every mode. The tool pages show the expectations each tool provides; where it does not provide one, the expectation is left off its page.
+We graded each tool on each expectation as built in, by configuration, partial, by hand, or not supported, and each grade records the kinds of object and the modes of load it holds for: the first load, incremental loads, a rebuild and a rerun. Built in and by configuration count as in full when they hold for ordinary tables in every mode. The tool pages show the expectations each tool provides; where it does not provide one, the expectation is left off its page.
 
-Every finding was checked against the vendor's documentation. Where a page could not be read in full, the note says so, and the finding rests on the vendor's text as quoted elsewhere. This applies to most Teradata and Informatica PowerCenter findings.
+We checked every finding against the vendor's documentation. Where a page could not be read in full, the note says so, and the finding rests on the vendor's text as quoted elsewhere. This applies to most Teradata and Informatica PowerCenter findings.

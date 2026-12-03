@@ -4,7 +4,7 @@ nav_title: "Dataform"
 url: "/contract/survey/dataform/"
 weight: 9
 label: "Survey \u00b7 Contemporary"
-lede: "SQL workflows, native to BigQuery."
+lede: "A SQL workflow framework for BigQuery."
 description: "What Dataform provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

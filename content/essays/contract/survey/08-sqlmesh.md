@@ -4,7 +4,7 @@ nav_title: "SQLMesh"
 url: "/contract/survey/sqlmesh/"
 weight: 8
 label: "Survey \u00b7 Contemporary"
-lede: "A plan before every change, and environments without copying data."
+lede: "A SQL and Python transformation framework with plans and virtual environments."
 description: "What SQLMesh provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

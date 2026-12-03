@@ -4,7 +4,7 @@ nav_title: "SQL Server and SSIS"
 url: "/contract/survey/sql-server-ssis/"
 weight: 4
 label: "Survey \u00b7 Historical"
-lede: "The trusted workhorse of the Microsoft data platform, one package at a time."
+lede: "Microsoft's relational database, with SQL Server Integration Services for the pipeline."
 description: "What SQL Server with SSIS provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

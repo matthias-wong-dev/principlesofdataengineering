@@ -4,7 +4,7 @@ nav_title: "DataStage"
 url: "/contract/survey/ibm-datastage/"
 weight: 6
 label: "Survey \u00b7 Historical"
-lede: "Parallel jobs, reject links, and the canvas that ran the enterprise."
+lede: "An enterprise ETL tool with a parallel engine, first released in 1997."
 description: "What IBM DataStage provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

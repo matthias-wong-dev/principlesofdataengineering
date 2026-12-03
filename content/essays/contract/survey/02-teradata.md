@@ -4,7 +4,7 @@ nav_title: "Teradata"
 url: "/contract/survey/teradata/"
 weight: 2
 label: "Survey \u00b7 Historical"
-lede: "Massively parallel since the 1980s, and the warehouse many of us learned on."
+lede: "A massively parallel database, in production since 1984, loaded through its own utilities."
 description: "What Teradata provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

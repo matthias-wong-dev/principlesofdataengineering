@@ -4,7 +4,7 @@ nav_title: "dbt"
 url: "/contract/survey/dbt/"
 weight: 7
 label: "Survey \u00b7 Contemporary"
-lede: "The tool that taught analytics to work like software engineering."
+lede: "A SQL-first transformation framework, first released in 2016."
 description: "What dbt provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

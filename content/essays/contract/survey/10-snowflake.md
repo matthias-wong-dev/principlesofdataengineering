@@ -4,7 +4,7 @@ nav_title: "Snowflake"
 url: "/contract/survey/snowflake/"
 weight: 10
 label: "Survey \u00b7 Contemporary"
-lede: "The data cloud that separated storage from compute."
+lede: "A cloud data platform, with streams, tasks and dynamic tables for pipelines."
 description: "What Snowflake provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 

@@ -4,7 +4,7 @@ nav_title: "Fivetran"
 url: "/contract/survey/fivetran/"
 weight: 14
 label: "Survey \u00b7 Contemporary"
-lede: "Point it at a source, and the data arrives."
+lede: "A managed service that replicates sources into a warehouse or lake."
 description: "What Fivetran provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
