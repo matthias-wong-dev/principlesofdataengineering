@@ -75,7 +75,7 @@ select [Email]
 
 The query returns the rows. Everything else follows from the declaration.
 
-The keys and `Not null` decide what is rejected. A customer whose email or customer id appears twice in the extract, or who has no segment, is set aside with the reason, and the rest of the day's customers load.
+The keys and `Not null` decide what is rejected. A customer whose email or customer id appears twice in the extract, or who has no segment, is set aside with the reason, and the rest of the day's customers load. The rows set aside are kept in `Sales.Customer_Reject`, in the same schema, with the table's columns and the reason, so the engineer reads them as they would read the table.
 
 The `Comparison exclusions` line decides what counts as a change. The CRM sends every customer, every day, and `Original source file` names that day's extract, so it differs for every row on every load. If it were compared, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: retain` would keep a new copy of every customer every day.
 
