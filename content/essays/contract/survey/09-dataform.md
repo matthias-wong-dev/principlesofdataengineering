@@ -10,7 +10,7 @@ description: "What Dataform provides of the fifteen expectations of the data eng
 
 **In full: 4 of 15 expectations. In part: 5 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 Dataform, acquired by Google in 2020, compiles SQLX files into a graph of actions that run in BigQuery. Actions include tables, views, incremental tables and assertions. Dependencies come from `ref()`.
 

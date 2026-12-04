@@ -10,7 +10,7 @@ description: "What Azure and Fabric Data Factory provides of the fifteen expecta
 
 **In full: 5 of 15 expectations. In part: 8 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 Azure Data Factory, released in 2015, copies and transforms data through pipelines of activities. Fabric Data Factory, from 2023, is its successor and adds the Copy job. The copy activity moves data in bulk from a source to a sink. Dataflow Gen2, Fabric's Power Query transformation item, is surveyed on [its own page](/contract/survey/dataflow-gen2/).
 

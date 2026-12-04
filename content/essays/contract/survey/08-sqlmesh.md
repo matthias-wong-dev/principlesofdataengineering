@@ -10,7 +10,7 @@ description: "What SQLMesh provides of the fifteen expectations of the data engi
 
 **In full: 4 of 15 expectations. In part: 9 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 SQLMesh, first released in 2022, is a SQL and Python transformation framework built on the SQLGlot parser. Each model has a kind, such as full, incremental by time range or type 2 history. Changes are applied through a reviewed plan, and the intervals each model has processed are kept as state.
 

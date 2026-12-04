@@ -10,7 +10,7 @@ description: "What IBM DataStage provides of the fifteen expectations of the dat
 
 **In full: 6 of 15 expectations. In part: 6 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 DataStage became generally available in 1997. IBM acquired it in 2005, and it has since been part of IBM Information Server. Jobs are built from stages and links, and job sequences run jobs in order. Its parallel engine added stages such as Change Capture and Change Apply.
 

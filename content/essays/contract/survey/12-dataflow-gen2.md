@@ -10,7 +10,7 @@ description: "What Dataflow Gen2 provides of the fifteen expectations of the dat
 
 **In full: 1 of 15 expectations. In part: 8 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 Dataflow Gen2, released with Microsoft Fabric in 2023, is the Power Query Online item in Fabric Data Factory. Each query is a series of steps in the M language, and a query can load its result to an output destination such as a Lakehouse, a Warehouse or an Azure SQL database, by replacing or appending rows. A refresh runs on demand, on a schedule, or from the Dataflow activity of a pipeline.
 

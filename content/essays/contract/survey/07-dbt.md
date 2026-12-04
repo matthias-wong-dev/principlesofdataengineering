@@ -10,7 +10,7 @@ description: "What dbt provides of the fifteen expectations of the data engineer
 
 **In full: 4 of 15 expectations. In part: 9 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 dbt, first released in 2016, is a transformation framework in which each model is a `select` statement. dbt generates the statements that build a model as a view, a table, an incremental table or a snapshot, and infers dependencies from `ref()` and `source()`. The survey covers dbt 1.x and 2.0.
 

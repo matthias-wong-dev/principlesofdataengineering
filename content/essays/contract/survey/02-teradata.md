@@ -10,7 +10,7 @@ description: "What Teradata provides of the fifteen expectations of the data eng
 
 **In full: 3 of 15 expectations. In part: 6 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
 
 Teradata is a massively parallel relational database. The first system shipped in 1984, and it is sold today as Teradata Vantage. Data is loaded with separate utilities: FastLoad for empty tables, MultiLoad for populated tables, and later Teradata Parallel Transporter. Later releases added error tables for `INSERT ... SELECT` and `MERGE`, identity columns and temporal tables. Teradata Professional Services also sold the Teradata Control Framework (GCFR), a set of load patterns, stream control and audit built on the database. Its behaviour is documented only in secondary sources and unofficial copies of its code, so it is not graded here.
 
