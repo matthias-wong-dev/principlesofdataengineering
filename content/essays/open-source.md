@@ -45,7 +45,7 @@ Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loa
 
 ## Meeting the data engineering contract
 
-As a demonstration of the data engineering contract, consider a table. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
+To demonstrate the data engineering contract working, I have implemented it on Fabric, as Weaver. Consider a table. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
 
 ```sql
 /*
@@ -148,7 +148,7 @@ It is accurate whatever happened in between: a missed run, a file that arrived l
 
 Everything else is the same as for the customer table. The framework stages the orders, rejects any with a duplicate order id or no customer id, compares the rest with the table, applies the cancellations as deletes, records the change datetimes, and moves the bookmark only if the load succeeds. If tonight's load fails, tomorrow's load reads both nights' files.
 
-These examples are written for Weaver. From the declaration alone, Weaver stages each load, rejects the rows that break the keys, compares rows with the table, applies deletes, records change datetimes, keeps history where declared, stops a load that would change too much, and keeps the bookmark. It does this for every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
+From the declaration alone, Weaver stages each load, rejects the rows that break the keys, compares rows with the table, applies deletes, records change datetimes, keeps history where declared, stops a load that would change too much, and keeps the bookmark. It does this for every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
 
 The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read: the file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps working code.
 
