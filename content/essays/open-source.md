@@ -24,21 +24,11 @@ With the move to cloud platforms and SQL-first frameworks, much of this was left
 
 ## Isn't this what dbt provides?
 
-In part. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common. As of the end of 2026, it leaves these to the engineer, to an extent that depends on the platform:
+In part. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common. The [survey](/contract/survey/dbt/) records what it provides against each expectation.
 
-- **Keys are not enforced consistently.** dbt passes declared constraints to the platform, and whether a primary or unique key is enforced depends on the platform. A `unique_key` matches incoming rows to existing ones but does not make them unique.
-- **Tests run after the write.** When a uniqueness test fails, the duplicate is already in the table that reports read.
-- **Rows are not rejected.** A load cannot set aside the offending rows with a reason and load the rest. It fails, or it lets them through.
-- **Changes are not limited.** Nothing stops a truncated extract from deleting or overwriting rows in bulk.
-- **Deletes are not carried through by default.** Depending on the platform and the incremental strategy, rows removed from the source remain in an incremental model unless handled separately.
-- **Change datetimes and history depend on materialisation.** A table model is rebuilt on every run, and history requires a snapshot, a separate resource with a different table shape.
-- **No bookmark is recorded.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
+Two gaps matter most for incremental loads. Tests run after the write, so when a uniqueness test fails, the duplicate is already in the table. And no bookmark is recorded: an incremental model filters on a datetime in the data, not on the point a load reached.
 
-Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute, and the business often finds the wrong number before the engineer does.
-
-Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
-
-Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. Each fills them for the models that use it, so the same engineering standards are not applied uniformly across tables.
+These compound: errors can get into the table, but there is no record of a safe point to resume from.
 
 dbt's [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) chooses its batches from the current time and a set `lookback`, counted in event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`." It does not record whether the models it reads have loaded cleanly up to that window.
 
