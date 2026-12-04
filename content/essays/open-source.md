@@ -28,7 +28,7 @@ Mostly. dbt does a great deal. It brought version control, modular SQL, dependen
 
 However, as the [survey](/contract/survey/dbt/) shows, some important expectations are still missing. The engineer is left to reject bad rows before the write, guard against a truncated extract, and record where each load reached.
 
-Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
+Two of these compound: errors can get into the table, but there is no record of a safe point to resume from.
 
 The community has filled many of these gaps with macros, custom materialisations and packages, written in Jinja around the SQL. Each adds a layer of complexity.
 
@@ -45,7 +45,7 @@ select *
 -- row_updated_at: when the row last changed in orders
 ```
 
-This would allow each load to pick up every row that changed since its last clean load began, however late it arrived. Much business data keeps changing for months or years after the date it records, such as an order refunded or a claim reopened, and each change would be picked up when it happens.
+This would allow each load to pick up every row that changed since its last clean load began, however late it arrived. Much business data keeps changing for months or years after the date it records, such as an order refunded or a claim reopened, and each change would be picked up by the next load.
 
 Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors are safe to start from. Incremental loads could then resume without loss.
 
