@@ -67,6 +67,12 @@ def acquire(staging, last_day):
     return staging
 ```
 
+In this example, the engineer declares which files the folder manages, and writes the Python that calls the API and saves one file per day.
+
+The framework does the rest. It stages the files and reconciles them with the folder. It records which files arrived, changed or were removed, and when. It advances the bookmark only when the load succeeds, so a failed call is made again on the next run.
+
+The engineer writes none of this, and can expect it of any conforming framework.
+
 ## Keys
 
 Defaults apply when a key is omitted.

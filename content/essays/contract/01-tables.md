@@ -173,6 +173,12 @@ def read(new_files):
     })[["Sales ID", "Sales date", "Status code", "Campaign code", "Sales value"]]
 ```
 
+In these examples, the engineer declares what each table is: what it represents, its keys, the columns that must have a value, and whether it keeps history. The logic is an ordinary SQL query or Python function that returns the rows.
+
+Whatever the language, the framework does the rest. It stages the rows and checks the keys. It rejects the sales that break them and keeps each with the reason. It compares the remaining rows with the table, and applies the inserts, updates and deletes. It records when each row was inserted, updated and deleted, keeps prior versions where history is declared, and logs the load. For `CakeV2.Sales`, it also keeps the bookmark, so the next load reads only the files that have arrived since.
+
+The engineer writes none of this, and can expect it of any conforming framework.
+
 ## Keys
 
 Defaults apply when a key is omitted.

@@ -39,6 +39,12 @@ Dependencies:
 
 `CakeV2.Sales` is declared `Incremental: true`. On each load, its logic asks for the export files changed since its bookmark, and returns the latest state of the sales in them. Sales it does not return are left alone. If the load fails, the bookmark stays where it was, and the next load asks for the same files again.
 
+In these examples, the engineer declares what each object reads, where the framework cannot infer it, and writes the logic that produces its rows.
+
+The framework does the rest. It runs each object after the objects it reads. When a load fails, it skips the loads that depend on it and runs the others. It keeps each object's bookmark, and moves it only when the load succeeds.
+
+The engineer writes none of this, and can expect it of any conforming framework.
+
 ## Keys
 
 | Key | Default | Meaning |

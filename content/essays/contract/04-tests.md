@@ -86,6 +86,12 @@ select distinct 'CakeV2', s.[Status code]
                       and m.[Status code] = s.[Status code]);
 ```
 
+In these examples, the engineer states each check in business terms and writes its queries: an expected and an actual result for the test, and the contradicting rows for the assumption.
+
+The framework does the rest. It runs each check after the tables it reads have loaded. It compares expected and actual in both directions, and records the outcome with the rows that differ. It reports a failed test and a failed assumption as different kinds of failure, so that the right person acts on each.
+
+The engineer writes none of this, and can expect it of any conforming framework.
+
 ## Keys
 
 | Key | Applies to | Required | Meaning |
