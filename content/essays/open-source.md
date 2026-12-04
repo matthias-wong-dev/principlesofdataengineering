@@ -34,7 +34,9 @@ In part. dbt does a great deal. It brought version control, modular SQL, depende
 - **Change datetimes and history depend on materialisation.** A table model is rebuilt on every run, and history requires a snapshot, a separate resource with a different table shape.
 - **There is no bookmark.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
 
-Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute, and the business often finds the wrong number before the engineer does. Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
+Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute, and the business often finds the wrong number before the engineer does.
+
+Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
 
 Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. However, difficulties still remain. For example, a model's engineering behaviour is entangled with its materialisation, its incremental strategy and its platform: change datetimes and history come only with snapshots, and how merges and deletes behave depends on the strategy and the adapter. So the same engineering standards are not applied uniformly across tables.
 
