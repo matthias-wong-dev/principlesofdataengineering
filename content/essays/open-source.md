@@ -24,23 +24,17 @@ With the move to cloud platforms and SQL-first frameworks, much of this was left
 
 ## Isn't this what dbt provides?
 
-In part. dbt brought software engineering practice to analytics: version control, modular SQL, dependency management, testing and documentation. Much of the contract builds on the practices it made common.
+In part. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common. As of the end of 2026, it leaves these to the engineer:
 
-dbt asks the engineer to describe how data is transformed and tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to provide the mechanics. dbt's model contracts declare a model's columns, types and constraints, but do not provide the mechanics that make the constraints hold. As of the end of 2026, dbt leaves three areas to the engineer.
+- **Keys are not enforced.** A `unique_key` matches incoming rows to existing ones but does not make them unique.
+- **Tests run after the write.** When a uniqueness test fails, the duplicate is already in the table that reports read.
+- **Rows are not rejected.** A load cannot set aside the offending rows with a reason and load the rest. It fails, or it lets them through.
+- **Changes are not limited.** Nothing stops a truncated extract from deleting or overwriting rows in bulk.
+- **Deletes are not carried through.** Rows removed from the source remain in an incremental model unless handled separately.
+- **Change datetimes and history depend on materialisation.** A table model is rebuilt on every run, and history requires a snapshot, a separate resource with a different table shape.
+- **There is no bookmark.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
 
-### Guarantees depend on materialisation
-
-A table model is rebuilt on every run and does not record when its rows changed. Merging on a key requires an incremental model with a `unique_key`, which matches incoming rows to existing ones but does not make them unique. Rows removed from the source stay unless handled separately. History requires a snapshot, a separate resource with a different table shape. Macros can fill each gap. The contract asks for the primary key to be enough.
-
-### Fault tolerance
-
-dbt tests run after a model is built. When a uniqueness test fails, the duplicate is already in the table, and any report reading it already sees it. In an incremental model, it remains until the table is rebuilt. A failing test stops downstream models, so the data is not delivered. A test set to warn lets the duplicate through. Declared constraints do not help: on Fabric and many other platforms they are not enforced, and where they are, one violation fails the whole statement.
-
-The contract asks for the checks to run before the target is written. The framework rejects the offending rows with the reason and loads the rest, or, where the engineer declares it, aborts and leaves the table unchanged. See [rejecting a stray row](/contract/#rejecting-a-stray-row).
-
-### Incremental loads
-
-dbt keeps no bookmark. An incremental model filters on a source datetime instead. A source datetime describes the data, not the point a load reached, and it becomes unreliable when a table draws on several sources. Microbatch divides the work into windows of event time, which also describes the data. The contract asks the framework to record when each table last began reading its sources on a successful load, and to start the next load from there. See [loading incrementally](/contract/#loading-incrementally).
+Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. A merge fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute. Each project maintains its own macros and custom strategies to fill the gaps, and the business often finds the wrong number before the engineer does.
 
 ## Meeting the data engineering contract
 
