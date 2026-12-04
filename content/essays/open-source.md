@@ -45,7 +45,7 @@ Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loa
 
 ## Meeting the data engineering contract
 
-As a demonstration of the data engineering contract, consider a table in Weaver. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
+As a demonstration of the data engineering contract, consider a table. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
 
 ```sql
 /*
@@ -138,9 +138,17 @@ class Sales__Order(Table):
         return rows.where("`Order status` <> 'cancelled'"), cancelled
 ```
 
-The function reads only the files that arrived since the table's bookmark, and returns two things: the orders, and the ids of the orders cancelled in those files.
+The function reads only the files that arrived since the table's bookmark, and returns two things: the orders, and the ids of the orders cancelled in those files. The incremental read is one line:
 
-Everything else is the same as for the customer table. Weaver stages the orders, rejects any with a duplicate order id or no customer id, compares the rest with the table, applies the cancellations as deletes, records the change datetimes, and moves the bookmark only if the load succeeds. If tonight's load fails, tomorrow's load reads both nights' files.
+```python
+arrived = extract.files_since(self.bookmark())
+```
+
+It is accurate whatever happened in between: a missed run, a file that arrived late, or a file that was reissued.
+
+Everything else is the same as for the customer table. The framework stages the orders, rejects any with a duplicate order id or no customer id, compares the rest with the table, applies the cancellations as deletes, records the change datetimes, and moves the bookmark only if the load succeeds. If tonight's load fails, tomorrow's load reads both nights' files.
+
+The framework in these examples is Weaver. It meets each of the fifteen expectations as follows:
 
 | Expectation | In Weaver | Significance |
 |---|---|---|
