@@ -159,6 +159,6 @@ The authoring itself is unchanged. The table is written in the platform's own la
 
 I wrote Weaver for Fabric because that was the platform my clients used. I needed robust data engineering automated, so that I could focus on the business logic in plain SQL and Python and leave the standard engineering machinery to the framework. If it doesn't exist, it needs to be created.
 
-The work does not have to be mine. The strength of a contract is that it does not depend on any framework. A primary key is declared the same way in every framework, and anyone who follows the contract gives the same guarantees. We spend less time on the tool and its edge cases, and more on the business problem.
+The work does not have to be mine. The strength of a contract is that it does not depend on any framework. A primary key is declared the same way in every framework, and anyone who follows the contract gives the same guarantees. It also lets each implementation use the best of its platform. Change datetimes can come from SQL Server's temporal tables or Delta Lake's change data feed, and the framework builds them where a platform has no such feature. We spend less time on the tool and its edge cases, and more on the business problem.
 
 I invite others to take the contract, implement it on their own platforms, and share an open-source implementation. If my next client uses Databricks, that is what I will do too.
