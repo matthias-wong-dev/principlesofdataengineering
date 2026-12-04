@@ -12,7 +12,7 @@ description: The data engineering contract implemented as an open-source framewo
 
 In practice, this means an engineer can declare a table's primary key on a platform and expect the framework to provide what follows from it.
 
-I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver generates the staging, comparison, rejection, logging and bookmarks from it.
+I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver provides the staging, comparison, rejection, logging and bookmarks that follow from it.
 
 Why Fabric? It is the platform I happened to be using, and I need it for work. Nothing in the contract is specific to Fabric, and it could be implemented on other platforms in the same way.
 
