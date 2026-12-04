@@ -32,16 +32,6 @@ dbt and the contract divide responsibility differently. dbt asks the engineer to
 
 As of the end of 2026, there are several areas where the contract asks for something dbt does not provide.
 
-### Language
-
-dbt is primarily a SQL transformation framework. Python models are supported on some platforms, but not in Microsoft's adapters for Fabric. The survey found the same pattern elsewhere: most of these features apply to SQL.
-
-Much data engineering is done in Python: calling an API, reading an unusual file format, parsing a document or extracting data from a published workbook. This is usually where a pipeline begins.
-
-dbt was designed as the transformation layer, with ingestion left to other tools. The contract covers the whole pipeline, including acquisition. Data acquired from outside often has no reliable change datetimes, so acquisition needs to record when data arrived and when it changed, and to keep any change information the source provides. If acquisition is outside the framework, the record of change starts later than it should. Acquired files need the same record: what arrived, when, and what changed.
-
-A typical project is therefore split: Python notebooks for ingestion, a Spark SQL project for the silver layer, and a SQL project for the gold layer. Each has its own conventions, and they do not join up at the boundaries, although the data passes through all three. The contract applies to a table whatever language defines it.
-
 ### Guarantees depend on materialisation
 
 In dbt, what a table receives depends on how it is materialised.
@@ -73,6 +63,56 @@ A row update datetime added to the target does not solve this either. If it is i
 dbt's microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry failed batches. Its documentation refers to a bookmark, but it determines which window of event time to process next, not where the pipeline last successfully began reading its sources. Event time describes the data; a bookmark describes the pipeline.
 
 Without a bookmark, an engineer either accepts a less reliable incremental load or builds the mechanism separately. The mechanism itself is simple: record when each table last began reading its sources on a successful load, and start the next load from there.
+
+## Meeting the data engineering contract
+
+In Weaver, a table is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This is a table from Weaver's example workspace:
+
+```sql
+/*
+Table ID: Reporting.CustomerRevenue
+
+Description: Revenue per customer, with a surrogate key for the BI model.
+
+Lineage: $Reporting.OrderSummary
+
+Primary key: Customer id
+
+Identity: Customer key
+
+Comparison columns: Customer name, Order count, Total amount
+*/
+
+select s.[Customer id]
+     , s.[Customer name]
+     , s.[Order count]
+     , s.[Total amount]
+  from [Reporting].[OrderSummary] s
+```
+
+The query returns the rows. Everything else follows from the declaration.
+
+| Expectation | In Weaver | Significance |
+|---|---|---|
+| 1. Validate in staging before writing to the target | Every load stages its rows and runs all checks on the staged data before the target is changed. A rerun stages again. | A load that fails its checks leaves the target as it was. |
+| 2. Enforce keys and required columns | `Primary key`, `Unique keys` and `Not null` are checked on every load. | Keys hold on platforms that do not enforce them, including Fabric. |
+| 3. Reject rows with a duplicate key or a null, with the reason | Offending rows are set aside with the reason, and the rest load. | One stray row neither stops the load nor reaches the table. |
+| 4. Abort when rejected rows exceed a threshold | `Reject percentage threshold`. | A broken source stops the load, rather than loading mostly rejects. |
+| 5. Abort when changed rows exceed a threshold | `Delete percentage threshold` (5% by default) and `Update percentage threshold` (20%). | A truncated extract or a faulty join cannot empty or rewrite an established table. |
+| 6. Block unplanned rebuilds | `Prohibit rebuild`. | A deployment cannot drop history that the sources no longer hold. |
+| 7. Compare rows, and write only those that changed | Each row carries a `Row signature`, and only rows whose signature changed are written. | An update datetime records a real change. |
+| 8. Apply deletes to the target and its dependants | Each full load checks the primary key against the source, so deletes carry through to every table that declares one. An incremental load takes a custom delete, written in plain SQL or Python. | Deletes need no separate process. |
+| 9. Record insert, update and delete datetimes on every row | `Row insert datetime`, `Row update datetime` and `Row delete datetime` on every table. | Every table can say what changed and when, without a snapshot. |
+| 10. Keep prior versions where history is declared | `History: retain` keeps each prior version. | History is a setting on a table, not a different kind of object. |
+| 11. Log each load's outcome and row counts | The load status and statistics tables record the outcome, start and end, workflow id, and rows inserted, updated, deleted and rejected. | Every row can be traced to the load that wrote it. |
+| 12. Run loads in dependency order | Dependencies are read from the code, or declared under `Dependencies`. | |
+| 13. On failure, skip only dependent loads | A failed load blocks only the loads that depend on it. | |
+| 14. Advance the bookmark only on success | Each table's bookmark is kept in a bookmark table and advanced when the load commits. | An incremental load resumes from where the last successful load began, not from a proxy. |
+| 15. Run data tests and keep failing rows | Tests and assumptions are declared in their own files, and their results are recorded in a status table and the logs. | A failure is visible, and its cause can be traced. |
+
+The same declaration applies to every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
+
+The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read: the file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps working code.
 
 ## Purpose
 
