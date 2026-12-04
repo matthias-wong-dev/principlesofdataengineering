@@ -5,7 +5,7 @@ url: /contract/files/
 weight: 2
 label: Contract · Sheet 2
 lede: The declaration and guarantees for a managed set of files, such as an acquired extract or a landing area.
-description: The data engineering contract for files. The declaration header for a managed set of files, and what a conforming framework must guarantee about staging, reconciliation and change records.
+description: The data engineering contract for files. It defines the declaration header for a managed set of files and the guarantees for staging, reconciliation and change records.
 ---
 
 A folder is a set of files managed by the framework. The authored logic acquires or writes the files; the framework determines what has changed and records it. A folder is to files what a [table](/contract/tables/) is to rows, with each file's relative path as its key.

@@ -3,16 +3,18 @@ title: "Fivetran"
 nav_title: "Fivetran"
 url: "/contract/survey/fivetran/"
 weight: 14
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A managed service that replicates sources into a warehouse or lake."
 description: "What Fivetran provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Fivetran (founded 2012) is a managed ELT service. Prebuilt connectors replicate SaaS applications, databases and files into a warehouse or lake with a Fivetran-defined, normalized schema. The engineer does not write load code: they select tables and columns and choose a sync mode per table: Soft delete mode (default), History mode (SCD type 2), or Live mode (hard deletes, Private Preview). Fivetran adds system columns, keeps incremental cursors and checkpoints, propagates schema changes, and records each sync. Transformations are run separately, through the Fivetran-hosted Transformations for dbt, dbt Cloud or Coalesce orchestration, and prebuilt Fivetran data models / Quickstart data models. Fivetran's product principles list "Automatically retry syncs if they fail" and "Idempotent data loading so data is always correct".
+**In full: 7 of 15 expectations. In part: 4 of 15.**
 
-The expectations below are the ones Fivetran provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Fivetran, founded in 2012, is a managed service that replicates applications, databases and files into a warehouse or lake. The engineer selects tables and a sync mode. Fivetran keeps cursors, propagates schema changes and records each sync. Transformations run separately, usually through dbt.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Fivetran provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | Built in | Fivetran defines or replicates the destination schema. Column types come from the source or are inferred with the data type hierarchy, and a type change is widened to the supertype (INT to DOUBLE, DOUBLE to STRING). A narrowing change in the source is not applied (except in Live mode). Type Locking ("Lock source data type") freezes destination types; values that cannot be converted become NULL. Keys come from the source primary key, or Fivetran generates `_fivetran_id`, "a Fivetran-generated internal unique surrogate primary key ... based on the row's set of values", for tables without one. Primary key columns cannot be blocked or hashed. The engineer cannot declare nullability or a key of their own. Unverified: whether Fivetran creates enforced PRIMARY KEY / NOT NULL constraints in the destination. Scope: every connector and sync mode; Type Locking is not available for application connectors. | [1](https://fivetran.com/docs/core-concepts) [2](https://fivetran.com/docs/destinations) [3](https://fivetran.com/docs/core-concepts/features/type-locking) [4](https://fivetran.com/docs/core-concepts/syncoverview/system-columns-and-tables) [5](https://fivetran.com/docs/getting-started/fivetran-dashboard/connectors/schema) |
 | 6. Block unplanned rebuilds | In part | Reload is the explicit re-sync (connection or table level), which needs the "permission to manage connections" and a confirmation pop-up. In soft delete mode a re-sync *merges*, and rows not re-fetched are flagged `_fivetran_deleted = TRUE` rather than removed. In history mode "Re-syncs ... do not impact the previously tracked changes", with one documented exception: if a re-fetched row's `_fivetran_start` is earlier than existing versions, "we hard delete the previous records". In Live mode a re-sync uses hard deletes, and excluding a table or column drops it in the destination. Fivetran warns that adding a column, changing the primary key or a larger historical time frame can trigger a re-sync. Scope: soft delete and history-mode tables. Live mode has no such protection. | [1](https://fivetran.com/docs/connectors/troubleshooting/trigger-historical-re-syncs) [2](https://fivetran.com/docs/core-concepts/syncoverview/sync-modes/soft-delete) [3](https://fivetran.com/docs/core-concepts/syncoverview/sync-modes/history-mode) [4](https://fivetran.com/docs/core-concepts/syncoverview/sync-modes/live-mode) |

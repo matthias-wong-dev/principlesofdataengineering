@@ -3,16 +3,18 @@ title: "Power Query"
 nav_title: "Power Query"
 url: "/contract/survey/power-query/"
 weight: 12
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "The data preparation engine in Excel and Power BI."
 description: "What Power Query provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Power Query started as an Excel add-in ("Data Explorer", 2013). It was built into Excel 2016 as Get & Transform and into Power BI Desktop (2015). It is a self-service extract-and-transform tool: each query is a chain of M steps, and the result loads into a worksheet table or into a Power BI / Analysis Services semantic model. Its defining data-quality design is the cell-level error: a value that fails a step, typically a type conversion, becomes an `Error` in that cell, while the rest of the row and the table still load. Power BI later added incremental refresh with partition policies.
+**In full: 2 of 15 expectations. In part: 7 of 15.**
 
-The expectations below are the ones Power Query provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Power Query, released in 2013, is the data preparation engine in Excel and Power BI. Each query is a series of steps in the M language, and its result loads into a worksheet or a semantic model. A value that fails a step becomes an error in its cell, and the rest of the table still loads.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Power Query provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | In part | Power BI semantic model refresh is transactional by default: the enhanced-refresh `commitMode` defaults to `transactional`, which keeps "the data that was in the model before the operation started" if it fails; `partialBatch` opts out. The only key check is on the "one" side of a relationship: "If a data refresh operation attempts to load duplicate values into a 'one' side column, the entire data refresh will fail." There is no row-level reject and no threshold. A refresh recomputes from source, so a rerun completes a failed refresh. Excel worksheet loads: Unverified. Scope: Power BI semantic models, full and incremental-refresh; relationship-key uniqueness is the only check; not established for Excel worksheet tables. | [1](https://learn.microsoft.com/power-bi/connect-data/asynchronous-refresh) [2](https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data) |
 | 2. Enforce keys and required columns | In part | A "Changed Type" step (often added automatically) enforces column types. Values that cannot convert become cell-level "data type conversion errors" instead of failing the load. Power Query does not declare nullability or keys. In the Power BI model, the "one" side of a relationship must have unique values (creating the relationship otherwise fails with "One of the columns must have unique values"). A later refresh that brings duplicates fails as a whole: "If a data refresh operation attempts to load duplicate values into a 'one' side column, the entire data refresh will fail." Scope: every query and refresh mode, Excel and Power BI; types only. | [1](https://learn.microsoft.com/power-query/dealing-with-errors) [2](https://learn.microsoft.com/power-bi/transform-model/desktop-create-and-manage-relationships) [3](https://learn.microsoft.com/power-bi/transform-model/desktop-relationships-understand) |

@@ -4,8 +4,8 @@ nav_title: Tables
 url: /contract/tables/
 weight: 1
 label: Contract · Sheet 1
-lede: The declaration and guarantees for a table, whatever language populates it.
-description: The data engineering contract for tables. The declaration header, and what a conforming framework must guarantee once a table's keys are declared.
+lede: The declaration and guarantees for a table in any language.
+description: The data engineering contract for tables. It defines the declaration header and the guarantees a conforming framework provides once a table's keys are declared.
 ---
 
 A table is a set of rows produced by authored logic: a query, a function or a program, in any language. The logic returns the rows the table should receive. The framework is responsible for everything between those rows and the published table.
@@ -70,7 +70,7 @@ In `Foreign keys`, the brackets around the parent columns, written without space
 
 ## Examples
 
-`Cake.Sales` combines the sales of two ordering systems. Its logic is a SQL query, so its schema and dependencies are inferred, not declared.
+`Cake.Sales` combines the sales of two ordering systems. Its logic is a SQL query, so its schema and dependencies are inferred from the query.
 
 ```yaml
 Table ID: Cake.Sales
@@ -207,7 +207,7 @@ A fault is anything that keeps a load from publishing all it staged: an error, a
 
 A table is declared by a header: a YAML mapping at the start of the file that holds its logic. In SQL, the header is the opening block comment. In Python, it is the module docstring. Other languages use their equivalent.
 
-Only the header is part of the contract. The contract specifies what the logic returns, not how it is written.
+Only the header is part of the contract. The contract specifies what the logic returns. How it is written is up to the engineer.
 
 - Keys are case-sensitive. An unknown or repeated key is an error.
 - A key whose value the framework can infer from the logic, such as the columns a query returns or the objects it reads, may be omitted. A declared value replaces the inferred one.

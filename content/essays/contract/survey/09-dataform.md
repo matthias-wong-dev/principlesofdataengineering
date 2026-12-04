@@ -3,16 +3,18 @@ title: "Dataform"
 nav_title: "Dataform"
 url: "/contract/survey/dataform/"
 weight: 9
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A SQL workflow framework for BigQuery."
 description: "What Dataform provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Dataform (startup founded 2018, acquired by Google in 2020; generally available in Google Cloud for BigQuery since 2023) compiles SQLX files (SQL plus a JavaScript `config` block) into a graph of actions run in BigQuery. Action types include `table`, `view`, `incremental`, `operations`, `assertion`, `declaration` and `test`. Dependencies come from `ref()`/`${ref()}` and `dependencies`. Execution happens as "workflow invocations" with per-action states.
+**In full: 4 of 15 expectations. In part: 3 of 15.**
 
-The expectations below are the ones Dataform provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Dataform, acquired by Google in 2020, compiles SQLX files into a graph of actions that run in BigQuery. Actions include tables, views, incremental tables and assertions. Dependencies come from `ref()`.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Dataform provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | In part | Dataform itself does not enforce declared column types; `columns` in the config are descriptions published to BigQuery. Shape and nullability are what BigQuery enforces for the produced table (BigQuery primary/foreign keys are unenforced). Built-in assertions `nonNull` and `uniqueKey` check after load. Incremental tables have `onSchemaChange` (Preview; Dataform core 3.0.11 or later; not available with the Dataform CLI): `IGNORE` (default; "ignores added columns and shows an error for missing columns") / `FAIL` ("stops the action if Dataform detects any schema change") / `EXTEND` / `SYNCHRONIZE`. Scope: `onSchemaChange` on incremental tables only; assertions on all table types, after load. | [1](https://docs.cloud.google.com/dataform/docs/reference/dataform-core-reference) [2](https://github.com/dataform-co/dataform/blob/main/protos/configs.proto) [3](https://docs.cloud.google.com/dataform/docs/test-data) |
 | 6. Block unplanned rebuilds | By configuration | Full reload is an explicit "Run with full refresh" option (or `--full-refresh` in the CLI). `protected: true` on an incremental table "prevents the dataset from being rebuilt from scratch" by a full refresh (API field `refresh_disabled`); the core reference says that with it "running this action ignores the full-refresh option", for "tables which are built from transient data". Scope: opt-in for incremental tables; tables and views are rebuilt on every run by design. | [1](https://docs.cloud.google.com/dataform/docs/create-tables) [2](https://github.com/dataform-co/dataform/blob/main/protos/configs.proto) |

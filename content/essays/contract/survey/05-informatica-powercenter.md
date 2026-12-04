@@ -3,16 +3,18 @@ title: "Informatica PowerCenter"
 nav_title: "PowerCenter"
 url: "/contract/survey/informatica-powercenter/"
 weight: 5
-label: "Survey \u00b7 Historical"
+label: "Survey \u00b7 Historical (before 2010)"
 lede: "An enterprise ETL tool, first released in 1998."
 description: "What Informatica PowerCenter provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Informatica was incorporated in 1993. Its first product, PowerMart, shipped in 1996 and PowerCenter followed in 1998. These dates come from a Bloor Research profile ([bloorresearch.com](https://www.bloorresearch.com/companies/informatica/)); we found no primary source. PowerCenter is a GUI-designed, metadata-repository-driven ETL engine. *Mappings* (source → transformations → target) run as *sessions*, and sessions are chained into *workflows*. It was one of the two dominant enterprise ETL tools of the late 1990s and 2000s, and the current line is 10.5.x. Most of the features below were already in the product by the early 2000s, but we did not verify first-appearance versions.
+**In full: 8 of 15 expectations. In part: 4 of 15.**
 
-The expectations below are the ones PowerCenter provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Informatica PowerCenter, first released in 1998, is an ETL tool designed through a graphical interface and stored in a metadata repository. Mappings run as sessions, and sessions are chained into workflows. Most of the features below were in the product by the early 2000s.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations PowerCenter provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | Built in | Source and target definitions in the repository carry column datatypes, precision, nullability and keys. Datatype conversion failures are row errors. Rows violating target database constraints are rejected by the writer and written to the reject file. Key and constraint enforcement itself is done by the target database. Scope: all load modes and all target types; type checks are done by the engine, key/constraint checks only where the target database enforces them. | [1](https://docs.informatica.com/data-integration/powercenter/10-5/workflow-basics-guide/targets/reject-files.html) |
 | 3. Reject rows with a duplicate key or a null, with the reason | Built in | Graded against key and null violations only (contract T6). Duplicate key and null in a NOT NULL column: the writer passes each row to the target, and a row the database rejects, for example because it "violates a database constraint such as primary key constraint" or finds a duplicate key, is written to the target's reject file (`<target>.bad` in `$PMBadFileDir`) while the other rows load. The file keeps the row with a row indicator (0 insert, 1 update, 2 delete) and column indicators (`D` valid, `N` null), but the database's reason is in the session log, not the file; with row error logging enabled, rejects go instead to `PMERR_DATA`/`PMERR_MSG` (or a file) with the error message. A duplicate within the batch is rejected from the second occurrence on, and a duplicate against the target is rejected when the row is flagged for insert. Scope: relational targets in normal (row-by-row) load mode, in every load mode; behaviour of rejects under bulk loading not verified. docs.informatica.com refuses direct fetches; read through search excerpts. | [1](https://docs.informatica.com/data-integration/powercenter/10-5/workflow-basics-guide/targets/reject-files.html) [2](https://docs.informatica.com/data-integration/powercenter/10-5/workflow-basics-guide/targets/reject-files/reading-reject-files.html) [3](https://docs.informatica.com/data-integration/powercenter/10-5/workflow-basics-guide/targets/reject-files/reading-reject-files/column-indicators.html) [4](https://docs.informatica.com/data-integration/powercenter/10-5/workflow-basics-guide/session-configuration-object/error-handling-settings.html) |

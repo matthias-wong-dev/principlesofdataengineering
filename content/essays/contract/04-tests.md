@@ -5,7 +5,7 @@ url: /contract/tests/
 weight: 4
 label: Contract · Sheet 4
 lede: The declaration and guarantees for the checks that make failure visible.
-description: The data engineering contract for tests and assumptions. The declaration headers, and what a conforming framework must guarantee when it runs, compares and records them.
+description: The data engineering contract for tests and assumptions. It defines their declaration headers and the guarantees for running, comparing and recording them.
 ---
 
 A test checks the logic that was written: it compares an expected result with an actual one, and passes when they agree. An assumption checks the world the logic depends on: it returns the rows that contradict something believed about the data, and passes when it returns no rows. Both are written as authored logic, in any language. The framework is responsible for running them, comparing and recording their results, and keeping those results current.
@@ -79,7 +79,7 @@ A test or assumption is declared by a header under the same rules as a [table](/
 | Test | Two results, expected and actual, with the same columns in the same order. | The two agree in both directions. |
 | Assumption | The rows that contradict what is believed. | No rows are returned. |
 
-The framework, not the engineer, compares expected and actual ([V1](#evaluate)).
+The framework compares expected and actual results ([V1](#evaluate)).
 
 ### Tests and assumptions
 

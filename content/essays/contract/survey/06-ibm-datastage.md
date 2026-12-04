@@ -3,16 +3,18 @@ title: "IBM DataStage"
 nav_title: "DataStage"
 url: "/contract/survey/ibm-datastage/"
 weight: 6
-label: "Survey \u00b7 Historical"
+label: "Survey \u00b7 Historical (before 2010)"
 lede: "An enterprise ETL tool with a parallel engine, first released in 1997."
 description: "What IBM DataStage provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-DataStage was developed at VMark and became generally available in January 1997. It passed to Ardent Software (VMark + Unidata merger, 1997/98), then to Informix (2000), then to Ascential Software (2001), and IBM acquired it in 2005. Since then it has been part of IBM Information Server; the current form is DataStage on Cloud Pak for Data / IBM Cloud. The history is summarised at [en.wikipedia.org](https://en.wikipedia.org/wiki/IBM_InfoSphere_DataStage), a secondary source. Designers build server or parallel jobs from stages and links, and job sequences orchestrate jobs. The parallel engine (from Orchestrate, via Torrent) added stages such as Change Capture and Change Apply.
+**In full: 8 of 15 expectations. In part: 3 of 15.**
 
-The expectations below are the ones DataStage provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+DataStage became generally available in 1997. IBM acquired it in 2005, and it has since been part of IBM Information Server. Jobs are built from stages and links, and job sequences run jobs in order. Its parallel engine added stages such as Change Capture and Change Apply.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations DataStage provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | Built in | Table definitions (column name, SQL type, length, nullable, key) are part of every link's metadata and are enforced at import and conversion. Rows that fail format or type conversion in the Sequential File stage are rejected per the stage's Reject Mode. Key and constraint enforcement on load is done by the target database and surfaced through connector reject links. Scope: all load modes and stage types; key/constraint checks only where the target database enforces them. | [1](https://dataplatform.cloud.ibm.com/docs/content/dstage/dsnav/topics/sequential_file_connector.html) [2](https://www.ibm.com/docs/en/iis/9.1.0?topic=sfsolpt-sequential-file-stage-options-category) |
 | 3. Reject rows with a duplicate key or a null, with the reason | By configuration | Graded against key and null violations only (contract T6). On a database connector (Oracle connector shown; JDBC and others similar) with a reject link, records that meet the selected reject conditions "are automatically routed to the target stage of the reject link, and processing continues for the remaining records", optionally with `ERRORCODE` and `ERRORMESSAGE` columns. Duplicate key: the Oracle connector's condition "SQL error – constraint check" covers primary and unique key violations, within the batch or against the target. In write mode "Insert then update" a primary-key failure on insert is turned into an update instead (an upsert). In bulk-load mode, rows that fail the constraint check go to the reject link when that condition is enabled; otherwise the job stops. Null in a NOT NULL column: rejected through the same reject link ("SQL error – constraint check" or "SQL error – other"; the docs do not say which class the database's not-null error falls in). Without a reject link, or for a failure matching no selected condition, "the connector reports a Fatal error and stops the job". Scope: all load modes, on connectors where a reject link is configured. | [1](https://www.ibm.com/docs/en/iis/11.7.0?topic=connector-rejecting-records-that-contain-errors) [2](https://www.ibm.com/docs/en/iis/11.7.0?topic=reference-reject-conditions) [3](https://www.ibm.com/support/knowledgecenter/SSZJPZ_11.7.0/com.ibm.swg.im.iis.conn.jdbc.usage.doc/topics/jdbc_manage_reject_data.html) [4](https://www.ibm.com/support/knowledgecenter/en/SSZJPZ_11.5.0/com.ibm.swg.im.iis.conn.oracon.usage.doc/topics/t_configuring_bulk_loading.html) |

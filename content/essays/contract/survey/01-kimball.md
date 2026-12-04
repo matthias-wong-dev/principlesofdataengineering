@@ -2,16 +2,66 @@
 title: "Kimball's standards"
 url: "/contract/survey/kimball/"
 weight: 1
-label: "Survey \u00b7 The standard"
-lede: "The subsystems of ETL and the architecture for data quality, used as the reference for the survey."
-description: "What Ralph Kimball's subsystems of ETL and architecture for data quality prescribe for each of the fifteen expectations of the data engineering contract."
+label: "Survey \u00b7 Reference"
+lede: "The ETL subsystems and data quality architecture that the survey uses as its reference."
+description: "What Ralph Kimball's subsystems of ETL and architecture for data quality describe for each of the fifteen expectations of the data engineering contract."
 ---
 
-Ralph Kimball's group codified data warehouse ETL as a set of subsystems. In 2004, *The Data Warehouse ETL Toolkit* (Kimball & Caserta, Wiley, ISBN 978-0-7645-6757-5) described 38 subsystems. The list was reorganised to 34 in "The Subsystems of ETL Revisited" (Bob Becker, Kimball Group, 21 October 2007) and in *The Data Warehouse Lifecycle Toolkit*, 2nd ed. (Kimball, Ross, Thornthwaite, Mundy, Becker, Wiley 2008, ch. 9). The 34 subsystems are: 1. data profiling 2. change data capture 3. extract system 4. data cleansing system 5. error event tracking 6. audit dimension creation 7. deduplication 8. data conformance 9. slowly changing dimension (SCD) manager 10. surrogate key generator 11. hierarchy manager 12. special dimensions manager 13. fact table builders 14. surrogate key pipeline 15. multi-valued bridge table builder 16. late arriving data handler 17. dimension manager 18. fact table provider 19. aggregate builder 20. OLAP cube builder 21. data propagation manager 22. job scheduler 23. backup system 24. recovery and restart 25. version control 26. version migration 27. workflow monitor 28. sorting 29. lineage and dependency 30. problem escalation 31. paralleling and pipelining 32. security 33. compliance manager 34. metadata repository These are prescriptions, not tool features. The grades below are: Prescribed, Prescribed (partly) (the methodology's counterpart of Partial: prescribed only for some table types or load modes, or only part of the theme), Not addressed, Unverified. Main sources: ETL subsystems [kimballgroup.com](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/), data quality architecture [kimballgroup.com](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/) (white paper PDF: [kimballgroup.com](https://www.kimballgroup.com/wp-content/uploads/2007/10/An-Architecture-for-Data-Quality1.pdf)) and [kimballgroup.com](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/error-event-schema/), ETL design decisions [kimballgroup.com](https://www.kimballgroup.com/2009/10/six-key-decisions-for-etl-architectures/), audit dimension [kimballgroup.com](https://www.kimballgroup.com/2014/03/design-tip-164-built-your-audit-dimension/), type 2 [kimballgroup.com](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/type-2/) .
+Ralph Kimball and his colleagues described the work of loading a data warehouse as a set of ETL subsystems. *The Data Warehouse ETL Toolkit* (Kimball and Caserta, 2004) listed 38. In 2007, [The Subsystems of ETL Revisited](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) reorganised them into 34, in four groups. In the same year, [An Architecture for Data Quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/) described quality screens and the [error event schema](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/error-event-schema/).
 
-Kimball is not graded here. His subsystems are the reference for the survey.
+This page sets out what Kimball describes for each of the fifteen expectations. It is the reference for the survey.
 
-| Expectation | What Kimball prescribes | Sources |
+## The 34 subsystems
+
+**Extracting**
+
+1. Data profiling
+2. Change data capture
+3. Extract system
+
+**Cleaning and conforming**
+
+4. Data cleansing system
+5. Error event tracking
+6. Audit dimension creation
+7. Deduplication
+8. Data conformance
+
+**Delivering**
+
+9. Slowly changing dimension manager
+10. Surrogate key generator
+11. Hierarchy manager
+12. Special dimensions manager
+13. Fact table builders
+14. Surrogate key pipeline
+15. Multi-valued bridge table builder
+16. Late arriving data handler
+17. Dimension manager
+18. Fact table provider
+19. Aggregate builder
+20. OLAP cube builder
+21. Data propagation manager
+
+**Managing**
+
+22. Job scheduler
+23. Backup system
+24. Recovery and restart
+25. Version control
+26. Version migration
+27. Workflow monitor
+28. Sorting
+29. Lineage and dependency
+30. Problem escalation
+31. Parallelising and pipelining
+32. Security
+33. Compliance manager
+34. Metadata repository
+
+## The fifteen expectations
+
+| Expectation | What Kimball describes | Sources |
 |---|---|---|
 | 1. Validate in staging before writing to the target | The architecture separates the back-room ETL environment from the front-room presentation area that users query; cleaning and conforming happen in the back room, and data is delivered to the presentation area afterwards. Physically staging data to disk is treated as a design decision, justified for a compare-based CDC, archiving, or "a recovery/restart point ... in the event the ETL job fails in midstream". Subsystem 24 (recovery and restart) covers "restarting a process in the event of failure". We found no prescription of a single atomic publish step in the Kimball Group pages; the books were not checked. Scope: back-room/front-room separation and staging as a restart point apply to all loads; how a rerun avoids double-loading is not specified. | [1](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/technical-dw-bi-system-architecture/) [2](https://www.kimballgroup.com/2009/10/six-key-decisions-for-etl-architectures/) [3](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) |
 | 2. Enforce keys and required columns | Quality screens are "diagnostic filters in the back room ETL data flow pipelines", in three types (following Jack Olson): column screens (e.g. value not null, from a fixed list, within a range, fits a pattern such as Z9999), structure screens (a combination of fields must implement a primary key, foreign key/primary key relationships, hierarchies) and business rule screens. The ETL Toolkit's chapter 4 has matching sections "Column Property Enforcement" and "Structure Enforcement" (from its table of contents). Scope: screens apply to all loads and all table types (dimension and fact). | [1](https://www.kimballgroup.com/wp-content/uploads/2007/10/An-Architecture-for-Data-Quality1.pdf) [2](https://www.oreilly.com/library/view/the-data-warehouse/9780764567575/ch04.html) |

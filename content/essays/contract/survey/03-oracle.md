@@ -3,16 +3,18 @@ title: "Oracle (with Oracle Data Integrator)"
 nav_title: "Oracle"
 url: "/contract/survey/oracle/"
 weight: 3
-label: "Survey \u00b7 Historical"
+label: "Survey \u00b7 Historical (before 2010)"
 lede: "A relational database with DML error logging, and Oracle Data Integrator for the pipeline."
 description: "What Oracle (with Oracle Data Integrator) provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Oracle Database has been the most widely used commercial RDBMS since the 1980s, and it gained warehouse features steadily. In order: partition exchange (described in the 9i warehousing guides, believed to date from Oracle8), `MERGE` (9i, 2001), Change Data Capture (9i, desupported in 12c in favour of GoldenGate), DML error logging (`LOG ERRORS`, 10g Release 2, 2005), `MERGE ... DELETE WHERE` (10g), Flashback Data Archive (11g, now documented as "Flashback Time Travel"), and identity columns (12c, 2013). Oracle Warehouse Builder (OWB) and Oracle Data Integrator (ODI, from the 2006 Sunopsis acquisition) were Oracle's ETL tools. ODI's integration knowledge modules (IKMs), check knowledge modules (CKMs), `E$_` error tables, journalizing with subscribers, and load plans are cited where they add to a theme.
+**In full: 6 of 15 expectations. In part: 7 of 15.**
 
-The expectations below are the ones Oracle provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Oracle Database has been one of the most widely used commercial databases since the 1980s. Its warehouse features include `MERGE` (2001), DML error logging (2005), Flashback Data Archive and identity columns (2013). Oracle Data Integrator, acquired in 2006, is Oracle's ETL tool. The two are assessed together.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Oracle provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | By configuration | ODI stages every load in an integration table (`I$`) in the staging area and runs flow control there before the apply: the CKM rejects rows that violate the primary key, an alternate key or a mandatory (not null) attribute into `E$_<datastore>`, and the maximum number of errors, as a count or a percentage (ODI-01238, ODI-01239), is compared with those checks. For incremental update "the UPDATE and the INSERT statements on the target belong to the same transaction. Should any of them fail, no data will be inserted or updated in the target." In load plans, each Run Scenario step has a Restart setting ("Restart from Failed Step" or "Restart from Failed Task"), so a restarted plan resumes from the failure. Partition exchange (`ALTER TABLE ... EXCHANGE PARTITION`) publishes a loaded staging table; the 9.2 Data Warehousing Guide says "the exchange operation can be viewed as a publishing mechanism". Without ODI, DML error logging checks rows as they are written to the target, within one statement. Scope: staged checks hold for every ODI mapping with flow control, in every strategy; the one-transaction apply is documented for the incremental update strategy. Loads written directly in SQL check against the target, not on staged data, unless the engineer stages them. | [1](https://docs.oracle.com/en/middleware/fusion-middleware/data-integrator/14.1.2/odikd/integration-strategies.html) [2](https://docs.oracle.com/en/middleware/fusion-middleware/data-integrator/14.1.2/odikd/data-integrity-strategies.html) [3](https://docs.oracle.com/middleware/12212/odi/ODISH/f1_lp_editor.htm) [4](https://docs.oracle.com/cd/B10501_01/server.920/a96520/refresh.htm) |
 | 2. Enforce keys and required columns | Built in | Types, `NOT NULL`, primary key, unique, foreign key and check constraints. Constraints can be `ENABLE NOVALIDATE`, which checks new rows but not existing ones. `EXCEPTIONS INTO` records the rowids of rows that violate a constraint when it is validated (table created by `utlexcpt.sql`). Scope: all load modes and table types while constraints are enabled; warehouse loads often disable constraints during bulk or full loads and re-enable them, which is the engineer's choice. | [1](https://docs.oracle.com/cd/B28359_01/server.111/b28310/general005.htm) [2](https://docs.oracle.com/en/database/oracle/oracle-database/19/refrn/EXCEPTIONS.html) |

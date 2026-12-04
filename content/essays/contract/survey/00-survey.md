@@ -8,7 +8,7 @@ lede: Which historical and contemporary tools provide each of the fifteen expect
 description: Which of fourteen historical and contemporary data engineering tools provide each of the fifteen expectations of the data engineering contract, made in December 2026 from each vendor's documentation.
 ---
 
-This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). For each of the [fifteen expectations](/contract/#fifteen-expectations), we record which tools provide it, in full or in part. We surveyed fourteen tools, five historical and nine contemporary, with [Kimball's standards](/contract/survey/kimball/) as the reference. The survey was made in December 2026 from each vendor's documentation. Each tool has a page with its findings and sources.
+This survey supports [The data engineering contract](/contract/#how-tools-have-met-them). For each of the [fifteen expectations](/contract/#fifteen-expectations), we record which tools provide it, in full or in part. We surveyed fourteen tools: five historical tools, first released before 2010, and nine contemporary tools, first released in 2010 or later. [Kimball's standards](/contract/survey/kimball/) are the reference. The survey was made in December 2026 from each vendor's documentation. Each tool has a page with its findings and sources.
 
 Orchestrators such as Airflow, Dagster and Prefect are not included, because they run the code that loads data and leave these expectations to it.
 

@@ -3,16 +3,18 @@ title: "Estuary"
 nav_title: "Estuary"
 url: "/contract/survey/estuary/"
 weight: 15
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A managed platform for change data capture and streaming data movement."
 description: "What Estuary provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Estuary (founded 2019) builds Flow, a managed platform for CDC, streaming and batch data movement, on its open-source Gazette journal broker. Captures write JSON documents into collections: append-only, durable logs ("journals") stored as files in the customer's cloud bucket. Every collection must declare a key and a JSON Schema. Derivations transform collections continuously (SQL, TypeScript, Python), and materializations keep destination tables up to date as "continuous materialized views", using either standard (merge) updates or delta updates. All tasks run in transactions with state in replicated recovery logs. With transactional endpoints, Estuary offers end-to-end exactly-once delivery.
+**In full: 7 of 15 expectations. In part: 5 of 15.**
 
-The expectations below are the ones Estuary provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Estuary, founded in 2019, is a managed platform for change data capture and streaming. Captures write documents into collections, each with a declared key and schema, and materializations keep destination tables up to date. Tasks run in transactions, and delivery to transactional destinations is exactly once.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Estuary provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | In part | Estuary "verifies every document against its schema whenever it's read or written", so shape, required fields and keys are checked before a document reaches a collection; a document that fails validation fails the task and its transaction does not commit. Duplicate keys are reduced, not checked, and there is no threshold. Tasks "process messages in dynamic transactions", and "if the endpoint is also transactional, Estuary integrates its internal transactions with those of the endpoint for integrated end-to-end 'exactly once' semantics"; task restarts resume from checkpoints in recovery logs. With a non-transactional store, "Estuary is only able to provide weaker 'at least once' semantics". A materialization backfill or dataflow reset truncates (or drops and recreates) the destination table and "may create downtime for your destination table consumers". Scope: schema checks on every document; restart completion into transactional endpoints; not for materialization backfill or dataflow reset. | [1](https://docs.estuary.dev/concepts/schemas/) [2](https://docs.estuary.dev/concepts/advanced/shards/) [3](https://docs.estuary.dev/concepts/materialization/) [4](https://docs.estuary.dev/reference/backfilling-data/) |
 | 2. Enforce keys and required columns | Built in | "Every Estuary collection must declare a schema, and will never accept documents that do not validate against the schema". Estuary "verifies every document against its schema whenever it's read or written". Schemas can express types, required fields, ranges, regular expressions and formats. The key is mandatory, and key fields "must provably exist in any document", restricted to boolean, integer or string. Separate `writeSchema` and `readSchema` are possible. Capture schemas are usually inferred and auto-inference only widens. Destination columns, types and primary keys come from projections and field selection negotiated with the materialization connector. Scope: every collection (captured and derived), on write and read, in every mode. Destination-side constraints depend on the connector. | [1](https://docs.estuary.dev/concepts/collections/) [2](https://docs.estuary.dev/concepts/schemas/) [3](https://docs.estuary.dev/concepts/advanced/evolutions/) [4](https://docs.estuary.dev/concepts/materialization/) |

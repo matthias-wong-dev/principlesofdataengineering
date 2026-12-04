@@ -5,7 +5,7 @@ url: /contract/pipelines/
 weight: 3
 label: Contract · Sheet 3
 lede: The order objects load in, what happens when one fails, and the state a pipeline keeps about itself.
-description: The data engineering contract for pipelines. Dependency order, failure, and pipeline state available to the pipeline's own logic, of which the minimum is the bookmark.
+description: The data engineering contract for pipelines. It covers dependency order, failure, and the pipeline state available to the pipeline's own logic, starting with the bookmark.
 ---
 
 A pipeline is every declared [table](/contract/tables/) and [folder](/contract/files/) in a project, and every run of them. This sheet covers what holds between objects: the order in which they load, what happens when one fails, and the state the pipeline keeps.
@@ -130,7 +130,7 @@ Objects that ran on the last published state of a failed ancestor, or were prune
 
 **P11. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports.
 
-**P12. Bookmark ownership.** The bookmark belongs to the consumer, not the source. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
+**P12. Bookmark ownership.** Each consuming object owns its bookmark. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
 
 **P13. Bookmark timing.** The bookmark must be set to the instant *before* the load began reading. A change that lands while the load is running is therefore later than the bookmark, and is read again by the next load rather than missed. Because a table applies only genuine changes ([T3](/contract/tables/#check)), reading a change twice does not duplicate it.
 

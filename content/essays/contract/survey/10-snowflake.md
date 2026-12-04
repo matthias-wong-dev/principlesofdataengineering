@@ -3,16 +3,18 @@ title: "Snowflake"
 nav_title: "Snowflake"
 url: "/contract/survey/snowflake/"
 weight: 10
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A cloud data platform, with streams, tasks and dynamic tables for pipelines."
 description: "What Snowflake provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Snowflake (founded 2012, generally available 2014-15) is a cloud data platform. It is assessed here as an engine plus its built-in pipeline features: `COPY INTO` and Snowpipe for loading, streams (change data capture on tables, 2019), tasks and task graphs (scheduled SQL with dependencies), dynamic tables (declarative, automatically refreshed tables, generally available 2024), Time Travel, data metric functions (DMFs, 2024) and error logging for loads and DML (2025-26).
+**In full: 6 of 15 expectations. In part: 5 of 15.**
 
-The expectations below are the ones Snowflake provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Snowflake, generally available since 2014, is a cloud data platform. It is assessed with its own pipeline features: `COPY INTO` and Snowpipe for loading, streams for change capture, tasks for scheduling, dynamic tables, Time Travel and data metric functions.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Snowflake provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | In part | Column types, `NOT NULL` and `CHECK` constraints are enforced on standard tables. `PRIMARY KEY`, `UNIQUE` and `FOREIGN KEY` are recorded but not enforced on standard tables (for load performance; can be marked `RELY` for the optimiser). On hybrid tables, primary keys are required and all these constraints are enforced. Scope: types/NOT NULL/CHECK on all loads into standard and hybrid tables; key enforcement on hybrid tables only. | [1](https://docs.snowflake.com/en/sql-reference/constraints-overview) |
 | 3. Reject rows with a duplicate key or a null, with the reason | In part | Graded against key and null violations only (contract T6). Duplicate key: on standard tables PRIMARY KEY and UNIQUE are "Optional, not enforced", so "rows that violate these constraints are written, not recorded as errors", within the batch or against the target. Hybrid tables enforce PRIMARY KEY and UNIQUE, so a duplicate fails the statement. A `MERGE` in which several source rows match one target row fails by default (`ERROR_ON_NONDETERMINISTIC_MERGE` = TRUE); with FALSE "one row from among the duplicates is selected" (row not defined). Null in a NOT NULL column: NOT NULL is enforced. In `COPY INTO`/Snowpipe a row is rejected "if a value violates a NOT NULL or CHECK constraint"; with `ON_ERROR = CONTINUE` the other rows load, and with `ERROR_LOGGING = TRUE` the rejected row is kept in the table's error table with the error and source data. For `INSERT`, `UPDATE`, `MERGE` and CTAS, error logging records "NOT NULL table constraint violations" and writes the other rows; without it the statement fails. Scope: error logging on standard (including transient) and Snowflake-managed Iceberg tables; file loads and DML. | [1](https://docs.snowflake.com/en/sql-reference/constraints-overview) [2](https://docs.snowflake.com/en/user-guide/data-engineering/error-logging-dml) [3](https://docs.snowflake.com/user-guide/data-load-error-tables) [4](https://docs.snowflake.com/en/sql-reference/sql/merge) |

@@ -4,8 +4,8 @@ nav_title: The data engineering contract
 url: /contract/
 weight: 0
 label: Contract · Open specification
-lede: What a framework must satisfy to be a data engineering framework, whatever the language or engine.
-description: What a framework must satisfy to be a data engineering framework, whatever the language or engine. An opening essay and four sheets, for tables, files, pipelines, and tests and assumptions.
+lede: What a data engineering framework must provide on any engine and in any language.
+description: What a data engineering framework must provide on any engine and in any language. An opening essay and four sheets, for tables, files, pipelines, and tests and assumptions.
 ---
 
 ## We lack a contract
@@ -48,7 +48,7 @@ Blocking unplanned rebuilds is the one expectation without a source in Kimball. 
 
 ## How tools have met them
 
-Many platforms and tools have built these expectations in. We surveyed fourteen of them, five historical and nine contemporary, to record which provide each expectation. The historical tools are Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. The contemporary tools are dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, and the ingestion services Fivetran and Estuary. Orchestrators such as Airflow, Dagster and Prefect are not included, because they run the code that loads data and leave these expectations to it.
+Many platforms and tools have built these expectations in. We surveyed fourteen of them to record which provide each expectation. Five are historical, first released before 2010: Teradata, Oracle (with Oracle Data Integrator), SQL Server with SSIS, Informatica PowerCenter and IBM DataStage. Nine are contemporary, first released in 2010 or later: dbt, SQLMesh, Dataform, Snowflake, Databricks Lakeflow, Power Query, Azure and Fabric Data Factory, and the ingestion services Fivetran and Estuary. Orchestrators such as Airflow, Dagster and Prefect are not included, because they run the code that loads data and leave these expectations to it.
 
 A tool is counted against an expectation if it provides it in full or in part. Where a feature holds only for one kind of object or one mode of load, the tables note it.
 

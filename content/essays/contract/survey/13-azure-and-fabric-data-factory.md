@@ -3,16 +3,18 @@ title: "Azure and Fabric Data Factory"
 nav_title: "Data Factory"
 url: "/contract/survey/azure-and-fabric-data-factory/"
 weight: 13
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "Microsoft's cloud service for copying and transforming data."
 description: "What Azure and Fabric Data Factory provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Azure Data Factory v1 appeared in 2015, and v2 (2018) introduced the current pipeline, activity and trigger model and mapping data flows. Synapse pipelines share the engine. Fabric Data Factory (2023 onward) is described as its next generation and adds the Copy job. The copy activity is a configurable bulk mover from source to sink. Pipelines wire activities together with dependency conditions.
+**In full: 3 of 15 expectations. In part: 9 of 15.**
 
-The expectations below are the ones Data Factory provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Azure Data Factory, released in 2015, copies and transforms data through pipelines of activities. Fabric Data Factory, from 2023, is its successor and adds the Copy job. The copy activity moves data in bulk from a source to a sink.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Data Factory provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | Built in | Schema mapping and type conversion run on copy. Without fault tolerance the copy activity aborts "once any failure is encountered", including the three incompatibilities it detects: source value vs sink type, column-count mismatch, and primary-key violation on SQL Server / Azure SQL Database / Cosmos DB sinks. In mapping data flows, the source option Validate schema fails the data flow if a column or type in the projection does not match the source; database sinks fail on the first constraint error (NULL, CHECK, truncation) by default. Scope: every copy mode (full, incremental, upsert); enforcement is whatever the sink's schema and constraints declare, so file sinks enforce little. | [1](https://learn.microsoft.com/azure/data-factory/copy-activity-fault-tolerance) [2](https://learn.microsoft.com/azure/data-factory/data-flow-source) [3](https://learn.microsoft.com/azure/data-factory/connector-azure-sql-database) |
 | 3. Reject rows with a duplicate key or a null, with the reason | In part | Graded against key and null violations only (contract T6). Duplicate key: copy activity fault tolerance (`enableSkipIncompatibleRow`, also in Fabric copy activity) names "Primary key violation when writing to SQL Server/Azure SQL Database/Azure Cosmos DB": "Copy activity copies only the first row of the source data into the sink. The subsequent source rows that contain the duplicated primary key value are detected as incompatible and are skipped", and the session log keeps each skipped row with the database message ("Violation of PRIMARY KEY constraint ..."). Skipping does not apply with the Upsert write behaviour or a stored-procedure sink; Upsert updates the row whose key exists. Into Azure Synapse dedicated pools PRIMARY KEY and UNIQUE are `NOT ENFORCED`, so duplicates load. In mapping data flows, the Azure SQL Database sink's Continue on error with Output rejected data writes rows that fail "due to constraints set by the destination" to storage with the SQL operation, error code and message. Null in a NOT NULL column: the data flow sink lists "Cannot insert the value NULL into column" among the errors it can divert with a reason. Copy activity skip is documented only for type, column-count and primary-key incompatibilities, so a null violation is not documented as skippable (believed: the copy fails). Scope: copy activity skip in any copy mode on the three named sinks; data flow rejected-row output on Azure SQL Database and Synapse sinks. | [1](https://learn.microsoft.com/en-us/azure/data-factory/copy-activity-fault-tolerance) [2](https://learn.microsoft.com/en-us/fabric/data-factory/copy-data-activity) [3](https://learn.microsoft.com/en-us/azure/data-factory/connector-azure-sql-database) [4](https://learn.microsoft.com/en-us/azure/synapse-analytics/sql-data-warehouse/sql-data-warehouse-table-constraints) |

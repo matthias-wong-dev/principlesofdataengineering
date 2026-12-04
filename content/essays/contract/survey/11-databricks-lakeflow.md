@@ -3,16 +3,18 @@ title: "Databricks Lakeflow"
 nav_title: "Lakeflow"
 url: "/contract/survey/databricks-lakeflow/"
 weight: 11
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A declarative pipeline framework on Databricks, with built-in expectations."
 description: "What Databricks Lakeflow provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Delta Live Tables was announced in 2021 and became generally available in 2022. In 2025 Databricks renamed it Lakeflow Declarative Pipelines (the docs now also call it "Lakeflow Spark Declarative Pipelines"). The engineer declares streaming tables, materialized views and flows in SQL or Python. The framework infers the dataflow graph, runs it, enforces data-quality "expectations" and records everything in an event log. It sits on Delta Lake, which supplies ACID transactions, time travel and the change data feed. `APPLY CHANGES` (now `AUTO CDC`) gives declarative SCD type 1 and type 2 merges, and bitemporal history.
+**In full: 7 of 15 expectations. In part: 6 of 15.**
 
-The expectations below are the ones Lakeflow provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Lakeflow Declarative Pipelines, first released in 2021 as Delta Live Tables, is the pipeline framework on Databricks. The engineer declares tables and flows in SQL or Python. The framework infers the dependency graph, enforces data quality expectations and records each run in an event log. `AUTO CDC` provides type 1 and type 2 merges.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Lakeflow provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | In part | Expectations evaluate each record in the flow before the write: `expect_or_drop` drops a failing row before it is written, and with `expect_or_fail`, "if the operation is a table update, the system atomically rolls back the transaction", so the target keeps its previous state. Expectations evaluate one record at a time, so duplicate keys cannot be checked before the write (the documented uniqueness check is a separate materialized view that "doesn't gate its downstream tables"), and there is no threshold of n rows or a percentage. After a failure, an update can be started for "only failed tables and any downstream dependencies"; streaming tables keep checkpoints, so a rerun processes only new input. Scope: row-level checks before commit for every dataset type in incremental updates; for a full refresh of a streaming table the docs do not say whether the clear and the reload are one transaction. | [1](https://docs.databricks.com/aws/en/ldp/expectations) [2](https://learn.microsoft.com/en-us/azure/databricks/ldp/updates) |
 | 2. Enforce keys and required columns | By configuration | Delta enforces the declared schema on write. `NOT NULL` and `CHECK` constraints are enforced, and a violating transaction fails. Primary key, foreign key and unique constraints are informational only and not enforced (PK/FK need Unity Catalog, Databricks Runtime 13.3 LTS+). Key uniqueness therefore needs an expectation or a test; Databricks documents a "primary key uniqueness" validation-table pattern. Scope: all Delta tables (ordinary and pipeline tables) in every load mode; keys are not enforced in any mode. | [1](https://docs.databricks.com/aws/en/tables/constraints) [2](https://docs.databricks.com/aws/en/tables/schema-enforcement) [3](https://docs.databricks.com/aws/en/ldp/expectation-patterns) |

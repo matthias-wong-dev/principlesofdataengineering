@@ -3,16 +3,18 @@ title: "SQL Server with SSIS"
 nav_title: "SQL Server and SSIS"
 url: "/contract/survey/sql-server-ssis/"
 weight: 4
-label: "Survey \u00b7 Historical"
+label: "Survey \u00b7 Historical (before 2010)"
 lede: "Microsoft's relational database, with SQL Server Integration Services for the pipeline."
 description: "What SQL Server with SSIS provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-SQL Server Integration Services (SSIS) replaced DTS in SQL Server 2005. It remains Microsoft's on-premises ETL tool and also runs in Azure Data Factory. Each package has a control flow (tasks joined by precedence constraints) and data flows (sources, transformations and destinations with per-component error outputs). SQL Server 2008 added `MERGE`, change data capture and change tracking. SQL Server 2012 added the SSIS catalog (SSISDB) with execution logging and the Attunity-based CDC components. SQL Server 2016 added system-versioned temporal tables. Microsoft deprecated the SSIS CDC components (support ended 13 December 2025), and the SQL Server 2025 Integration Services documentation lists them as no longer available.
+**In full: 5 of 15 expectations. In part: 5 of 15.**
 
-The expectations below are the ones SQL Server and SSIS provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+SQL Server Integration Services replaced DTS in SQL Server 2005 and remains Microsoft's on-premises ETL tool. A package has a control flow of tasks joined by precedence constraints, and data flows whose components have error outputs. SQL Server added `MERGE` and change data capture in 2008, the SSIS catalog with its execution log in 2012, and temporal tables in 2016.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations SQL Server and SSIS provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 2. Enforce keys and required columns | Built in | Column types, `NOT NULL`, keys and constraints are enforced by the engine. SSIS data flows carry typed metadata, and conversion and truncation failures are error conditions. `BULK INSERT` ignores `CHECK` and foreign key constraints unless `CHECK_CONSTRAINTS` is given (the constraint is then marked not-trusted); `UNIQUE` and `PRIMARY KEY` are always enforced. The OLE DB destination's fast-load "Check constraints" option defaults to true. Scope: all modes for ordinary DML; for bulk loads (typical of initial and full loads) CHECK and FK enforcement depend on the option. | [1](https://learn.microsoft.com/en-us/sql/t-sql/statements/bulk-insert-transact-sql) [2](https://learn.microsoft.com/en-us/sql/integration-services/data-flow/ole-db-destination) |
 | 3. Reject rows with a duplicate key or a null, with the reason | In part | Graded against key and null violations only (contract T6). Duplicate key and null in a NOT NULL column behave alike. SSIS: on a destination's error output, Redirect row sends each row the database rejects to the error output with `ErrorCode` and `ErrorColumn`, and the other rows load; this is per row only when the OLE DB destination does not use fast load. In fast-load mode "any constraint failure at the destination causes the entire batch of rows defined by Maximum insert commit size to fail" (default 2147483647, i.e. all rows), so the whole batch is redirected or fails. T-SQL `INSERT`/`MERGE` has no row-level error logging: the statement fails and is rolled back. `BULK INSERT`: "UNIQUE and PRIMARY KEY constraints are always enforced" and a violation fails the batch; `ERRORFILE` captures only rows that cannot be converted. Silent resolution by configuration: a unique index with `IGNORE_DUP_KEY = ON` issues a warning and "only the rows violating the uniqueness constraint aren't inserted", so the duplicate is dropped and not kept. Scope: all load modes; row-level diversion only for non-fast-load SSIS destinations. | [1](https://learn.microsoft.com/en-us/sql/integration-services/data-flow/error-handling-in-data?view=sql-server-2016) [2](https://learn.microsoft.com/en-us/sql/integration-services/data-flow/ole-db-destination) [3](https://learn.microsoft.com/en-us/sql/t-sql/statements/bulk-insert-transact-sql) [4](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql) |

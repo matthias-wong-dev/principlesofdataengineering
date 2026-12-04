@@ -3,16 +3,18 @@ title: "Teradata"
 nav_title: "Teradata"
 url: "/contract/survey/teradata/"
 weight: 2
-label: "Survey \u00b7 Historical"
+label: "Survey \u00b7 Historical (before 2010)"
 lede: "A massively parallel database, in production since 1984, loaded through its own utilities."
 description: "What Teradata provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-Teradata (founded 1979, first DBC/1012 system shipped in 1984) was the reference massively parallel data warehouse for about three decades. It is now sold as Teradata Vantage / VantageCloud. Bulk loading was always done by separate client utilities, chiefly FastLoad (empty tables), MultiLoad (insert/update/delete/upsert into populated tables) and later Teradata Parallel Transporter (TPT), whose Load and Update operators replace FastLoad and MultiLoad. Later SQL releases added error tables for `INSERT ... SELECT` and `MERGE` with `LOGGING ERRORS`, identity columns, and temporal tables (`VALIDTIME` / `TRANSACTIONTIME`, introduced in Teradata Database 13.10, October 2010, per secondary sources; later releases added ANSI system-time tables). Teradata also sold industry logical data models, such as the Financial Services Logical Data Model (FS-LDM, now "Financial Services Data Model"). These were delivery templates for the integrated layer, not load-time enforcement, so they are not graded.
+**In full: 2 of 15 expectations. In part: 5 of 15.**
 
-The expectations below are the ones Teradata provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+Teradata is a massively parallel relational database. The first system shipped in 1984, and it is sold today as Teradata Vantage. Data is loaded with separate utilities: FastLoad for empty tables, MultiLoad for populated tables, and later Teradata Parallel Transporter. Later releases added error tables for `INSERT ... SELECT` and `MERGE`, identity columns and temporal tables.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations Teradata provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | In part | MultiLoad and the TPT Update operator have two phases. In the acquisition phase, input is sorted into work tables, and errors go to an acquisition error table; the target stays accessible if a job fails in this phase. The application phase then applies the work tables to the target. Not every check runs before the target is touched: unique primary index violations are found and logged during the application phase, and MultiLoad's `ERRLIMIT` counts only rejected records of the acquisition phase. A job interrupted during the application phase must be restarted and run to completion; a paused job is restarted "as is, with no changes to the job script" and resumes from its restart log and checkpoints (if the work tables have been dropped it cannot restart and the target must be restored by hand). FastLoad loads only an empty table, so there is no populated target to protect. SQL loads (`INSERT ... SELECT`, `MERGE` with `LOGGING ERRORS`) check rows as they are written and are atomic per request. Scope: staging with a restartable apply holds for MultiLoad/TPT Update loads into populated tables; key checks and the duplicate-key side of the error limit happen during the apply, not on the staged data; SQL loads have no staging step beyond what the engineer builds. | [1](https://docs.teradata.com/r/xp_vACustKifhlbpEy8nvw/D1sBGew5wwtl_ZHaV_zo8A) [2](https://docs.teradata.com/r/Enterprise_IntelliFlex_Lake_VMware/Teradata-MultiLoad-Reference-20.00/Using-Teradata-MultiLoad/Restarting-a-Paused-Teradata-MultiLoad-Job/Restarting-After-a-Job-Abort-or-Client-System-Failure) |
 | 2. Enforce keys and required columns | Built in | Declared types, `NOT NULL`, unique primary indexes and constraints are enforced. FastLoad sends conversion errors and constraint violations to its first error table, and unique primary index violations to the second. Scope: all load modes (initial, incremental, full reload, rerun) and all table types, through SQL and the utilities alike. | [1](https://docs.teradata.com/r/PE6mc9dhvMF3BuuHeZzsGg/Y3tXM7MH7j2uyNxZH7RQSg) |

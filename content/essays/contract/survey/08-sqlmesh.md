@@ -3,16 +3,18 @@ title: "SQLMesh"
 nav_title: "SQLMesh"
 url: "/contract/survey/sqlmesh/"
 weight: 8
-label: "Survey \u00b7 Contemporary"
+label: "Survey \u00b7 Contemporary (2010 and later)"
 lede: "A SQL and Python transformation framework with plans and virtual environments."
 description: "What SQLMesh provides of the fifteen expectations of the data engineering contract, with sources."
 ---
 
-SQLMesh (open source, first released 2022-23 by Tobiko Data; Tobiko was acquired by Fivetran in September 2025) is a SQL/Python transformation framework built on the SQLGlot parser. Distinctive points: models are typed by *kind* (`FULL`, `VIEW`, `INCREMENTAL_BY_TIME_RANGE`, `INCREMENTAL_BY_UNIQUE_KEY`, `INCREMENTAL_BY_PARTITION`, `SCD_TYPE_2_BY_TIME`, `SCD_TYPE_2_BY_COLUMN`, etc.); every model version gets its own physical table, and environments are sets of views over those tables ("virtual data environments"); changes are applied through a reviewed *plan*; and processed time intervals are stored as state. It can also run dbt projects.
+**In full: 6 of 15 expectations. In part: 7 of 15.**
 
-The expectations below are the ones SQLMesh provides, in full or in part. **In part** means it holds for some kinds of object or some modes of load, as the notes say.
+SQLMesh, first released in 2022, is a SQL and Python transformation framework built on the SQLGlot parser. Each model has a kind, such as full, incremental by time range or type 2 history. Changes are applied through a reviewed plan, and the intervals each model has processed are kept as state.
 
-| Expectation | How | What it does, and where it holds | Sources |
+The table lists the expectations SQLMesh provides. For an expectation provided in part, the detail gives the kinds of object or modes of load it holds for.
+
+| Expectation | Provided | Detail | Sources |
 |---|---|---|---|
 | 1. Validate in staging before writing to the target | In part | A plan builds changed models into new physical tables, runs audits, then promotes by repointing the environment's views ("virtual update"); "if an audit fails, the plan stops, and the production table is untouched". During a scheduled `run`, models are evaluated "directly against the production environment": "if an audit fails, the run stops, but the invalid data is already present in the production table"; the block only stops it spreading downstream. `sqlmesh run` processes only intervals not yet recorded as done, and `INCREMENTAL_BY_TIME_RANGE` deletes and reinserts each interval it processes, so a rerun completes a failed run. Scope: audits on built data before promotion for plans (new or changed models, backfills, restatements); not for routine `run` increments into existing tables. | [1](https://sqlmesh.readthedocs.io/en/stable/concepts/plans/) [2](https://sqlmesh.readthedocs.io/en/stable/concepts/overview/) [3](https://sqlmesh.readthedocs.io/en/stable/concepts/audits/) [4](https://sqlmesh.readthedocs.io/en/latest/guides/incremental_time/) |
 | 2. Enforce keys and required columns | In part | Column names and types are inferred by SQLGlot or declared with the `columns` model property (which "disables automatic inference"); `grain`/`grains` declare the unique key (used by table diff, not enforced). Not-null and uniqueness are checked by built-in audits (`not_null`, `unique_values`, `unique_combination_of_columns`), which run after the data is written. Schema evolution: `on_destructive_change` (default `error`) and `on_additive_change` (default `allow`), each `allow` / `warn` / `error` / `ignore`. Exact enforcement of declared types at load time: Unverified. Scope: schema-change guards apply to forward-only models and to incremental models in forward-only plans; audits to every kind, after load. | [1](https://sqlmesh.readthedocs.io/en/latest/reference/model_configuration/) [2](https://sqlmesh.readthedocs.io/en/stable/concepts/audits/) |
