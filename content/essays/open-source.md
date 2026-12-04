@@ -38,7 +38,7 @@ Without these, teams meet the same problems. Duplicates in an incremental model 
 
 Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
 
-Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. However, difficulties still remain. For example, a model's engineering behaviour is entangled with its materialisation, its incremental strategy and its platform: change datetimes and history come only with snapshots, and how merges and deletes behave depends on the strategy and the adapter. So the same engineering standards are not applied uniformly across tables.
+Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. Each fills them for the models that use it, so the same engineering standards are not applied uniformly across tables.
 
 I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One good place to start would be to offer the resume point, a bookmark, as data the model can select, so that each load knows where to start, and whether its ancestors are complete enough to start from. Incremental loads could then resume safely.
 
