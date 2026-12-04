@@ -37,9 +37,10 @@ The conventions are those of the [Tables](/contract/tables/#syntax) syntax. A `p
 
 ## Example
 
-`CakeV2.SalesExport` holds the daily exports from the CakeV2 orders API, from which [`CakeV2.Sales`](/contract/tables/#examples) is loaded. It receives a few files at a time, so it keeps the default, `Incremental: true`.
+`CakeV2.SalesExport` holds the daily exports from the CakeV2 orders API, from which [`CakeV2.Sales`](/contract/tables/#examples) is loaded. It receives a few files at a time, so it keeps the default, `Incremental: true`. The framework passes the staging area and the last day loaded successfully.
 
-```yaml
+```python
+"""
 Folder ID: CakeV2.SalesExport
 
 Description: The sales created or changed in the CakeV2 ordering system each day, as its orders API returns them, kept as received. A sale changed on several days appears in several files; the latest file holds its current state.
@@ -47,6 +48,23 @@ Description: The sales created or changed in the CakeV2 ordering system each day
 Lineage: The CakeV2 orders API, called each morning for the previous day's changes.
 
 File key: "sales_*.json"
+"""
+
+import json
+from datetime import date, timedelta
+
+import requests
+
+API = "https://cakev2.example.com/api/orders"
+
+
+def acquire(staging, last_day):
+    day = last_day + timedelta(days=1)
+    while day < date.today():
+        sales = requests.get(API, params={"changed_on": day.isoformat()}).json()
+        (staging / f"sales_{day:%Y%m%d}.json").write_text(json.dumps(sales))
+        day += timedelta(days=1)
+    return staging
 ```
 
 ## Keys
@@ -73,7 +91,7 @@ Unlike a table, a folder is incremental by default. A folder that receives a com
 
 ### The header
 
-A folder is declared by a header under the same rules as a [table](/contract/tables/#the-header): one YAML mapping at the start of the file that holds its logic. Only the header is part of the contract, not the logic that acquires the files.
+A folder is declared by a header under the same rules as a [table](/contract/tables/#the-header): one YAML mapping at the start of the file that holds its logic. Only the header is part of the contract. The logic that acquires the files is written after the header, in Python or the platform's own language, and its exact form is set by the framework.
 
 ### What the logic returns
 

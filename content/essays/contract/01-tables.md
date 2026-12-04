@@ -70,9 +70,10 @@ In `Foreign keys`, the brackets around the parent columns, written without space
 
 ## Examples
 
-`Cake.Sales` combines the sales of two ordering systems. Its logic is a SQL query, so its schema and dependencies are inferred from the query.
+`Cake.Sales` combines the sales of two ordering systems. Its logic is a SQL query, so its schema and dependencies are inferred from the query. A sale whose status has no mapping comes back with no `Status ID`, and is rejected under `Not null`.
 
-```yaml
+```sql
+/*
 Table ID: Cake.Sales
 
 Description: Cakes sold to customers through either ordering system, with each system's statuses and campaigns conformed to the shared references. A sale is recorded when it is ordered; whether it was paid, collected or refunded is its status. Sales value is in dollars, including GST.
@@ -102,11 +103,43 @@ Delete percentage threshold: 1
 Notes: Neither system deletes a sale; a cancellation is a change of status. A large delete therefore means a broken extract, and is held for review.
 
 History: archive
+*/
+
+select v1.[Sales ID]
+     , 'CakeV1'          as [Source system]
+     , v1.[Sales date]
+     , sm.[Status ID]
+     , dc.[Campaign ID]
+     , v1.[Sales value]
+  from CakeV1.Sales v1
+  left join Cake.StatusMap sm
+    on sm.[Source system] = 'CakeV1'
+   and sm.[Status code] = v1.[Status code]
+ cross join (select [Campaign ID]
+               from Cake.RefCampaign
+              where [Is default] = 1) dc
+
+union all
+
+select v2.[Sales ID]
+     , 'CakeV2'
+     , v2.[Sales date]
+     , sm.[Status ID]
+     , cm.[Campaign ID]
+     , v2.[Sales value]
+  from CakeV2.Sales v2
+  left join Cake.StatusMap sm
+    on sm.[Source system] = 'CakeV2'
+   and sm.[Status code] = v2.[Status code]
+  left join Cake.CampaignMap cm
+    on cm.[Source system] = 'CakeV2'
+   and cm.[Campaign code] = v2.[Campaign code]
 ```
 
-`CakeV2.Sales` is loaded by Python, whose result the framework cannot infer, so it declares its schema. It receives only the sales that changed, so it is incremental.
+`CakeV2.Sales` is loaded by Python, whose result the framework cannot infer, so it declares its schema. It receives only the sales that changed, so it is incremental. The framework passes the export files that arrived since the last successful load; how it passes them is the framework's choice.
 
-```yaml
+```python
+"""
 Table ID: CakeV2.Sales
 
 Description: Sales recorded in the CakeV2 ordering system, with CakeV2's own status and campaign codes. A sale changed on several days takes its latest state.
@@ -123,6 +156,21 @@ Schema:
   Status code: string
   Campaign code: string
   Sales value: decimal(10,2)
+"""
+
+import pandas as pd
+
+
+def read(new_files):
+    sales = pd.concat(pd.read_json(f) for f in new_files)
+    latest = sales.sort_values("changed_at").drop_duplicates("id", keep="last")
+    return latest.rename(columns={
+        "id": "Sales ID",
+        "date": "Sales date",
+        "status": "Status code",
+        "campaign": "Campaign code",
+        "value": "Sales value",
+    })[["Sales ID", "Sales date", "Status code", "Campaign code", "Sales value"]]
 ```
 
 ## Keys
@@ -213,6 +261,10 @@ Only the header is part of the contract. The contract specifies what the logic r
 - A key whose value the framework can infer from the logic, such as the columns a query returns or the objects it reads, may be omitted. A declared value replaces the inferred one.
 - The meaning of the header does not depend on the language of the logic.
 - A framework may accept further keys for its own platform. It must not change the meaning of the keys above.
+
+### The logic
+
+Every table has logic, written after the header in the table's own language. In SQL, it is a query. In Python, it is a function that returns the rows; its exact form is set by the framework. The logic produces the rows and nothing else. Staging, comparison, rejection, change datetimes and logging are the framework's.
 
 ### What the logic returns
 
