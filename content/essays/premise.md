@@ -4,9 +4,6 @@ url: /premise/
 description: Data engineering lacks a theory and a contract. A theory is needed to judge quality; a contract is needed to work together.
 lede: Data engineering lacks a theory and a contract.
 label: Premise
-aliases:
-  - /manifesto/
-  - /problems/
 ---
 
 Data engineering lacks a theory and a contract.
