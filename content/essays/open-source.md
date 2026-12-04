@@ -77,6 +77,62 @@ The `Comparison exclusions` line decides what counts as a change. The CRM sends 
 
 Excluded from the comparison, it is written only when the customer actually changes, so it records the extract in which the current version first appeared. That is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
 
+A table written in Python follows the same contract. Here is the order table, loaded incrementally from the CRM's daily order files:
+
+```python
+"""
+Table ID: Sales.Order
+
+Description: Confirmed customer orders, with their amount and status.
+
+Lineage: Daily order files from CRM
+
+Primary key: Order id
+
+Not null:
+  - Customer id
+
+Incremental: true
+
+Schema:
+  Order id: string
+  Customer id: string
+  Order date: date
+  Amount: decimal(18,2)
+  Order status: string
+"""
+
+from Files.Crm__OrderExtract import Crm__OrderExtract
+from weaver import Table
+
+
+class Sales__Order(Table):
+    def read(self):
+        extract = Crm__OrderExtract(self)
+        arrived = extract.files_since(self.bookmark())
+        if not arrived:
+            return self.empty_dataframe(), None
+
+        root = extract.spark_path()
+        rows = (
+            self.spark.read.option("header", True)
+            .csv([f"{root}/{path.name}" for path in sorted(arrived)])
+            .selectExpr(
+                "`Order id`",
+                "`Customer id`",
+                "cast(`Order date` as date) as `Order date`",
+                "cast(`Amount` as decimal(18,2)) as `Amount`",
+                "`Order status`",
+            )
+        )
+        cancelled = rows.where("`Order status` = 'cancelled'").select("`Order id`")
+        return rows.where("`Order status` <> 'cancelled'"), cancelled
+```
+
+The function reads only the files that arrived since the table's bookmark, and returns two things: the orders, and the ids of the orders cancelled in those files.
+
+Everything else is the same as for the customer table. Weaver stages the orders, rejects any with a duplicate order id or no customer id, compares the rest with the table, applies the cancellations as deletes, records the change datetimes, and moves the bookmark only if the load succeeds. If tonight's load fails, tomorrow's load reads both nights' files.
+
 | Expectation | In Weaver | Significance |
 |---|---|---|
 | 1. Validate in staging before writing to the target | Every load stages its rows and runs all checks on the staged data before the target is changed. A rerun stages again. | A bad extract never leaves reports reading a half-loaded table. The engineer reruns the load rather than repairing the table. |
