@@ -72,54 +72,62 @@ In Weaver, a table is an ordinary SQL file, or Python module, with a declaration
 /*
 Table ID: Sales.Customer
 
-Description: One row per customer, from the CRM's daily extract.
+Description: Customer information, including the unique segment each customer belongs to.
 
-Lineage: Daily customer extract from the CRM
+Lineage: Daily customer load from CRM extract
 
-Primary key: Customer id
+Primary key: Email
 
-Comparison columns: Customer name, Email, Segment
+Unique keys:
+  - Customer id
+
+Not null:
+  - Segment
+
+Comparison exclusions: Original source file
 
 History: retain
 */
 
-select [Customer id]
+select [Email]
+     , [Customer id]
      , [Customer name]
-     , [Email]
      , [Segment]
-     , [Source file]
+     , [Original source file]
   from [Staging].[CrmCustomerExtract]
 ```
 
 The query returns the rows. Everything else follows from the declaration.
 
-Take the `Comparison columns` line. The CRM sends every customer, every day, and `Source file` names that day's extract, so it differs for every row on every load. Without the line, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: retain` would keep a new copy of every customer every day.
+The keys and `Not null` decide what is rejected. A customer whose email or customer id appears twice in the extract, or who has no segment, is set aside with the reason, and the rest of the day's customers load.
 
-With it, a row is written only when the customer's name, email or segment has actually changed. `Source file` then records the extract in which the current version first appeared, which is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
+The `Comparison exclusions` line decides what counts as a change. The CRM sends every customer, every day, and `Original source file` names that day's extract, so it differs for every row on every load. If it were compared, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: retain` would keep a new copy of every customer every day.
+
+Excluded from the comparison, it is written only when the customer actually changes, so it records the extract in which the current version first appeared. That is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
 
 | Expectation | In Weaver | Significance |
 |---|---|---|
-| 1. Validate in staging before writing to the target | Every load stages its rows and runs all checks on the staged data before the target is changed. A rerun stages again. | A load that fails its checks leaves the target as it was. |
-| 2. Enforce keys and required columns | `Primary key`, `Unique keys` and `Not null` are checked on every load. | Keys hold on platforms that do not enforce them, including Fabric. |
-| 3. Reject rows with a duplicate key or a null, with the reason | Offending rows are set aside with the reason, and the rest load. | One stray row neither stops the load nor reaches the table. |
-| 4. Abort when rejected rows exceed a threshold | `Reject percentage threshold`. | A broken source stops the load, rather than loading mostly rejects. |
-| 5. Abort when changed rows exceed a threshold | `Delete percentage threshold` (5% by default) and `Update percentage threshold` (20%). | A truncated extract or a faulty join cannot empty or rewrite an established table. |
-| 6. Block unplanned rebuilds | `Prohibit rebuild`. | A deployment cannot drop history that the sources no longer hold. |
-| 7. Compare rows, and write only those that changed | Each row carries a `Row signature` over its `Comparison columns`, or every non-key column by default, and only rows whose signature changed are written. | An update datetime records a real change, not a new extract. |
-| 8. Apply deletes to the target and its dependants | Each full load checks the primary key against the source, so deletes carry through to every table that declares one. An incremental load takes a custom delete, written in plain SQL or Python. | Deletes need no separate process. |
-| 9. Record insert, update and delete datetimes on every row | `Row insert datetime`, `Row update datetime` and `Row delete datetime` on every table. | Every table can say what changed and when, without a snapshot. |
-| 10. Keep prior versions where history is declared | By default, deleted and overwritten rows are discarded. `History: retain` keeps them as soft-deleted rows, each marked with its delete datetime, so every prior version remains. | Soft deletes apply while the authoring and the table's schema stay as they are. |
-| 11. Log each load's outcome and row counts | The load status and statistics tables record the outcome, start and end, workflow id, and rows inserted, updated, deleted and rejected. | Every row can be traced to the load that wrote it. |
-| 12. Run loads in dependency order | Dependencies are read from the code, or declared under `Dependencies`. | |
-| 13. On failure, skip only dependent loads | A failed load blocks only the loads that depend on it. | |
-| 14. Advance the bookmark only on success | Each table's bookmark is kept in a bookmark table and advanced when the load commits. | An incremental load resumes from where the last successful load began, not from a proxy. |
-| 15. Run data tests and keep failing rows | Tests and assumptions are declared in their own files, and their results are recorded in a status table and the logs. | A failure is visible, and its cause can be traced. |
+| 1. Validate in staging before writing to the target | Every load stages its rows and runs all checks on the staged data before the target is changed. A rerun stages again. | A bad extract never leaves reports reading a half-loaded table. The engineer reruns the load rather than repairing the table. |
+| 2. Enforce keys and required columns | `Primary key`, `Unique keys` and `Not null` are checked on every load. | Reports can count customers without double-counting, even on Fabric, where keys are not enforced. |
+| 3. Reject rows with a duplicate key or a null, with the reason | Offending rows are set aside with the reason, and the rest load. | One malformed customer does not hold back the day's data, and the engineer has the row and the reason to send back to the CRM team. |
+| 4. Abort when rejected rows exceed a threshold | `Reject percentage threshold`. | If the CRM sends a corrupt extract, the load stops and yesterday's data stays in place, rather than reports quietly losing most of their customers. |
+| 5. Abort when changed rows exceed a threshold | `Delete percentage threshold` (5% by default) and `Update percentage threshold` (20%). | If the extract arrives truncated, customers are not deleted in bulk. The engineer finds out before the business does. |
+| 6. Block unplanned rebuilds | `Prohibit rebuild`. | A redeployment cannot wipe years of customer history that the CRM no longer holds. |
+| 7. Compare rows, and write only those that changed | Each row carries a `Row signature` over every column except the `Comparison exclusions`, and only rows whose signature changed are written. | When someone asks when a customer changed segment, the answer is the day it changed, not the day of the latest file. |
+| 8. Apply deletes to the target and its dependants | Each full load checks the primary key against the source, so deletes carry through to every table that declares one. An incremental load takes a custom delete, written in plain SQL or Python. | Customers removed from the CRM leave the reports without a separate clean-up job. |
+| 9. Record insert, update and delete datetimes on every row | `Row insert datetime`, `Row update datetime` and `Row delete datetime` on every table. | Any table can answer "what changed since yesterday?" with a simple filter. |
+| 10. Keep prior versions where history is declared | By default, deleted and overwritten rows are discarded. `History: retain` keeps them as soft-deleted rows, each marked with its delete datetime, so every prior version remains. | Earlier segments and departed customers stay available for audit and trend reporting, in the same table, with the same authoring. |
+| 11. Log each load's outcome and row counts | The load status and statistics tables record the outcome, start and end, workflow id, and rows inserted, updated, deleted and rejected. | When a figure looks wrong, the engineer can see which load wrote it, when, and how much it changed. |
+| 12. Run loads in dependency order | Dependencies are read from the code, or declared under `Dependencies`. | Reports refresh only after the tables they read have loaded. |
+| 13. On failure, skip only dependent loads | A failed load blocks only the loads that depend on it. | A failure in one feed does not stop unrelated reports refreshing. |
+| 14. Advance the bookmark only on success | Each table's bookmark is kept in a bookmark table and advanced when the load commits. | A failed or late load is picked up on the next run, with no rows missed or counted twice. |
+| 15. Run data tests and keep failing rows | Tests and assumptions are declared in their own files, and their results are recorded in a status table and the logs. | A broken assumption about the data appears as a status the team can act on, before it appears as a wrong number in a report. |
 
 The same declaration applies to every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
 
 The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read: the file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps working code.
 
-## Purpose
+## Purpose and implementation
 
 dbt has had a large and lasting effect on data engineering, and this comparison is not intended to diminish it. It is a statement of where current tools, dbt among them, leave gaps against the contract.
 
