@@ -32,7 +32,7 @@ In part. dbt does a great deal. It brought version control, modular SQL, depende
 - **Changes are not limited.** Nothing stops a truncated extract from deleting or overwriting rows in bulk.
 - **Deletes are not carried through by default.** Depending on the platform and the incremental strategy, rows removed from the source remain in an incremental model unless handled separately.
 - **Change datetimes and history depend on materialisation.** A table model is rebuilt on every run, and history requires a snapshot, a separate resource with a different table shape.
-- **There is no bookmark.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
+- **No bookmark is recorded.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
 
 Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute, and the business often finds the wrong number before the engineer does.
 
@@ -40,19 +40,20 @@ Some of these compound: errors can get into the table, but there is no record of
 
 Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. Each fills them for the models that use it, so the same engineering standards are not applied uniformly across tables.
 
-dbt's microbatch counts its windows in event time, which is a datetime in the data. It does not start from the point where the table last loaded successfully, and it does not record whether the models it reads have loaded cleanly up to that window.
+dbt's [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) chooses its batches from the current time and a set `lookback`, counted in event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`." It does not record whether the models it reads have loaded cleanly up to that window.
 
-I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One thing I would like is the resume point, a [bookmark](/contract/pipelines/#state), offered as data the model can select:
+I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One thing I would like is the resume point, a [bookmark](/contract/pipelines/#the-bookmark), offered as data the model can select:
 
 ```sql
 select *
   from {{ ref('orders') }}
- where row_updated_at > {{ bookmark() }}  -- when this model's last clean load began
+ where row_updated_at   -- written by the load that changed the row
+     > {{ bookmark() }} -- when this model's last clean load began
 ```
 
-This would allow each load to pick up exactly the rows that changed since its last clean load, however late they arrived, and none that it has already read.
+This would allow each load to pick up every row that changed since its last clean load began, however late it arrived.
 
-Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors have loaded cleanly. Incremental loads could resume safely.
+Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors are safe to start from. Incremental loads could resume safely.
 
 ## Meeting the data engineering contract
 
