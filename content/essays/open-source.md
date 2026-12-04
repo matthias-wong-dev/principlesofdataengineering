@@ -47,8 +47,10 @@ I would like to see a simpler dbt model, where I can focus solely on the busines
 ```sql
 select *
   from {{ ref('orders') }}
- where row_updated_at   -- written by the load that changed the row
-     > {{ bookmark() }} -- when this model's last clean load began
+ where row_updated_at > {{ bookmark() }}
+
+-- bookmark():     when this model's last clean load began
+-- row_updated_at: written by the load that changed the row
 ```
 
 This would allow each load to pick up every row that changed since its last clean load began, however late it arrived.
