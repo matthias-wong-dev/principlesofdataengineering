@@ -10,7 +10,7 @@ description: "What Oracle (with Oracle Data Integrator) provides of the fifteen 
 
 **In full: 11 of 15 expectations. In part: 3 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](/docs/about/the-author/) to improve its accuracy.*
 
 Oracle Database has been one of the most widely used commercial databases since the 1980s. Its warehouse features include `MERGE` (2001), DML error logging (2005), Flashback Data Archive and identity columns (2013). Oracle Data Integrator, acquired in 2006, is Oracle's ETL tool. The two are assessed together.
 

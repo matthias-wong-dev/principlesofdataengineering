@@ -10,7 +10,7 @@ description: "What Informatica PowerCenter provides of the fifteen expectations 
 
 **In full: 7 of 15 expectations. In part: 6 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](/docs/about/the-author/) to improve its accuracy.*
 
 Informatica PowerCenter, first released in 1998, is an ETL tool designed through a graphical interface and stored in a metadata repository. Mappings run as sessions, and sessions are chained into workflows. Most of the features below were in the product by the early 2000s.
 

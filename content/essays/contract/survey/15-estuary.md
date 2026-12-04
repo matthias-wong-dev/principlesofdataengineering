@@ -10,7 +10,7 @@ description: "What Estuary provides of the fifteen expectations of the data engi
 
 **In full: 6 of 15 expectations. In part: 6 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](/docs/about/the-author/) to improve its accuracy.*
 
 Estuary, founded in 2019, is a managed platform for change data capture and streaming. Captures write documents into collections, each with a declared key and schema, and materializations keep destination tables up to date. Tasks run in transactions, and delivery to transactional destinations is exactly once.
 

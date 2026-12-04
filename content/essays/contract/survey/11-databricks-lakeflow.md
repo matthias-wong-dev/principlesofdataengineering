@@ -10,7 +10,7 @@ description: "What Databricks Lakeflow provides of the fifteen expectations of t
 
 **In full: 5 of 15 expectations. In part: 8 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](/docs/about/the-author/) to improve its accuracy.*
 
 Lakeflow Declarative Pipelines, first released in 2021 as Delta Live Tables, is the pipeline framework on Databricks. The engineer declares tables and flows in SQL or Python. The framework infers the dependency graph, enforces data quality expectations and records each run in an event log. `AUTO CDC` provides type 1 and type 2 merges.
 

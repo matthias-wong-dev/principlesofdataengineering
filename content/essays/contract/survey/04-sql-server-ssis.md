@@ -10,7 +10,7 @@ description: "What SQL Server with SSIS provides of the fifteen expectations of 
 
 **In full: 7 of 15 expectations. In part: 4 of 15.**
 
-*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not describe each tool's approach in full. Experts in this tool are welcome to [get in touch](/docs/about/the-author/) to improve its accuracy.*
 
 SQL Server Integration Services replaced DTS in SQL Server 2005 and remains Microsoft's on-premises ETL tool. A package has a control flow of tasks joined by precedence constraints, and data flows whose components have error outputs. SQL Server added `MERGE` and change data capture in 2008, the SSIS catalog with its execution log in 2012, and temporal tables in 2016.
 
