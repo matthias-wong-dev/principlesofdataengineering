@@ -32,7 +32,7 @@ Some of these compound: errors can get into the table, but there is no record of
 
 The community has filled many of these gaps with macros, custom materialisations and packages, written in Jinja around the SQL. Each adds a layer of complexity.
 
-dbt's [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) chooses its batches from the current time and a set `lookback`, counted in event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`." It does not record whether the models it reads have loaded cleanly up to that window.
+dbt is also improving. Its [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) strategy processes an incremental model in batches of event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`."
 
 I would like to see a simpler dbt model, so that I can focus on the business logic. One useful start would be an accessible resume point, a [bookmark](/contract/pipelines/#the-bookmark), that the model can select:
 
