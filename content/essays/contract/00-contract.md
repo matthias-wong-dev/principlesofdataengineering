@@ -36,7 +36,7 @@ Taken together, Kimball's subsystems and later practice give fifteen expectation
 6. **Block unplanned rebuilds.** A rebuild that would drop a table's data, and with it any history the sources no longer hold, runs only when explicitly allowed.
 7. **Write only the rows that changed.** A row whose values have not changed is not rewritten, and its update datetime does not move. *(Change data capture.)*
 8. **Apply deletes to the target and its dependants.** A row deleted at source is deleted, or marked deleted, in the target and in the tables built from it. *(Change data capture.)*
-9. **Record insert, update and delete datetimes where declared.** A table declared to record change datetimes carries, for each row, when it was inserted, last updated and deleted. *(The audit dimension.)*
+9. **Record insert, update and delete datetimes on every row.** Every table carries, for each row, when it was inserted, last updated and deleted. *(The audit dimension.)*
 10. **Keep prior versions where history is declared.** A table declared to keep history keeps each prior version of a row. *(The slowly changing dimension manager.)*
 11. **Log each load's outcome and row counts.** The log records the outcome, start and end, and the rows inserted, updated, deleted and rejected. *(The audit dimension and workflow monitor.)*
 12. **Run loads in dependency order.** A table loads after the tables it reads from. *(The job scheduler; lineage and dependency.)*
@@ -68,9 +68,9 @@ We propose that these expectations be written down as a contract.
 
 A contract is an agreement that these common standards of data engineering are clearly defined and, where possible, met. It sets out what the engineer declares, and what the framework provides in return.
 
-The engineer **declares** the table: what it represents, its keys, any surrogate identity, the columns that must not be null, whether it loads incrementally, whether it records change datetimes, and whether it keeps history. The engineer also writes the logic that produces the rows.
+The engineer **declares** the table: what it represents, its keys, any surrogate identity, the columns that must not be null, whether it loads incrementally, and whether it keeps history. The engineer also writes the logic that produces the rows.
 
-The framework **provides** what follows from the declaration. Given a primary key, it validates the load before writing it, rejects rows that break the key, writes only the rows that changed, applies deletes, records change datetimes and keeps history where declared, orders the load, and reads changes from the last successful load.
+The framework **provides** what follows from the declaration. Given a primary key, it validates the load before writing it, rejects rows that break the key, writes only the rows that changed, applies deletes, records change datetimes, keeps history where declared, orders the load, and reads changes from the last successful load.
 
 The contract does not specify how a framework meets these expectations. It is independent of engine and language, so that the same declaration gives the same result whether the table is built in T-SQL or Python, and each framework can meet it in the way that suits its platform.
 
