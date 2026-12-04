@@ -55,7 +55,7 @@ select *
 
 This would allow each load to pick up every row that changed since its last clean load began, however late it arrived. Much business data keeps changing for months or years after the date it records, such as an order refunded or a claim reopened, and each change would be picked up when it happens.
 
-Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors are safe to start from. Incremental loads could resume safely.
+Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors are safe to start from. Incremental loads could then resume without loss.
 
 ## Meeting the data engineering contract
 
