@@ -12,7 +12,7 @@ description: The data engineering contract implemented as an open-source framewo
 
 In practice, this means an engineer can declare a table's primary key on a platform and expect the framework to provide what follows from it.
 
-I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver provides the staging, comparison, rejection, logging and bookmarks that follow from it.
+I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver demonstrates the data engineering contract in practice. It follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver provides the staging, comparison, rejection, logging and bookmarks that follow from it.
 
 Why Fabric? It is the platform I happened to be using, and I need it for work. Nothing in the contract is specific to Fabric, and it could be implemented on other platforms in the same way.
 
@@ -34,7 +34,11 @@ In part. dbt does a great deal. It brought version control, modular SQL, depende
 - **Change datetimes and history depend on materialisation.** A table model is rebuilt on every run, and history requires a snapshot, a separate resource with a different table shape.
 - **There is no bookmark.** An incremental model filters on a source datetime, which describes the data, not the point a load reached.
 
-Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute. Each project maintains its own macros and custom strategies to fill the gaps, and the business often finds the wrong number before the engineer does.
+Without these, teams meet the same problems. Duplicates in an incremental model persist until a full refresh. On platforms that merge, a load fails because the source holds the same key twice. Late-arriving rows fall outside the lookback window and are missed. Deleted records linger in reports. A full refresh is run to repair the table, at the cost of time and compute, and the business often finds the wrong number before the engineer does.
+
+Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. However, difficulties still remain. For example, a model's engineering behaviour is entangled with its materialisation, its incremental strategy and its platform: change datetimes and history come only with snapshots, and how merges and deletes behave depends on the strategy and the adapter. So the same engineering standards are not applied uniformly across tables.
+
+I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One good place to start would be to offer the resume point, a bookmark, as data the model can select, so that each load knows where to start, and whether its ancestors are complete enough to start from. Incremental loads could then resume safely.
 
 ## Meeting the data engineering contract
 

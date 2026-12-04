@@ -80,7 +80,7 @@ Only what an object reads creates a dependency; `Lineage` and `Foreign keys` do 
 
 ### Pipeline state
 
-Pipeline state is the record of each object's loads: its current status, its history of attempts, its change statistics and its bookmark. It is kept as data in the same catalogue as the declarations ([P10](#state)), and an object's logic can read its own bookmark ([P11](#state)).
+Pipeline state is the record of each object's loads: its current status, its history of attempts, its change statistics and its bookmark. It is kept as data in the same catalogue as the declarations ([P10](#state)), and an object's logic can read its own bookmark, and those of the objects it reads ([P11](#state)).
 
 ### The bookmark
 
@@ -134,7 +134,7 @@ Objects that ran on the last published state of a failed ancestor, or were prune
 - change statistics for each completed load;
 - its bookmark.
 
-**P11. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports.
+**P11. State available to the logic.** An object's authored logic must be able to read its own bookmark, in every language the framework supports. It must also be able to read the bookmarks of the objects it reads, as a safe signal of how far each has loaded: a bookmark read this way must never claim more than that object has loaded cleanly.
 
 **P12. Bookmark ownership.** Each consuming object owns its bookmark. Two objects reading the same source keep separate bookmarks, and loading one must not move the other's.
 
@@ -173,6 +173,7 @@ A conforming framework produces the following results.
 | A delete threshold is breached in a fault-tolerant run. | The load aborts, the target is unchanged, and the abort follows the object's `Fault tolerance`. |
 | A table is reloaded. | Its bookmark returns to the starting point, and the load reads all history. |
 | The authored logic, in each supported language, asks for its bookmark. | It receives the same value. |
+| A table's producer fails, and the table's logic reads the producer's bookmark. | The bookmark it reads has not moved past the producer's last clean load. |
 | A SQL table reads two tables and declares no dependencies. | Both are inferred, recorded, and loaded first. |
 | The same table declares `Dependencies: [Cake.Sales]`. | Only `Cake.Sales` is a dependency. |
 | A table declares a dependency on an object that does not exist. | The declaration is rejected before any work starts. |
