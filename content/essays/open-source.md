@@ -24,45 +24,23 @@ With the move to cloud platforms and SQL-first frameworks, much of this was left
 
 ## Isn't this what dbt provides?
 
-In part. The [survey](/contract/#how-tools-have-met-them) shows that many tools, historical and contemporary, implement these expectations in parts. dbt is one of them. It is examined here in more detail because it is the most widely used.
+In part. dbt brought software engineering practice to analytics: version control, modular SQL, dependency management, testing and documentation. Much of the contract builds on the practices it made common.
 
-dbt brought software engineering practice to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the field, and much of the contract builds on the practices it made common.
-
-dbt and the contract divide responsibility differently. dbt asks the engineer to describe how data is transformed and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to provide the mechanics. dbt's model contracts can declare columns, types and constraints, but they describe a model's shape. They do not provide the mechanics that make the constraints hold.
-
-As of the end of 2026, there are several areas where the contract asks for something dbt does not provide.
+dbt asks the engineer to describe how data is transformed and tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to provide the mechanics. dbt's model contracts declare a model's columns, types and constraints, but do not provide the mechanics that make the constraints hold. As of the end of 2026, dbt leaves three areas to the engineer.
 
 ### Guarantees depend on materialisation
 
-In dbt, what a table receives depends on how it is materialised.
-
-A table model is rebuilt on every run, and does not record when its rows changed. Merging on a key requires an incremental model with a `unique_key`. The `unique_key` tells dbt how to match incoming rows to existing ones; it does not make them unique. Rows removed from the source are not deleted unless handled separately. History requires a snapshot, which is a separate kind of resource with a different table shape.
-
-These gaps can be filled with macros and custom strategies. That is different from declaring a primary key and having the framework provide what follows from it.
+A table model is rebuilt on every run and does not record when its rows changed. Merging on a key requires an incremental model with a `unique_key`, which matches incoming rows to existing ones but does not make them unique. Rows removed from the source stay unless handled separately. History requires a snapshot, a separate resource with a different table shape. Macros can fill each gap. The contract asks for the primary key to be enough.
 
 ### Fault tolerance
 
-dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop downstream models and store the failing rows for inspection, but anything that reads the table directly, such as a report, already sees the duplicate.
+dbt tests run after a model is built. When a uniqueness test fails, the duplicate is already in the table, and any report reading it already sees it. In an incremental model, it remains until the table is rebuilt. A failing test stops downstream models, so the data is not delivered. A test set to warn lets the duplicate through. Declared constraints do not help: on Fabric and many other platforms they are not enforced, and where they are, one violation fails the whole statement.
 
-In an incremental model, a duplicate remains after later loads, because they insert and update but do not remove it. It stays until the table is rebuilt.
-
-When a load contains a violation, the engineer needs one of two outcomes: reject the offending rows and load the rest, or abort the load and leave the table as it was. dbt tests provide neither, because the violation is already written. A failing test stops downstream models, and the data is not delivered. A test set to warn lets the duplicate through.
-
-Declared constraints do not resolve this. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement. That is an abort, with no option to reject only the offending row.
-
-As the survey shows, Oracle, Teradata, Informatica PowerCenter and IBM DataStage set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Among the contemporary tools, this is uncommon.
-
-The contract asks for the checks to run before the target is written: reject the rows that break the declaration, keep them with the reason, and load the rest, or, where the engineer declares it, abort and leave the table unchanged. As described in [rejecting a stray row](/contract/#rejecting-a-stray-row), both should be provided by the framework, with rejection as the default.
+The contract asks for the checks to run before the target is written. The framework rejects the offending rows with the reason and loads the rest, or, where the engineer declares it, aborts and leaves the table unchanged. See [rejecting a stray row](/contract/#rejecting-a-stray-row).
 
 ### Incremental loads
 
-dbt does not expose pipeline state as data, and in particular keeps no bookmark. As the [contract](/contract/#loading-incrementally) describes, an incremental load needs one. Without it, other columns, such as source datetimes, are used instead. A source datetime describes the source data, not the point a load reached, and it becomes unreliable when a table draws from several sources through joins.
-
-A row update datetime added to the target does not solve this either. If it is included when rows are compared, every row appears changed. Even when handled correctly, it cannot represent a load that only deleted rows, changed nothing, or loaded partially. These cases occur in most pipelines over time.
-
-dbt's microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry failed batches. Its documentation refers to a bookmark, but it determines which window of event time to process next, not where the pipeline last successfully began reading its sources. Event time describes the data; a bookmark describes the pipeline.
-
-Without a bookmark, an engineer either accepts a less reliable incremental load or builds the mechanism separately. The mechanism itself is simple: record when each table last began reading its sources on a successful load, and start the next load from there.
+dbt keeps no bookmark. An incremental model filters on a source datetime instead. A source datetime describes the data, not the point a load reached, and it becomes unreliable when a table draws on several sources. Microbatch divides the work into windows of event time, which also describes the data. The contract asks the framework to record when each table last began reading its sources on a successful load, and to start the next load from there. See [loading incrementally](/contract/#loading-incrementally).
 
 ## Meeting the data engineering contract
 
