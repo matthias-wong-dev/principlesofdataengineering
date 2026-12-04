@@ -42,7 +42,15 @@ Macros, custom materialisations and packages, written in Jinja around the SQL, c
 
 dbt's microbatch counts its windows in event time, which is a datetime in the data. It does not start from the point where the table last loaded successfully, and it does not record whether the models it reads have loaded cleanly up to that window.
 
-I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One good place to start would be to offer the resume point, a [bookmark](/contract/pipelines/#state), as data the model can select, so that each load knows where to start, and whether its ancestors have loaded cleanly. Incremental loads could then resume safely.
+I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One thing I would like is the resume point, a [bookmark](/contract/pipelines/#state), offered as data the model can select:
+
+```sql
+select *
+  from {{ ref('orders') }}
+ where row_updated_at > {{ bookmark() }}  -- where this model last loaded cleanly
+```
+
+Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors have loaded cleanly. Incremental loads could resume safely.
 
 ## Meeting the data engineering contract
 
