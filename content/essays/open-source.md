@@ -40,7 +40,9 @@ Some of these compound: errors can get into the table, but there is no record of
 
 Macros, custom materialisations and packages, written in Jinja around the SQL, can fill many of these gaps. Each fills them for the models that use it, so the same engineering standards are not applied uniformly across tables.
 
-I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One good place to start would be to offer the resume point, a bookmark, as data the model can select, so that each load knows where to start, and whether its ancestors are complete enough to start from. Incremental loads could then resume safely.
+dbt's microbatch counts its windows in event time, which is a datetime in the data. It does not start from the point where the table last loaded successfully, and it does not record whether the models it reads have loaded cleanly up to that window.
+
+I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One good place to start would be to offer the resume point, a [bookmark](/contract/pipelines/#state), as data the model can select, so that each load knows where to start, and whether its ancestors have loaded cleanly. Incremental loads could then resume safely.
 
 ## Meeting the data engineering contract
 
