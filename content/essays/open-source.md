@@ -66,31 +66,36 @@ Without a bookmark, an engineer either accepts a less reliable incremental load 
 
 ## Meeting the data engineering contract
 
-In Weaver, a table is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This is a table from Weaver's example workspace:
+In Weaver, a table is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. Here is a customer table loaded from a CRM's daily extract:
 
 ```sql
 /*
-Table ID: Reporting.CustomerRevenue
+Table ID: Sales.Customer
 
-Description: Revenue per customer, with a surrogate key for the BI model.
+Description: One row per customer, from the CRM's daily extract.
 
-Lineage: $Reporting.OrderSummary
+Lineage: Daily customer extract from the CRM
 
 Primary key: Customer id
 
-Identity: Customer key
+Comparison columns: Customer name, Email, Segment
 
-Comparison columns: Customer name, Order count, Total amount
+History: retain
 */
 
-select s.[Customer id]
-     , s.[Customer name]
-     , s.[Order count]
-     , s.[Total amount]
-  from [Reporting].[OrderSummary] s
+select [Customer id]
+     , [Customer name]
+     , [Email]
+     , [Segment]
+     , [Source file]
+  from [Staging].[CrmCustomerExtract]
 ```
 
 The query returns the rows. Everything else follows from the declaration.
+
+Take the `Comparison columns` line. The CRM sends every customer, every day, and `Source file` names that day's extract, so it differs for every row on every load. Without the line, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: retain` would keep a new copy of every customer every day.
+
+With it, a row is written only when the customer's name, email or segment has actually changed. `Source file` then records the extract in which the current version first appeared, which is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
 
 | Expectation | In Weaver | Significance |
 |---|---|---|
@@ -100,7 +105,7 @@ The query returns the rows. Everything else follows from the declaration.
 | 4. Abort when rejected rows exceed a threshold | `Reject percentage threshold`. | A broken source stops the load, rather than loading mostly rejects. |
 | 5. Abort when changed rows exceed a threshold | `Delete percentage threshold` (5% by default) and `Update percentage threshold` (20%). | A truncated extract or a faulty join cannot empty or rewrite an established table. |
 | 6. Block unplanned rebuilds | `Prohibit rebuild`. | A deployment cannot drop history that the sources no longer hold. |
-| 7. Compare rows, and write only those that changed | Each row carries a `Row signature`, and only rows whose signature changed are written. | An update datetime records a real change. |
+| 7. Compare rows, and write only those that changed | Each row carries a `Row signature` over its `Comparison columns`, or every non-key column by default, and only rows whose signature changed are written. | An update datetime records a real change, not a new extract. |
 | 8. Apply deletes to the target and its dependants | Each full load checks the primary key against the source, so deletes carry through to every table that declares one. An incremental load takes a custom delete, written in plain SQL or Python. | Deletes need no separate process. |
 | 9. Record insert, update and delete datetimes on every row | `Row insert datetime`, `Row update datetime` and `Row delete datetime` on every table. | Every table can say what changed and when, without a snapshot. |
 | 10. Keep prior versions where history is declared | By default, deleted and overwritten rows are discarded. `History: retain` keeps them as soft-deleted rows, each marked with its delete datetime, so every prior version remains. | Soft deletes apply while the authoring and the table's schema stay as they are. |
