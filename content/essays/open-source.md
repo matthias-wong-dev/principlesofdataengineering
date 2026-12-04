@@ -127,7 +127,7 @@ The same declaration applies to every table, in every mode of load, whether the 
 
 The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read: the file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps working code.
 
-## Purpose and implementation
+## Purpose and invitation
 
 dbt has had a large and lasting effect on data engineering, and this comparison is not intended to diminish it. It is a statement of where current tools, dbt among them, leave gaps against the contract.
 
@@ -135,4 +135,4 @@ I would be glad to see dbt close these gaps across the major platforms and langu
 
 People have asked whether I should be creating another framework when dbt is so widely used. I had to: I needed an end-to-end pipeline I could rely on, without layers of macros on top of an existing framework.
 
-Weaver is offered as one implementation of the contract. Others, on other platforms, would be welcome.
+Weaver is one implementation of the contract. I invite others to implement it on other platforms, and to challenge and improve the contract itself.
