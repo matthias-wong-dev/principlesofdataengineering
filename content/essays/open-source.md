@@ -45,7 +45,7 @@ Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loa
 
 ## Meeting the data engineering contract
 
-In Weaver, a table is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. Here is a customer table loaded from a CRM's daily extract:
+As a demonstration of the data engineering contract, consider a table in Weaver. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
 
 ```sql
 /*
