@@ -47,8 +47,10 @@ I would like to see a simpler dbt model, where I can focus solely on the busines
 ```sql
 select *
   from {{ ref('orders') }}
- where row_updated_at > {{ bookmark() }}  -- where this model last loaded cleanly
+ where row_updated_at > {{ bookmark() }}  -- when this model's last clean load began
 ```
+
+This would allow each load to pick up exactly the rows that changed since its last clean load, however late they arrived, and none that it has already read.
 
 Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors have loaded cleanly. Incremental loads could resume safely.
 
