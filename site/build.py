@@ -468,6 +468,8 @@ def build(out: Path, base_url: str) -> list[str]:
             "label": str(meta.get("label", "Essay")),
             "description": str(meta.get("description", meta.get("lede", ""))),
             "aliases": meta.get("aliases") or [],
+            "series_order": int(meta.get("series_order", 0)),
+            "series_label": meta.get("series_label"),
             "html": essay_html,
             "toc": essay_toc,
         })
@@ -475,20 +477,29 @@ def build(out: Path, base_url: str) -> list[str]:
     # and the parent's share one sidebar: the parent's contents, then each sub-series as
     # a section below. The pager stays within each series.
     series_by_folder: dict[Path, list[dict[str, Any]]] = {}
+    first_page: dict[Path, dict[str, Any]] = {}
     for folder, essays in groups.items():
         if folder != ESSAYS_DIR:
             essays.sort(key=lambda e: (e["weight"], e["url"]))
+            first_page[folder] = essays[0]
             series_by_folder[folder] = [
                 {"title": e["nav_title"], "url": e["url"], "label": e["label"]} for e in essays
             ]
 
     def sidebar_for(folder: Path) -> list[dict[str, Any]]:
         root = folder.parent if folder.parent in series_by_folder else folder
-        sections = [root] + sorted(f for f in series_by_folder if f.parent == root)
+        # Sub-series follow the parent in the order their first page's ``series_order``
+        # gives, then by folder name. A first page may name its own sidebar label.
+        subs = sorted(
+            (f for f in series_by_folder if f.parent == root),
+            key=lambda f: (first_page[f]["series_order"], f.name),
+        )
+        sections = [root] + subs
         return [
             {
                 "title": series_by_folder[f][0]["title"],
-                "first_label": "Introduction" if f == root else "Summary",
+                "first_label": first_page[f]["series_label"]
+                or ("Introduction" if f == root else "Summary"),
                 "items": series_by_folder[f],
             }
             for f in sections

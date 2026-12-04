@@ -118,3 +118,7 @@ We propose an open specification for data engineering. It states, in plain langu
 It is set out in four sheets: [Tables](/contract/tables/), [Files](/contract/files/), [Pipelines](/contract/pipelines/), and [Tests and assumptions](/contract/tests/). In them, *must* is a requirement, and *should* is a default that a framework may depart from only for a stated reason.
 
 The aim is a shared standard for data engineers across the major platforms, which frameworks can be built to meet. If it is not adopted, it still records what engineers can reasonably expect.
+
+The contract is published under [CC BY 4.0](/licence/). Anyone may copy, adapt and implement it, including commercially, with credit. The name *The Data Engineering Contract* refers only to the versions published here.
+
+A [self-assessment](/contract/self-assessment/) turns the fifteen expectations into questions a team can answer about the guarantees it gives its customers.
