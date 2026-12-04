@@ -12,9 +12,9 @@ description: The data engineering contract implemented on an industry platform, 
 
 In practice, this means an engineer can declare a table's primary key on a platform and expect the framework to provide what follows from it.
 
-We have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It applies the same contract whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver generates the staging, comparison, rejection, logging and bookmarks from it.
+I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver generates the staging, comparison, rejection, logging and bookmarks from it.
 
-Fabric was chosen because it is the platform we use at work. Nothing in the contract is specific to Fabric, and it could be implemented on other platforms in the same way.
+Why Fabric? It is the platform I happened to be using, and I need it for work. Nothing in the contract is specific to Fabric, and it could be implemented on other platforms in the same way.
 
 ## What was once routine
 
@@ -118,6 +118,8 @@ The authoring itself is unchanged. The table is written in the platform's own la
 
 dbt has had a large and lasting effect on data engineering, and this comparison is not intended to diminish it. It is a statement of where current tools, dbt among them, leave gaps against the contract.
 
-If dbt or another widely used framework closed these gaps across the major platforms and languages, Weaver would be less necessary. It was built because we needed an end-to-end pipeline that meets the contract, without adding layers of macros to an existing framework.
+I would be glad to see dbt close these gaps across the major platforms and languages. It would mean I don't have to do the work.
+
+People have asked whether I should be creating another framework when dbt is so widely used. I had to: I needed an end-to-end pipeline I could rely on, without layers of macros on top of an existing framework.
 
 Weaver is offered as one implementation of the contract. Others, on other platforms, would be welcome.

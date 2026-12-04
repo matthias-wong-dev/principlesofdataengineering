@@ -12,7 +12,9 @@ A theory is needed to judge quality. It is an account of the fundamentals: what 
 
 A contract is needed to work together. It states what a data engineering framework should provide, whatever the tool, language or engine, so that an engineer working on a platform knows what to expect, and what is missing and must be built.
 
-The field has tools, frameworks and methods. Most published guidance explains how to do the work in a particular environment: how to build a pipeline on one platform, model a table in one pattern, or orchestrate, test and deploy with a given stack. Much of it is good. But it is guidance on how, and it is tied to the tool or method it comes from. Each tool and method was developed to solve a particular problem. Neither the theory beneath them nor a contract between them has been written down.
+Data engineering has neither, not in a form that underpins the discipline.
+
+Instead, it has tools, frameworks and methods. Look up data engineering today and you will find practical guidance on how to do the work in a particular environment: how to build a pipeline on this platform, how to model a table in that pattern, how to orchestrate, test and deploy with this year's stack. Much of it is good. But it is guidance on how, and it is tied to the tool or method it comes from. Each tool and method was developed to solve a particular problem. Neither the theory beneath them nor a contract between them has been written down.
 
 ## The missing theory
 
@@ -20,7 +22,9 @@ Data engineering has several methods: normalisation, dimensional modelling, Data
 
 In practice, the idea of what is good is also taught second. An engineer can learn dimensional modelling, with its stars, grain and slowly changing dimensions, without learning Kimball's reasons for them. The method is taught, and often the reason is not.
 
-Music offers a comparison. Blues, classical and pop are distinct genres with their own conventions, yet each can be described and compared, because music theory gives a language for quality that is not tied to any one genre. Data engineering has its genres, but no such language.
+Music is different. Blues, classical and pop are distinct genres, each with its own conventions. Yet we can say what each is doing, and compare them, because music theory gives a language for quality that goes beyond any one genre.
+
+Data engineering has its genres, but no such language.
 
 A theory would provide it. It starts from what good data engineering is, and derives the methods from that. The reason then comes with the method, and the theory can be used to assess other methods as well.
 

@@ -10,7 +10,11 @@ description: What a framework must satisfy to be a data engineering framework, w
 
 ## We lack a contract
 
-Data engineering has no agreed contract. By a contract, we mean an agreement on the mechanics of a pipeline: staging, merging, rejecting bad rows, keeping history, recording changes, ordering dependencies and resuming after a failure. These are established practices. An engineer should be able to expect them on any platform, provided either by the platform or by a framework built on it. Where they are not provided, each team builds them again, even for a load as small as a spreadsheet.
+Our field lacks a contract.
+
+By a contract, we mean an agreement on the mechanics of a pipeline that no one should have to reinvent: staging, merging, rejecting bad rows, keeping history, recording changes, ordering dependencies and resuming after a failure. Electrical engineering has standards of this kind. Voltages, wiring colours, earthing and circuit breakers are agreed in advance, so an electrician can walk into any building and know what to expect.
+
+Data engineers should be able to expect the same on any platform, provided by the platform or by a framework built on it. What a data engineer should never have to do is reinvent the machinery of record-keeping just to load a spreadsheet.
 
 ## Kimball's standards
 
@@ -118,7 +122,7 @@ These have been standard practice since the first data warehouses. Pipelines can
 
 ### Rejecting a stray row
 
-Most pipelines eventually receive a row that duplicates a primary key. In most cases, stopping a load of ten thousand rows for one violation withholds data from the business unnecessarily. The usual remedy is to reject the row, keep it with the reason, and load the rest.
+Most pipelines eventually receive a row that duplicates a primary key. In most cases, stopping ten thousand rows because of one violation is a poor outcome: the business does not get its data because of one stray row. The usual remedy is to reject the row, keep it with the reason, and load the rest.
 
 This is not right for every table. A table that must balance, such as a ledger, should not be published with a row missing, and its engineer declares that a violation aborts the load. Rejection is the right default for many tables, and engineers should not need to build it separately on each engine.
 
@@ -126,7 +130,7 @@ This is not right for every table. A table that must balance, such as a ledger, 
 
 An incremental load needs two things: a bookmark recording when the table last loaded successfully, and a record of how its sources have changed, so that the bookmark can be compared with upstream data to select the changed rows.
 
-Without these, engineers use proxies, such as the latest update datetime already in the target. This works in simple cases. When a load fails or data arrives late, such proxies are difficult to correct. With a contract, the framework provides the bookmark and the change records, and the incremental pattern can be applied directly.
+Without these, engineers use proxies, such as the latest update datetime already in the target. This works in simple cases. When a load fails or data arrives late, such proxies are hard to untangle. With a contract, the framework provides the bookmark and the change records, and the incremental pattern can be applied directly.
 
 ### Defining tests and assumptions
 
