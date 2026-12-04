@@ -121,4 +121,4 @@ The aim is a shared standard for data engineers across the major platforms, whic
 
 The contract is published under [CC BY 4.0](/licence/). Anyone may copy, adapt and implement it, including commercially, with credit. The name *The Data Engineering Contract* refers only to the versions published here.
 
-A [self-assessment](/contract/self-assessment/) turns the fifteen expectations into questions a team can answer about the guarantees it gives its customers.
+A [self-assessment](/contract/self-assessment/) states each expectation as a statement about a platform, with an observable check.

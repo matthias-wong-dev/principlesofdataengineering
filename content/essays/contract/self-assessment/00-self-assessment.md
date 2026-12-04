@@ -6,40 +6,40 @@ weight: 0
 series_order: 1
 series_label: Self-assessment
 label: Contract · Self-assessment
-lede: Fifteen questions about the guarantees a data team gives its customers.
-description: A self-assessment against the data engineering contract. Fifteen questions, one for each expectation, about the guarantees a data team gives the people who use its data.
+lede: Fifteen statements about a data platform, each with a way to check it.
+description: A self-assessment against the data engineering contract. Fifteen statements, one for each expectation, each with an observable check.
 ---
 
-These questions ask what you can guarantee to the people who use your data. They do not ask what your tools could provide. A guarantee holds only if it holds without an engineer remembering to add it.
+Each statement below corresponds to one of the [fifteen expectations](/contract/#fifteen-expectations). Each can be checked by observation. The check describes one way to do so, using a small batch of test data.
 
-Answer each question in one of three ways:
+Record one of three results for each statement:
 
-- **Yes, for every table.** It holds for every table, in every mode of load and every language, without work on each table.
-- **For some tables.** It holds only for certain kinds of table, modes of load or languages, or only where an engineer has built it.
-- **No.**
+- **Holds for every table.** It holds for every table, in every mode of load and every language, without work specific to the table.
+- **Holds for some tables.** It holds only for certain kinds of table, modes of load or languages, or only where work specific to the table has been done.
+- **Does not hold.**
 
-## The questions
+## The statements
 
-| # | Can you guarantee your customers that… | Expectation |
+| # | Statement | Check |
 |---|---|---|
-| 1 | every row is checked before it reaches the tables they read? | Validate in staging before writing to the target |
-| 2 | every table's keys are unique, and its required columns have a value? | Enforce keys and required columns |
-| 3 | one bad row does not stop the rest of the day's data from loading, and is kept with the reason it was refused? | Reject rows with a duplicate key or a null, with the reason |
-| 4 | a badly broken extract stops the load, and does not load the few rows that survive? | Abort when rejected rows exceed a threshold |
-| 5 | a truncated or faulty extract cannot delete or overwrite a large share of a table? | Abort when changed rows exceed a threshold |
-| 6 | a deployment cannot rebuild a table and lose history the source no longer holds? | Block unplanned rebuilds |
-| 7 | a row is recorded as changed only when its content changed? | Compare rows, and write only those that changed |
-| 8 | a row deleted at the source is removed from every table built from it, including tables loaded incrementally? | Apply deletes to the target and its dependants |
-| 9 | every row records when it was inserted, last updated and deleted? | Record insert, update and delete datetimes on every row |
-| 10 | where history is required, every prior version of a row can be recovered? | Keep prior versions where history is declared |
-| 11 | for any number in a report, you can say which load wrote it, when, and how many rows it changed? | Log each load's outcome and row counts |
-| 12 | no table loads before the tables it reads? | Run loads in dependency order |
-| 13 | one failed load does not stop unrelated data from loading? | On failure, skip only dependent loads |
-| 14 | a failed or late load is picked up on the next run, with no rows missed or counted twice? | Advance the bookmark only on success |
-| 15 | a broken assumption about the data is recorded, with the rows that break it, before it appears as a wrong number? | Run data tests and keep failing rows |
+| 1 | Every row is checked before it is written to the target. | Load a batch with a duplicate key. The target does not hold the duplicate at any point during or after the load. |
+| 2 | Every target table has unique keys and no nulls in its required columns. | Query each table for duplicate keys and for nulls in required columns. None are returned. |
+| 3 | A row that breaks a key or a required column is set aside with its reason, and the other rows load. | Load a batch with one duplicate. The other rows are in the target, and the duplicate is recorded with its reason. |
+| 4 | A load stops when the share of rejected rows exceeds a threshold. | Load a batch in which most rows break a key. The load stops, and the target is unchanged. |
+| 5 | A load stops when the share of deleted or updated rows exceeds a threshold. | Load a batch holding a tenth of the previous rows. The load stops, and the target is unchanged. |
+| 6 | A table declared not to be rebuilt cannot be dropped and recreated by a deployment. | Deploy a schema change to such a table. The deployment fails, and the rows are unchanged. |
+| 7 | A row is written only when its compared columns changed. | Load the same batch twice. The second load inserts, updates and deletes nothing. |
+| 8 | A row removed from the source is removed from the target and from the tables built from it, including tables loaded incrementally. | Remove a row at the source and run the pipeline. No table built from it holds the row as current. |
+| 9 | Every row records when it was inserted, last updated and deleted. | Insert, update and delete a row over three loads. Each datetime falls within the load that made the change. |
+| 10 | Where history is declared, every prior version of a row is kept. | Update a row twice, then delete it. All three versions can be recovered. |
+| 11 | Every load records its outcome and the number of rows inserted, updated, deleted and rejected. | Run a load. The recorded counts match the changes in the target. |
+| 12 | A table loads only after the tables it reads. | Run the pipeline. Each load starts after the loads it depends on have finished. |
+| 13 | A failed load stops only the loads that depend on it. | Make one load fail. Its dependants are skipped, and the other loads run. |
+| 14 | A bookmark advances only when its load succeeds. | Make an incremental load fail, then run it again. The second run reads the rows the first did not, and no row is loaded twice. |
+| 15 | Every test and assumption records its outcome and the rows that fail it. | Add a row that breaks an assumption. The result records the failure and the row. |
 
-## What the answers mean
+## Reading the results
 
-Each answer other than *Yes, for every table* is one of two things. It is a risk your customers carry, or it is machinery your team builds and maintains by hand.
+A statement that does not hold for every table marks an expectation that is either unmet for some tables, or met by work specific to those tables.
 
-The [contract](/contract/#fifteen-expectations) describes each expectation and where it comes from. The [survey](/contract/survey/#summary) shows which tools provide each one, in full or in part.
+The [contract](/contract/#fifteen-expectations) describes each expectation and its source. The [survey](/contract/survey/#summary) records which tools provide each one, in full or in part.
