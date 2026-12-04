@@ -2,102 +2,82 @@
 title: Open-source implementation
 url: /open-source/
 label: Open source
-lede: An expectation for data engineering frameworks.
+lede: The data engineering contract implemented as an open-source framework.
 description: The data engineering contract implemented on an industry platform, and how it differs from what dbt provides.
 ---
 
-## A new expectation
+## The contract implemented
 
-In [The data engineering contract](/contract/), we saw [fifteen expectations](/contract/#fifteen-expectations) of a data engineering framework, most of them set out by Kimball twenty years ago. They are important, and they are widely implemented, but in parts: for one kind of object, one mode of load, or one language, and often left to the engineer. In practice, they need to be implemented in full on the major platforms.
+[The data engineering contract](/contract/) sets out [fifteen expectations](/contract/#fifteen-expectations) of a data engineering framework, most of them described by Kimball twenty years ago. The [survey](/contract/survey/) shows that they are widely implemented, but in parts: for one kind of object, one mode of load or one language, and often left to the engineer. For an engineer to rely on them, they need to be implemented together on the major platforms.
 
-This means that a data engineer should be able to walk into a platform, declare a primary key in plain language, and expect all the standard machinery to be handled, and optimised.
+In practice, this means an engineer can declare a table's primary key on a platform and expect the framework to provide what follows from it.
 
-I have implemented this on Microsoft Fabric as a first example, through an open-source data engineering framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and meets the spirit of the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of the file, and Weaver creates all the machinery underneath that serious engineering expects.
+We have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver implements all fifteen expectations, and follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It applies the same contract whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver generates the staging, comparison, rejection, logging and bookmarks from it.
 
-Why Fabric? No reason, except that it is the platform I happened to be using, and I need it for work.
+Fabric was chosen because it is the platform we use at work. Nothing in the contract is specific to Fabric, and it could be implemented on other platforms in the same way.
 
-There is nothing to stop the same contract being implemented on other platforms. It should be relatively straightforward, and it would allow the major platforms to share the same standard of data engineering.
+## What was once routine
 
-## Returning to what was routine
+Much of this was standard practice twenty years ago. A load set aside a row with a duplicate key or a missing value, kept it with the database's reason, and loaded the rest; above a limit, it stopped. Change was detected by comparing rows. A bookmark moved only when a load succeeded. Informatica PowerCenter, IBM DataStage, Oracle and Teradata provided these features, and Kimball described them as standards.
 
-None of this is new. Twenty years ago, much of it was routine. A load set aside a row with a duplicate key or a missing value, kept it with the database's reason, and loaded the rest; above a limit, it stopped. Change was detected by comparing rows. A resume point moved only when a load succeeded. Informatica, DataStage, Oracle and Teradata did these things, and Kimball wrote them down as standards.
-
-In the move to cloud platforms and SQL-first frameworks, much of it was left to the engineer, or kept only for particular kinds of object. Weaver is not an invention. It is an attempt to return to what we once accepted as routine, and to make it the default again: for every table, in every mode of load, in SQL or Python.
+With the move to cloud platforms and SQL-first frameworks, much of this was left to the engineer, or provided only for particular kinds of object. Weaver does not introduce new practice. It provides the earlier practice by default, for every table, in every mode of load, in SQL or Python.
 
 ## Isn't this what dbt provides?
 
-Partly. And this is why specifying a contract is helpful.
+In part. The [survey](/contract/#how-tools-have-met-them) shows that many tools, historical and contemporary, implement these expectations in parts. dbt is one of them. It is examined here in more detail because it is the most widely used.
 
-The [survey](/contract/#how-tools-have-met-them) shows that many tools implement these standards in parts, historical and contemporary alike. dbt is not the only one, but it is the most influential, so it is worth looking at closely how it implements them, and where it stops.
+dbt brought software engineering practice to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the field, and much of the contract builds on the practices it made common.
 
-dbt has been tremendously influential. It brought software engineering discipline to analytics: version control, modular SQL, dependency management, testing and documentation. It raised the standard of the whole field, and much of what follows would be harder to argue without it.
+dbt and the contract divide responsibility differently. dbt asks the engineer to describe how data is transformed and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to provide the mechanics. dbt's model contracts can declare columns, types and constraints, but they describe a model's shape. They do not provide the mechanics that make the constraints hold.
 
-dbt asks the engineer to describe how data is transformed, and how the result is tested. The contract asks the engineer to declare what must be true of a table, and expects the framework to supply the machinery. The two divide the responsibility differently. Even dbt's model contracts, which can declare constraints, are about a model's shape: its columns, types and constraints. They do not supply the machinery that makes those constraints hold.
+As of the end of 2026, there are several areas where the contract asks for something dbt does not provide.
 
-And there are a few areas the contract asks for that dbt, as it stands at the end of 2026, does not yet provide.
+### Language
 
-### Beyond SQL
+dbt is primarily a SQL transformation framework. Python models are supported on some platforms, but not in Microsoft's adapters for Fabric. The survey found the same pattern elsewhere: most of these features apply to SQL.
 
-The most obvious gap is language, and it is not only dbt's: the survey found the guarantees that exist are mostly built for SQL. dbt is primarily a SQL transformation framework. Python models are supported on selected platforms, but not in Microsoft's adapters for Fabric.
+Much data engineering is done in Python: calling an API, reading an unusual file format, parsing a document or extracting data from a published workbook. This is usually where a pipeline begins.
 
-But much of data engineering cannot be done in SQL. Calling an API, reading an awkward file format, parsing a document, unpicking a published workbook: this is Python work, and it is where most pipelines begin.
+dbt was designed as the transformation layer, with ingestion left to other tools. The contract covers the whole pipeline, including acquisition. Data acquired from outside often has no reliable change datetimes, so acquisition needs to record when data arrived and when it changed, and to keep any change information the source provides. If acquisition is outside the framework, the record of change starts later than it should. Acquired files need the same record: what arrived, when, and what changed.
 
-dbt was designed as the transformation layer, leaving ingestion to other tools. That is a reasonable choice for a tool. But the contract covers the whole pipeline, including the parts outside any one tool.
+A typical project is therefore split: Python notebooks for ingestion, a Spark SQL project for the silver layer, and a SQL project for the gold layer. Each has its own conventions, and they do not join up at the boundaries, although the data passes through all three. The contract applies to a table whatever language defines it.
 
-Where a pipeline begins is where the guarantees matter most. Data acquired from outside does not necessarily carry reliable change datetimes. Acquisition needs to record when data arrived and when it changed, and, where the source provides its own change information, preserve it. If the first stage sits outside the framework, the record of change starts too late.
+### Guarantees depend on materialisation
 
-Data engineering is also broader than tables. Acquired files need the same guarantees: what arrived, when, and what changed.
+In dbt, what a table receives depends on how it is materialised.
 
-So a typical project ends up in pieces: Python notebooks for ingestion, a Spark SQL project for Silver, a SQL project for Gold. Each has its own standard, and the boundaries between them rarely join up. Yet it is one pipeline, with changes propagating through it. A table is a table, whatever language it is defined through, and it deserves the same guarantees.
+A table model is rebuilt on every run, and does not record when its rows changed. Merging on a key requires an incremental model with a `unique_key`. The `unique_key` tells dbt how to match incoming rows to existing ones; it does not make them unique. Rows removed from the source are not deleted unless handled separately. History requires a snapshot, which is a separate kind of resource with a different table shape.
 
-### The engineering depends on how the table is loaded
-
-In dbt, the engineering a table receives depends on how it is materialised.
-
-A table model is rebuilt on every run. It does not, by itself, preserve when its rows changed. To merge, and so control change, you supply a unique key, but only for an incremental model. And a `unique_key` tells dbt how to match incoming rows to existing ones. It does not make them unique. Rows that disappear from the source are not deleted unless you handle them separately. To track history over time, you use a snapshot, which is another resource altogether, and changes the shape of the table entirely.
-
-These gaps can be patched with macros and custom strategies, and no doubt some power users have done so. But that is not the same as saying, "This is my primary key. I expect the framework to keep my table safe against known engineering failures."
+These gaps can be filled with macros and custom strategies. That is different from declaring a primary key and having the framework provide what follows from it.
 
 ### Fault tolerance
 
-dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop the models downstream from running, and it can store the failing rows for inspection. But anything that reads the table directly, such as a report, already sees the duplicate, and it stays there until someone fixes it.
+dbt tests run after a model is built. When a uniqueness test fails, the duplicate rows are already in the table. dbt can stop downstream models and store the failing rows for inspection, but anything that reads the table directly, such as a report, already sees the duplicate.
 
-Incremental models are the worst affected. Once a duplicate is in, later loads will not take it out: they only insert and update. It stays until someone rebuilds the table.
+In an incremental model, a duplicate remains after later loads, because they insert and update but do not remove it. It stays until the table is rebuilt.
 
-Faced with a violation, a data engineer needs one of two outcomes: reject the offending rows and let the rest through, or abort the load and leave the table as it was. dbt's tests offer neither. Whatever the test's severity, the error is already in the table. Failing the test stops the models downstream, and the business goes without its data. Relaxing it to a warning lets the duplicate flow on.
+When a load contains a violation, the engineer needs one of two outcomes: reject the offending rows and load the rest, or abort the load and leave the table as it was. dbt tests provide neither, because the violation is already written. A failing test stops downstream models, and the data is not delivered. A test set to warn lets the duplicate through.
 
-Declared constraints do not close the gap. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement. That is an abort, but there is still no way to reject the offending row.
+Declared constraints do not resolve this. On many analytical platforms, including Fabric, primary and unique keys can be declared but are not enforced. Where a constraint is enforced, a violation fails the whole statement. That is an abort, with no option to reject only the offending row.
 
-Fault tolerance is an engineering principle, and where it takes second place, a large pipeline will inevitably run into operational problems.
+As the survey shows, Oracle, Teradata, Informatica PowerCenter and IBM DataStage set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Among the contemporary tools, this is uncommon.
 
-This was once routine. As the [survey](/contract/#how-tools-have-met-them) shows, Oracle, Teradata, Informatica PowerCenter and IBM DataStage set aside the rows the database refused for a duplicate key or a null, kept them with the reason, and loaded the rest. Among today's tools it is rare.
+The contract asks for the checks to run before the target is written: reject the rows that break the declaration, keep them with the reason, and load the rest, or, where the engineer declares it, abort and leave the table unchanged. As described in [rejecting a stray row](/contract/#rejecting-a-stray-row), both should be provided by the framework, with rejection as the default.
 
-The contract asks for something different: check the incoming rows before the target is touched, reject the ones that break the declaration, keep them with the reason, and let the rest continue; or, where the engineer declares it, abort and leave the table untouched. As the contract describes in [rejecting a stray row](/contract/#rejecting-a-stray-row), both should come built in, with rejection as the default, not something each engineer builds.
+### Incremental loads
 
-### A partial treatment of incremental loads
+dbt does not expose pipeline state as data, and in particular keeps no bookmark. As the [contract](/contract/#loading-incrementally) describes, an incremental load needs one. Without it, other columns, such as source datetimes, are used instead. A source datetime describes the source data, not the point a load reached, and it becomes unreliable when a table draws from several sources through joins.
 
-Pipeline state is not available as data, and in particular, there is no bookmark. As the [contract](/contract/#loading-incrementally) describes, an incremental load needs a resume point. Without one, other columns, such as source datetimes, are used as a proxy. But a source datetime is not a resume point. It is information about the source data. And it starts to break down when a table draws from several sources through complex joins.
+A row update datetime added to the target does not solve this either. If it is included when rows are compared, every row appears changed. Even when handled correctly, it cannot represent a load that only deleted rows, changed nothing, or loaded partially. These cases occur in most pipelines over time.
 
-Even a "row update datetime" injected into the target does not solve it. If it is included when rows are compared, every row appears to change. And even if it is applied correctly, it cannot account for a load that only deleted data, made no changes, or loaded only partially.
+dbt's microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry failed batches. Its documentation refers to a bookmark, but it determines which window of event time to process next, not where the pipeline last successfully began reading its sources. Event time describes the data; a bookmark describes the pipeline.
 
-These sound like edge cases, but they are not. They are engineering realities that every pipeline eventually meets.
+Without a bookmark, an engineer either accepts a less reliable incremental load or builds the mechanism separately. The mechanism itself is simple: record when each table last began reading its sources on a successful load, and start the next load from there.
 
-dbt's newer microbatch strategy divides the work into windows of event time, with a lookback for late data, and can retry the batches that fail. Its documentation even speaks of a bookmark. But it answers a different question: which window of event time to process next, not where the pipeline last successfully began reading its sources.
+## Purpose
 
-Event time describes the data, and a consumption point describes the pipeline. Microbatch relies on event time. It is still a proxy.
+dbt has had a large and lasting effect on data engineering, and this comparison is not intended to diminish it. It is a statement of where current tools, dbt among them, leave gaps against the contract.
 
-The outcome is that a data engineer either accepts a fragile incremental load, or invents machinery around it to compensate.
+If dbt or another widely used framework closed these gaps across the major platforms and languages, Weaver would be less necessary. It was built because we needed an end-to-end pipeline that meets the contract, without adding layers of macros to an existing framework.
 
-Yet the answer is simple: keep a record of when each table last began reading its sources on a successful load, and start the next incremental batch from there.
-
-## Towards new standards
-
-This is not to downplay the importance of dbt, or its significance for our industry. It has been transformative, and that should be recognised.
-
-But it is a statement of where data engineering, and the tools we have today, still have gaps, and of the direction we need to take to close them.
-
-Nothing would bring me more joy than seeing dbt close these gaps across the major platforms and languages. It would mean I don't have to do the work.
-
-I have offered Weaver as an example of what that work looks like. People have asked whether I should be creating another framework when dbt is already so widely used. The simple answer is that I had to. There was no other choice, because I need an end-to-end pipeline I can rely on, and I don't want to make it more complex than it already is with layers of macros.
-
-If a few other people find it helpful, that would be great. If the contract is extended to other platforms, even better. But if not, I hope it can serve as an example of the data engineering we should expect.
+Weaver is offered as one implementation of the contract. Others, on other platforms, would be welcome.
