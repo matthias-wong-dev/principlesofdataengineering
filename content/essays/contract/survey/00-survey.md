@@ -56,6 +56,4 @@ All but one expectation is provided by at least seven of the fourteen tools, and
 
 ## How the survey was made
 
-We graded each tool on each expectation as in full, in part or not provided, using the definitions under the summary table. The test is how easily a data engineer can apply the feature to an ordinary table, not whether it is on by default. The tool pages show the expectations each tool provides, and leave off those it does not.
-
-We checked every finding against the vendor's documentation. Where a page could not be read in full, the note says so, and the finding rests on the vendor's text as quoted elsewhere. This applies to most Teradata and Informatica PowerCenter findings.
+We graded each tool on each expectation as in full, in part or not provided, using the definitions under the summary table. The test is how easily a data engineer can apply the feature to an ordinary table, not whether it is on by default.
