@@ -50,7 +50,7 @@ select *
  where row_updated_at > {{ bookmark() }}
 
 -- bookmark():     when this model's last clean load began
--- row_updated_at: written by the load that changed the row
+-- row_updated_at: when the row last changed in orders
 ```
 
 This would allow each load to pick up every row that changed since its last clean load began, however late it arrived.
