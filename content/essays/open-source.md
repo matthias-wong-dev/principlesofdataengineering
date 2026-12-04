@@ -22,17 +22,19 @@ Much of this was standard practice twenty years ago. A load set aside a row with
 
 With the move to cloud platforms and SQL-first frameworks, much of this was left to the engineer, or provided only for particular kinds of object. Weaver does not introduce new practice. It provides the earlier practice by default, for every table, in every mode of load, in SQL or Python.
 
-## Isn't this what dbt provides?
+## Isn't this what dbt does?
 
-In part. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common. The [survey](/contract/survey/dbt/) records what it provides against each expectation.
+Mostly. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common.
 
-Two gaps matter most for incremental loads. Tests run after the write, so when a uniqueness test fails, the duplicate is already in the table. And no bookmark is recorded: an incremental model filters on a datetime in the data, not on the point a load reached.
+However, as the [survey](/contract/survey/dbt/) shows, some important expectations are still missing. The engineer is left to reject bad rows before the write, guard against a truncated extract, and record where each load reached.
 
-These compound: errors can get into the table, but there is no record of a safe point to resume from.
+Some of these compound: errors can get into the table, but there is no record of a safe point to resume from.
+
+The community has filled many of these gaps with macros, custom materialisations and packages, written in Jinja around the SQL. Each adds a layer of complexity.
 
 dbt's [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) chooses its batches from the current time and a set `lookback`, counted in event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`." It does not record whether the models it reads have loaded cleanly up to that window.
 
-I would like to see a simpler dbt model, where I can focus solely on the business logic and rely on the framework for the rest. One thing I would like is the resume point, a [bookmark](/contract/pipelines/#the-bookmark), offered as data the model can select:
+I would like to see a simpler dbt model, so that I can focus on the business logic. One useful start would be an accessible resume point, a [bookmark](/contract/pipelines/#the-bookmark), that the model can select:
 
 ```sql
 select *
