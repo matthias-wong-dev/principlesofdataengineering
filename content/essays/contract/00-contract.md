@@ -117,6 +117,10 @@ We propose an open specification for data engineering. It states, in plain langu
 
 It is set out in four sheets: [Tables](/contract/tables/), [Files](/contract/files/), [Pipelines](/contract/pipelines/), and [Tests and assumptions](/contract/tests/). In them, *must* is a requirement, and *should* is a default that a framework may depart from only for a stated reason.
 
+The contract states what must hold, not how. Each implementation can therefore use the best of its platform. On SQL Server, system-versioned temporal tables record when each version of a row was valid. On Databricks, Delta Lake's change data feed records each change to a row and the commit that made it. On Snowflake, streams record the rows changed since they were last read. Where a platform has no such feature, the framework builds it. The declarations and the guarantees are the same on every platform.
+
+SQL works the same way. A query states the result, and each engine chooses its own plan. When a framework is the standard, it must behave the same on every platform, and it tends to use only what every platform shares. When a contract is the standard, each implementation can be built for its own platform.
+
 The aim is a shared standard for data engineers across the major platforms, which frameworks can be built to meet. If it is not adopted, it still records what engineers can reasonably expect.
 
 The contract is published under [CC BY 4.0](/licence/). Anyone may copy, adapt and implement it, including commercially, with credit. The name *The Data Engineering Contract* refers only to the versions published here.
