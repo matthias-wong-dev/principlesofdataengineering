@@ -16,12 +16,6 @@ I have implemented the contract on Microsoft Fabric, as an open-source framework
 
 Why Fabric? I work with many government data sources. Public data arrives with unpredictable problems. Feeds may be published at irregular intervals, or sometimes reissued, and hand-entered data may contain duplicate records. I needed loads that set these problems aside or stop, before they reach a report. I also needed Python ingestion and SQL transforms in one pipeline, because the growing list of ingestion notebooks would become impossible to manage. My clients happen to use Fabric, and so I do.
 
-## What was once routine
-
-Much of this was standard practice twenty years ago. A load set aside a row with a duplicate key or a missing value, kept it with the database's reason, and loaded the rest; above a limit, it stopped. Change was detected by comparing rows. A bookmark moved only when a load succeeded. Informatica PowerCenter, IBM DataStage, Oracle and Teradata provided these features, and Kimball described them as standards.
-
-With the move to cloud platforms and SQL-first frameworks, much of this was left to the engineer, or provided only for particular kinds of object. Weaver does not introduce new practice. It provides the earlier practice by default, for every table, in every mode of load, in SQL or Python.
-
 ## Isn't this what dbt does?
 
 Mostly. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common.
