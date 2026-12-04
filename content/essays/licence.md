@@ -8,7 +8,7 @@ description: The essays and the data engineering contract are licensed under CC 
 
 ## Essays and contract
 
-The essays on this site are by Matthias Wong and are licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). This includes [the data engineering contract](/contract/), its specification sheets, the [survey](/contract/survey/) and the [self-assessment](/contract/self-assessment/).
+The essays on this site are by Matthias Wong and are licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). This includes [the data engineering contract](/contract/), its specification sheets and the [survey](/contract/survey/).
 
 You may copy, share and adapt them, for any purpose, including commercially. You must give credit, link to the licence, and state whether you made changes. For example:
 
