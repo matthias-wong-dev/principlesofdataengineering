@@ -28,29 +28,29 @@ Kimball's preferences differ from this contract in places. He favoured tagging a
 
 Taken together, Kimball's subsystems and later practice give fifteen expectations of a data engineering framework.
 
-1. **Validate in staging before writing to the target.** Every check runs on the staged data before the target is touched. If the apply then fails partway, running it again from staging completes it. *(Recovery and restart.)*
+1. **Validate before writing to the target.** Every check runs before the target changes, so a load that fails its checks leaves the target as it was. If the write then fails partway, running the load again completes it. *(Recovery and restart.)*
 2. **Enforce keys and required columns.** The declared primary and unique keys, and the columns that must not be null, hold for every row written. *(Quality screens on columns and structures.)*
 3. **Reject rows with a duplicate key or a null, with the reason.** The rejected rows are kept with the reason, and the remaining rows load. *(Error event tracking.)*
 4. **Abort when rejected rows exceed a threshold.** The threshold is a count or a percentage of the batch. Above it, the load stops before the target is written. *(A screen's action to halt.)*
 5. **Abort when changed rows exceed a threshold.** A load that would delete or update more than a set share of the table stops before the target is written. *(Screens against history.)*
 6. **Block unplanned rebuilds.** A rebuild that would drop a table's data, and with it any history the sources no longer hold, runs only when explicitly allowed.
-7. **Compare rows, and write only those that changed.** Incoming rows are compared with the target, and unchanged rows are not rewritten. *(Change data capture, by comparing with the prior copy.)*
+7. **Write only the rows that changed.** A row whose values have not changed is not rewritten, and its update datetime does not move. *(Change data capture.)*
 8. **Apply deletes to the target and its dependants.** A row deleted at source is deleted, or marked deleted, in the target and in the tables built from it. *(Change data capture.)*
-9. **Record insert, update and delete datetimes on every row.** Every table carries, for each row, when it was inserted, last updated and deleted. *(The audit dimension.)*
+9. **Record insert, update and delete datetimes where declared.** A table declared to record change datetimes carries, for each row, when it was inserted, last updated and deleted. *(The audit dimension.)*
 10. **Keep prior versions where history is declared.** A table declared to keep history keeps each prior version of a row. *(The slowly changing dimension manager.)*
 11. **Log each load's outcome and row counts.** The log records the outcome, start and end, and the rows inserted, updated, deleted and rejected. *(The audit dimension and workflow monitor.)*
 12. **Run loads in dependency order.** A table loads after the tables it reads from. *(The job scheduler; lineage and dependency.)*
 13. **On failure, skip only dependent loads.** Loads that do not depend on the failed one still run. *(The job scheduler; problem escalation.)*
-14. **Advance the bookmark only on success.** The point from which the next incremental load reads moves only when the load commits. *(Change data capture: "all changed data must be identified".)*
+14. **Read changes from the last successful load.** An incremental load reads every change since the last load that succeeded, so the changes a failed load read are read again. *(Change data capture: "all changed data must be identified".)*
 15. **Run data tests and keep failing rows.** Tests run on the data, and the rows that fail are kept for inspection. *(Quality screens, each "simply a test".)*
 
-Blocking unplanned rebuilds is the one expectation without a source in Kimball. A safe rerun is not listed separately: it follows from validating before the write, writing by key, and advancing the bookmark only on success.
+Blocking unplanned rebuilds is the one expectation without a source in Kimball. A safe rerun is not listed separately: it follows from validating before the write, writing by key, and reading changes from the last successful load.
 
 ## How tools have met them
 
 We surveyed fourteen tools to see which provide each expectation: five historical tools, first released before 2010, and nine contemporary tools, first released in 2010 or later. The [summary](/contract/survey/#summary) gives the results for each expectation, and each tool has a page of its own.
 
-The survey shows that these expectations matter. Every one except the change threshold is provided, in full or in part, by at least half the tools surveyed, and the historical tools provided many of them as standard.
+The survey shows that these expectations matter. Every one except the change threshold is provided, in full or in part, by at least six of the fourteen tools surveyed, and most by eleven or more. The historical tools provided many of them as standard.
 
 It also shows that some have been lost. Setting aside a row with a duplicate key or a null, and keeping it with the reason, was routine in the historical tools. Among the contemporary tools it is uncommon. Comparing rows to write only those that changed was a standard stage, and is now found mainly in history objects such as dbt snapshots.
 
@@ -68,9 +68,9 @@ We propose that these expectations be written down as a contract.
 
 A contract is an agreement that these common standards of data engineering are clearly defined and, where possible, met. It sets out what the engineer declares, and what the framework provides in return.
 
-The engineer **declares** the table: what it represents, its keys, any surrogate identity, the columns that must not be null, whether it loads incrementally, and whether it keeps history. The engineer also writes the logic that produces the rows.
+The engineer **declares** the table: what it represents, its keys, any surrogate identity, the columns that must not be null, whether it loads incrementally, whether it records change datetimes, and whether it keeps history. The engineer also writes the logic that produces the rows.
 
-The framework **provides** what follows from the declaration. Given a primary key, it stages and validates the load, rejects rows that break the key, compares rows with the target, applies changes and deletes, records change datetimes, keeps history where declared, orders the load and keeps its bookmark.
+The framework **provides** what follows from the declaration. Given a primary key, it validates the load before writing it, rejects rows that break the key, writes only the rows that changed, applies deletes, records change datetimes and keeps history where declared, orders the load, and reads changes from the last successful load.
 
 The contract does not specify how a framework meets these expectations. It is independent of engine and language, so that the same declaration gives the same result whether the table is built in T-SQL or Python, and each framework can meet it in the way that suits its platform.
 
