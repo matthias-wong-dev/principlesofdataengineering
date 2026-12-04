@@ -180,10 +180,6 @@ A conforming framework produces the following results.
 | A run loads three tables. | One run identifier; under it, an outcome, start and end for each table, and the rows staged, inserted, updated, deleted and rejected for each completed load. |
 | Pick any row of a managed table. | Its `Row update datetime` falls within exactly one load's recorded entry for that table, and that entry names its run. |
 
-## Implementations
-
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Incremental loading](https://docs.weaverstack.dev/reference/incremental-loading/) and [Load behaviour](https://docs.weaverstack.dev/reference/operation-behaviour/load/).
-
 ## See also
 
 **Other sheets:** [Tables](/contract/tables/), [Files](/contract/files/), [Tests and assumptions](/contract/tests/).

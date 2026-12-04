@@ -156,10 +156,6 @@ A conforming framework produces the following results.
 | Place an unrelated file beside the managed set. | No load touches it. |
 | Ask for files changed since a datetime. | Exactly the files inserted or updated after it. |
 
-## Implementations
-
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Folder documents](https://docs.weaverstack.dev/reference/weaver-documents/folder/).
-
 ## See also
 
 **Other sheets:** [Tables](/contract/tables/), [Pipelines](/contract/pipelines/), [Tests and assumptions](/contract/tests/).

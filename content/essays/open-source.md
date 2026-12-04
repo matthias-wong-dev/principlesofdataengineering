@@ -81,6 +81,8 @@ The `Comparison exclusions` line decides what counts as a change. The CRM sends 
 
 Excluded from the comparison, it is written only when the customer actually changes, so it records the extract in which the current version first appeared. That is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
 
+Some of what follows is not in the declaration at all, because the defaults apply. If the CRM sends only half its customers one morning, a full load would delete the other half. That is more than the default delete threshold of 5%, so the load stops before the table is written, and yesterday's customers stay in place. The engineer finds out from the load log, before anyone reads a report.
+
 A table written in Python follows the same contract. Here is the order table, loaded incrementally from the CRM's daily order files:
 
 ```python
@@ -158,6 +160,8 @@ Everything else is the same as for the customer table. Weaver stages the orders,
 The same declaration applies to every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
 
 The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read: the file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps working code.
+
+Weaver's reference follows the contract's sheets: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/) for [Tables](/contract/tables/), [Folder documents](https://docs.weaverstack.dev/reference/weaver-documents/folder/) for [Files](/contract/files/), [Incremental loading](https://docs.weaverstack.dev/reference/incremental-loading/) and [Load behaviour](https://docs.weaverstack.dev/reference/operation-behaviour/load/) for [Pipelines](/contract/pipelines/), and [Test documents](https://docs.weaverstack.dev/reference/weaver-documents/test/) and [Assumption documents](https://docs.weaverstack.dev/reference/weaver-documents/assumption/) for [Tests and assumptions](/contract/tests/).
 
 ## Invitation
 

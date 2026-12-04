@@ -401,10 +401,6 @@ A conforming framework produces the following results.
 | Omit `Schema` and `Dependencies` from a SQL table. | Both are inferred and recorded in the catalogue. |
 | Supply the same declaration and logic in two supported languages. | The same guarantees, the same managed columns, the same log. |
 
-## Implementations
-
-This sheet is implemented by [Weaver](https://weaverstack.dev/), for Microsoft Fabric: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/). Weaver currently implements `History: discard`; `retain` and `archive` are planned.
-
 ## See also
 
 **Other sheets:** [Files](/contract/files/), [Pipelines](/contract/pipelines/), [Tests and assumptions](/contract/tests/).

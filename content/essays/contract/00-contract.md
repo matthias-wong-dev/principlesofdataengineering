@@ -16,6 +16,8 @@ By a contract, we mean an agreement on the mechanics of a pipeline that no one s
 
 Data engineers should be able to expect the same on any platform, provided by the platform or by a framework built on it. What a data engineer should never have to do is reinvent the machinery of record-keeping just to load a spreadsheet.
 
+This is not a data contract. Data contracts agree schemas and expectations between the producers and consumers of data. They describe the data. This contract describes what a framework must do once an engineer has declared a table's keys.
+
 ## Kimball's standards
 
 Ralph Kimball and his colleagues described most of these practices more than twenty years ago. *The Data Warehouse ETL Toolkit* (Kimball and Caserta, 2004) set out the subsystems every warehouse needs, revised in 2007 as [34 subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/). Among them are change data capture, data cleansing, error event tracking, an audit dimension, a slowly changing dimension manager, a surrogate key generator, a job scheduler, recovery and restart, and lineage and dependency.
@@ -59,8 +61,6 @@ Where an expectation is not provided, engineers build it by hand. Where it is pr
 ## We need a contract
 
 When these expectations are not met, duplicates reach the target, deletes are not carried through, and a failed load can leave a table partly written. A new engineer has no written statement of what to expect, and no way to tell which gaps a platform leaves.
-
-Data contracts agree schemas and expectations between the producers and consumers of data. They describe the data. They do not describe what a framework must do once an engineer has declared a table's keys.
 
 We propose that these expectations be written down as a contract.
 
