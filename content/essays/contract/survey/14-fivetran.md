@@ -10,6 +10,8 @@ description: "What Fivetran provides of the fifteen expectations of the data eng
 
 **In full: 4 of 15 expectations. In part: 7 of 15.**
 
+*This survey may contain gaps. Its purpose is to show how widely these data engineering behaviours are in demand. It does not assess how each tool solves the problem. Experts in this tool are welcome to [get in touch](mailto:matthias@datawithoutguessing.com) to improve its accuracy.*
+
 Fivetran, founded in 2012, is a managed service that replicates applications, databases and files into a warehouse or lake. The engineer selects tables and a sync mode. Fivetran keeps cursors, propagates schema changes and records each sync. Transformations run separately, usually through dbt.
 
 The table lists the expectations Fivetran provides.
