@@ -50,7 +50,7 @@ select *
  where row_updated_at > {{ bookmark() }}  -- when this model's last clean load began
 ```
 
-This would allow each load to pick up exactly the rows that changed since its last clean load, however late they arrived, and none that it has already read.
+This would allow each load to pick up exactly the rows that changed since its last clean load, however late they arrived, and none that it has already read. Much business data keeps changing for months or years after the date it records, such as an order refunded or a claim reopened, and each change would be picked up when it happens.
 
 Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors have loaded cleanly. Incremental loads could resume safely.
 
