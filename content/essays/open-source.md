@@ -65,7 +65,7 @@ Not null:
 
 Comparison exclusions: Original source file
 
-History: retain
+History: versions
 */
 
 select [Email]
@@ -80,7 +80,7 @@ The query returns the rows. Everything else follows from the declaration.
 
 The keys and `Not null` decide what is rejected. A customer whose email or customer id appears twice in the extract, or who has no segment, is set aside with the reason, and the rest of the day's customers load. The rows set aside are kept in `Sales.Customer_Reject`, in the same schema, with the table's columns and the reason, until the next load replaces them. The engineer reads them as they would read the table.
 
-The `Comparison exclusions` line decides what counts as a change. The CRM sends every customer, every day, and `Original source file` names that day's extract, so it differs for every row on every load. If it were compared, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: retain` would keep a new copy of every customer every day.
+The `Comparison exclusions` line decides what counts as a change. The CRM sends every customer, every day, and `Original source file` names that day's extract, so it differs for every row on every load. If it were compared, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: versions` would keep a new copy of every customer every day.
 
 Excluded from the comparison, it is written only when the customer actually changes, so it records the extract in which the current version first appeared. That is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
 
