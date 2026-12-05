@@ -296,8 +296,6 @@ Each version is current from its `Row update datetime` to its `Row delete dateti
 
 `current` and `versions` are required of every conforming framework. `archive` is optional: a framework that does not support it must treat `History: archive` as an error, not fall back to another setting.
 
-Under `versions` and `archive`, a deleted row remains visible, with its delete datetime, so downstream tables can respond to it (see [Pipelines](/contract/pipelines/)).
-
 ### Tables without a primary key
 
 Without a primary key, the framework cannot match a returned row to an existing one, so it cannot tell inserts, updates and deletes apart. A table without a primary key is permitted, with these consequences:
@@ -352,7 +350,7 @@ Rejected rows must be kept with the reason for rejection, and must never reach t
 
 Because unchanged rows are never written, `Row update datetime` moves only when content changes. These columns are managed. The authored logic must not supply them, and no declared column may collide with their names.
 
-**T9. History.** The framework must treat previous versions as `History` declares: discard them, keep them in the table, or, where it supports `archive`, archive them to a history table. A framework that does not support `archive` must treat its declaration as an error. Under `versions` and `archive`, a deleted row must remain visible to consumers, with its delete datetime.
+**T9. History.** The framework must treat previous versions as `History` declares: discard them, keep them in the table, or, where it supports `archive`, archive them to a history table. A framework that does not support `archive` must treat its declaration as an error.
 
 **T10. Identity.** Where `Identity` is declared, the framework must assign a new identity to every row it inserts, including every new version under `versions`. An update in place must keep the row's identity. An identity must never be reused.
 
@@ -381,7 +379,7 @@ A conforming framework produces the following results.
 | Load the same snapshot twice. | The second load writes nothing, and no `Row update datetime` changes. |
 | Change one non-key value in a snapshot of a million rows. | One update. |
 | Change a column left out by `Comparison columns` or named in `Comparison exclusions`. | No update. |
-| Remove a row from the return of a table that is not incremental. | One delete. Under `History: versions`, the row remains, with its delete datetime. |
+| Remove a row from the return of a table that is not incremental. | One delete. |
 | Leave a row out of the return of an incremental table. | The row is unchanged. |
 | Return 30% of rows as deletes, against a 5% threshold, on a table above the row threshold. | The load aborts. The target is unchanged. The log says why. |
 | Stage 20 rows, one with a null `Not null` column, under the default reject threshold, in a fault-tolerant run. | The row is rejected with its reason, and does not appear in the target. The other 19 are published. |
