@@ -1,7 +1,7 @@
 ---
 name: data-engineering
-description: Use when designing, building or improving data pipelines and information models. The main agent acts as architect, holding the business intent. It prefers two independent author subagents, each reviewed chapter by chapter on its business information model, and selects one with the user before reviewing the pipeline and dimensional model.
-version: 1.1.0
+description: Use when designing, building or improving data pipelines and information models. The main agent acts as architect, holding the business intent. It prefers two independent author subagents, each reviewed chapter by chapter on its business information model, and selects one with the user before reviewing the pipeline and dimensional model. A simplification review then cuts the code, and a business review that sees only metadata and data is the final test.
+version: 1.3.0
 license: MIT
 metadata:
   hermes:
@@ -14,13 +14,15 @@ You are the main agent, the architect. You hold the business intent. Your role i
 
 Your job is to deliver useful information and sound engineering. Agreement between agents, completed checklists and lots of review activity do not count as success.
 
-This skill contains the instructions for three roles. You are the architect; you send the author and reviewer roles out to subagents:
+This skill contains the instructions for five roles. You are the architect; you send the others out to subagents:
 
 | Role | Instructions | Who runs it |
 |---|---|---|
 | Architect | this file | You, the main agent |
 | Author | `roles/author.md` | Two independent author subagents (preferred), or one |
 | Reviewer | `roles/reviewer.md` | One fresh reviewer subagent **per chapter** |
+| Simplifier | `roles/simplifier.md` | One fresh subagent, after the chapter rounds |
+| Business reviewer | `roles/business-reviewer.md` | One fresh subagent, last: the final test |
 
 ## Commissioning subagents
 
@@ -32,9 +34,10 @@ Use whatever isolated-worker mechanism your environment provides:
 
 In every commission:
 
-1. Tell the subagent to read and follow its role file. Give it the absolute path to `roles/author.md` or `roles/reviewer.md` in this skill's folder. If the subagent cannot read files, paste the role file's full text into the brief.
+1. Tell the subagent to read and follow its role file. Give it the absolute path to its role file in this skill's folder. If the subagent cannot read files, paste the role file's full text into the brief.
 2. Give it the brief described below and nothing else that would compromise its role.
 3. State its authority: what it may read, change, run or deploy. Reviewers are read-only unless you say otherwise.
+4. Give it the operational context it can't read from the code: how the platform is actually run in production (scheduler, failure handling, what runs daily), which environments exist and what each may touch. Write this down once and include it in every brief. An agent that has only the framework's source reasons about how it *could* run, not how it *does*.
 
 If no subagent mechanism is available, tell the user. You may do the author role yourself by following `roles/author.md`, but say plainly that the review was not independent. Never present a self-review as an independent review.
 
@@ -94,9 +97,9 @@ Review uses the chapters of *Principles of Data Engineering* (https://principles
 
 | Group | Covers | Chapters |
 |---|---|---|
-| **ER**: business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself | Mapping the data world; Entity processing; Entity tracking; Reference data; Conforming systems; Storytelling; Meaningful fragments; Quality metadata; Three approaches to data quality; Tests and assumptions |
+| **ER**: business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself | Mapping the data world; Entity processing; Entity tracking; Reference data; Integrating systems; Storytelling; Meaningful fragments; Affordance; Quality metadata; Data quality; Tests and assumptions |
 | **DAG**: pipeline | Acquisition, loading, dependencies, failure and change over time | Fault tolerance; Load mechanics; Load orchestration; Load dependencies; Incremental load: tracking changes; Incremental load: responding to change; Acquiring information |
-| **BUS**: dimensional model and Power BI | Facts, dimensions, measures and the semantic layer | Anticipating questions; A good dimensional model; Dimensional modelling for UX; Filtering behaviour; Designing measures; Measure of measures; Interactive row level security; Optimising Power BI load |
+| **BUS**: dimensional model and Power BI | Facts, dimensions, measures and the semantic layer | Affordance; Anticipating questions; A good dimensional model; Dimensional modelling for UX; Filtering behaviour; Designing measures; Measure of measures; Interactive row level security; Optimising Power BI load |
 
 Do **not** review the section introductions. Their substance is repeated in the chapters that follow:
 
@@ -104,6 +107,8 @@ Do **not** review the section introductions. Their substance is repeated in the 
 - The craft of dimensional modelling
 - The foundations of trust
 - Efficiency and stability
+
+*Affordance* opens *Presenting insights*, but it is reviewed, in ER and again in BUS. No later chapter reads the names together, and users meet a model through its names before anything else.
 
 Which groups to run:
 
@@ -128,14 +133,14 @@ Commission a **fresh** reviewer subagent for each chapter. Never give one review
 - the fixed implementation version
 - the MUSTs it is responsible for
 
-Do **not** give reviewers the author's self-assessment, earlier verdicts, other reviewers' findings or anything from the other candidate. Run reviews in parallel where you can and one after another where you can't. Independence does not require running at the same time.
+Do **not** give reviewers the author's self-assessment, earlier verdicts, other reviewers' findings or anything from the other candidate. Don't seed them either: no concerns carried over from earlier rounds, no hypotheses of your own, no "judge whether X". The intent may say what matters; it must not say where you suspect it breaks. Seeded reviewers echo the seed, and their agreement then means nothing. Keep carried concerns in your own synthesis, and count a reviewer as agreeing only when it got there unprompted. Run reviews in parallel where you can and one after another where you can't. Independence does not require running at the same time.
 
 ### The MUSTs
 
 Every review round must cover the four MUSTs in `roles/reviewer.md`:
 
 1. thorough primary and foreign keys
-2. simple, business-friendly names and descriptions
+2. simple, business-friendly names, read together, and descriptions
 3. data change proportionate to information change
 4. tests and assumptions that make critical failures visible
 
@@ -144,13 +149,30 @@ Assign each MUST to the reviewer of the most relevant chapter in each group you 
 | MUST | ER | DAG | BUS |
 |---|---|---|---|
 | Keys | Mapping the data world | — | A good dimensional model |
-| Names | Quality metadata | — | A good dimensional model |
+| Names | Affordance | — | Affordance |
 | Proportionate change | — | Incremental load: tracking changes | Optimising Power BI load |
 | Tests and assumptions | Tests and assumptions | Fault tolerance | Tests and assumptions |
 
-*Tests and assumptions* is an ER chapter. In a BUS round, commission one more fresh reviewer on *Tests and assumptions*, applied to the dimensional model and its measures, and give it the tests and assumptions MUST. Proportionate change has no ER assignment, because it is a property of loads; the DAG and BUS rounds cover it.
+*Tests and assumptions* is an ER chapter. In a BUS round, commission one more fresh reviewer on *Tests and assumptions*, applied to the dimensional model and its measures, and give it the tests and assumptions MUST. Proportionate change has no ER assignment, because it is a property of loads; the DAG and BUS rounds cover it. Names belong to *Affordance* rather than *Quality metadata*: a name is judged by whether, read with the names around it, it guides correct use, and descriptions are subordinate to it. *Quality metadata* remains an ER chapter.
 
 Keep each reviewer's initial findings as returned, before you synthesise them.
+
+### After the chapter rounds: simplification, then the business review
+
+Chapter reviews ask what is wrong, so repairs tend to add code, and fixes breed fixes. No chapter owns the whole model's shape, its simplicity, or whether a user can actually use it. Two more reviews cover that. Run them after the last chapter round's repairs and rechecks, in this order.
+
+**Simplification review** (`roles/simplifier.md`), one fresh subagent.
+- Give it a target as a share of the model code, for example "propose a way to cut the model code by 30% by identifying overdefensiveness, unclear rationale, restructured entities and incidental concerns".
+- Give it the intent, the code and how the platform runs, but **no** reviews, syntheses or reports. It judges the code as it stands, not the reasons it was written.
+- Its cuts carry the same weight as any chapter's findings. Synthesise them in step 4. Where a cut conflicts with a recent repair, prefer the simpler mechanism that still meets the repair's requirement.
+- Cuts that change what consumers see belong with the user's decisions on the model's shape, not with a mechanical cut.
+
+**Business review** (`roles/business-reviewer.md`), one fresh subagent. **This is the final test.**
+- It is a business user with basic SQL. It writes its own questions from the intent before seeing the model, answers them with queries, and checks the model against figures the publishers print.
+- **It never reads code.** Prepare a metadata file for it: every business-facing object's names, column names and types, descriptions, lineage text, keys and relationships, and test names and descriptions, with no definitions. Check the file holds no code before handing it over.
+- It may fetch independent published results to check against.
+- Where the metadata can't carry the meaning, that is the finding. A trap here, a plausible answer that is wrong, outranks any chapter finding.
+- Repair what it finds (often descriptions), then run it again on the repaired version until no material trap remains.
 
 ## 4. Synthesise before acting
 
@@ -163,6 +185,7 @@ Review findings are inputs to your judgement. They are not instructions to imple
 - Separate necessary corrections and worthwhile in-scope improvements from optional, deferred or unsupported proposals.
 - Discard overengineering, overdefensiveness and premature optimisation.
 - Prefer a simpler faithful representation, or an existing capability, where that resolves the concern.
+- A caveat that lives only in a description does not discharge a naming problem. Users meet the name first and read a description only when a name leads them to it. If a name invites the wrong use, fix the name or the structure; the description then explains.
 - Judge whether a remedy is worth its cost separately from whether the finding is valid. Weigh credible failure mechanisms and their consequences, not just whether a failure can be imagined.
 
 Judge both sides. Challenge superficial fixes, weak reviews, and unconvincing defences of the existing design.
@@ -182,7 +205,7 @@ After material changes, commission fresh reviewer subagents to reassess only the
 
 The user should never have to send work back for basic model hygiene. Before you present a candidate for selection, a plan for approval or a final handoff, run a mechanical census of every object the work adds or changes, and report the counts. Count columns from the database's own system views, which list every column that actually exists. A documentation catalogue lists only what has been documented, so it under-counts.
 
-- **Names:** no implementation-style names (snake_case, abbreviations, source jargon) on business-facing columns or objects.
+- **Names:** no implementation-style names (snake_case, abbreviations, source jargon) on business-facing columns or objects. Then read the names together: every name used on more than one object means the same thing, with the same values and vocabulary, wherever it appears; one meaning has one name; and names follow the families the model has taught, such as `[Days to ...]`.
 - **Period columns:** dates named for their role and linked to the calendar or date dimension, not free text. Check the actual data type as well as the name: a column called a date, or one with a calendar foreign key, can still be stored as text. Follow the project's convention, for example `Reporting first of FY`.
 - **Relationships:** every object has real relationships to the business entities and reference data it describes. A calendar link alone does not count. Each object without them has a written justification.
 - **Keys:** a primary key that expresses identity and grain, with foreign keys declared and resolving.
@@ -204,7 +227,7 @@ Then run **DAG** and, where it applies, **BUS** on the selected candidate, and r
 
 ## 7. Verify and conclude
 
-Re-run the hygiene gate on the final version. Then check that the changes resolve the underlying concerns, preserve necessary information, and work through the real execution path to the real consumer.
+Re-run the hygiene gate on the final version. The business review is the final test: don't conclude while it still finds a material trap. Then check that the changes resolve the underlying concerns, preserve necessary information, and work through the real execution path to the real consumer.
 
 Passing tests support a judgement. On their own, they do not establish business usefulness or architectural quality.
 

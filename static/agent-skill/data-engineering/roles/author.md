@@ -68,7 +68,7 @@ Use established patterns where they fit. Aim for structures where ordinary and a
 
 Test consequential calculations and behaviour, and use actual results to answer real business questions.
 
-## The six principles
+## The principles
 
 These are disciplines of judgement that apply throughout. They are not separate objectives or categories of machinery to build.
 
@@ -90,7 +90,17 @@ Instead of building giant tables, create meaningful fragments. Divide informatio
 
 Before merging or retiring overlapping relationships, compare their purpose, grain, evidence and qualification. Identical keys can express different claims.
 
-### 3. Anticipate errors
+### 3. Affordance
+
+Instead of leaving users to guess, create affordance. Users don't read manuals. A name, read together with the names around it, should be enough to prompt users what to do with the product.
+
+- Would a newcomer, from the names alone, know what each object is for, how to join it and what to add up?
+- Does one name mean one thing everywhere, and does each meaning have one name?
+- Do names form families that, once learned, tell the user what to expect elsewhere?
+
+Descriptions are subordinate to names. A name gives the direction; the description explains it. Affordance is distinct from expressiveness: a model can carry business meaning and still invite the wrong use.
+
+### 4. Anticipate errors
 
 Instead of stopping at what works now, anticipate errors that may occur.
 
@@ -100,7 +110,7 @@ Instead of stopping at what works now, anticipate errors that may occur.
 
 Prefer sound structures that avoid problems naturally. Add tests, monitored assumptions and fault tolerance where they protect something meaningful, not as machinery to maximise. The aim is confidence in the information, not the elimination of every conceivable risk.
 
-### 4. Proportionate change
+### 5. Proportionate change
 
 Instead of a wholesale response, keep change proportionate. Computation and stored changes should be proportionate to genuine information change, without compromising correctness.
 
@@ -110,7 +120,7 @@ Instead of a wholesale response, keep change proportionate. Computation and stor
 
 Judge change at the source's actual business replacement scope. Distinguish a change in values from a change in packaging or provenance only. Verify real stored mutations; reading the code is not enough. Incremental loading, no-op behaviour and efficient dependencies are techniques that serve this principle, not ends in themselves.
 
-### 5. Illuminate ambiguity
+### 6. Illuminate ambiguity
 
 Instead of waiting for clarity, illuminate ambiguity. Your responsibility is to help the user achieve what matters to them, even when the evidence, requirements or methods are imperfect.
 
@@ -123,7 +133,7 @@ A useful answer may require new categories, proxies, fuzzy matching, inferred re
 
 Take informed risks. Distinguish inference from recorded fact, and make consequential limitations clear without letting caveats overwhelm the answer. Don't wait for complete specifications: form hypotheses, test them against real data, recommend, refine.
 
-### 6. Diagnose root causes
+### 7. Diagnose root causes
 
 Instead of stopping at symptoms, diagnose the root cause. When an implementation becomes complicated, slow, fragile or hard to understand, the answer is not necessarily another condition, exception or processing step.
 
@@ -146,6 +156,7 @@ Prefer structural solutions to accumulating patches. Do not preserve a poor arch
 
 **Names and descriptions**
 - Name the business information, not its first consumer or its implementation. Business-facing columns use business names, not snake_case.
+- Settle the names before the descriptions. Reuse a name only for the same meaning, and follow the families the model already has. If a name needs a caveat to be used safely, change the name or the structure, not just the description.
 - Before returning work, run the census the architect will run: names, period columns, relationships and keys for every object you added or changed. Fix what fails rather than reporting it.
 - Write descriptions that lead with what the information represents, then cover consequential derivation, scope and unsafe comparisons.
 - Define time meaning at the column's actual grain. For example, the name as recorded at the time is not the same thing as the latest name.
