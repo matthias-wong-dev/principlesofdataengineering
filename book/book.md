@@ -132,7 +132,7 @@ When an organisation has only 10 or 20 people, it is still possible for leadersh
 
 Leaders cannot govern what they cannot see. In this sense, data is the eyes and ears of modern organisations.
 
-From this perspective, glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
+From this perspective, glamorous data gives an organisation *something interesting to look at*, while unglamorous data gives it *eyes to see anything at all.*
 
 I call this unglamorous because, like ordinary eyesight, it is only noticed when it is failing—no one pays attention to their eyes unless something is wrong. In the same way, when unglamorous data is missing, staff complain about disjointed processes, duplication of effort, and siloed information. But when it is operative, people are no longer talking about the data—they are too busy getting the work done.
 
@@ -186,7 +186,7 @@ Data is the eyes and ears of modern organisations. At scale, it is the means by 
 
 ## The central premise {#docs-foundations-what-is-data-the-central-premise}
 
-The aim of data engineering is to create information—first for sight, then insight. However, the data engineer starts one step further back than information. Data engineering starts with data.
+Data engineering works with data. But what is data?
 
 Data is what is given before interpretation. It has no fixed meaning by itself, and is not yet information. More precisely:
 

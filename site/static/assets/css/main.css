@@ -5,8 +5,8 @@
   --pd-ink: #092858;          /* navy: the site's text and structure */
   --pd-ink-2: #2D4366;        /* secondary text */
   --pd-muted: #4E6180;        /* labels */
-  --pd-link: #1F5A5E;         /* teal links */
-  --pd-link-hover: #0E3B3E;
+  --pd-link: #1A5FC4;         /* blue links, clearly apart from the navy text */
+  --pd-link-hover: #12458F;
   --pd-panel: #DCE6EE;        /* blue-grey panel */
   --pd-rule: #D9DDE2;
   --pd-rule-soft: #E3E6EA;
