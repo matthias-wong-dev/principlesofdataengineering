@@ -1,0 +1,163 @@
+---
+title: Open-source implementation
+url: /open-source/
+label: Open source
+lede: The data engineering contract implemented as an open-source framework.
+description: The data engineering contract implemented as an open-source framework, how it differs from what dbt provides, and an invitation to implement it on other platforms.
+---
+
+## The contract implemented
+
+[The data engineering contract](/contract/) sets out [fifteen expectations](/contract/#fifteen-expectations) of a data engineering framework, most of them described by Kimball twenty years ago. The [survey](/contract/survey/) shows that they are widely implemented, but in parts: for one kind of object, one mode of load or one language, and often left to the engineer. For an engineer to rely on them, they need to be implemented together on the major platforms.
+
+In practice, this means an engineer can declare a table's primary key on a platform and expect the framework to provide what follows from it.
+
+I have implemented the contract on Microsoft Fabric, as an open-source framework, [Weaver](https://weaverstack.dev/). Weaver demonstrates the data engineering contract in practice. It follows the standards Kimball set out in his [subsystems of ETL](https://www.kimballgroup.com/2007/10/subsystems-of-etl-revisited/) and his [architecture for data quality](https://www.kimballgroup.com/2007/10/white-paper-an-architecture-for-data-quality/). It does not care whether a table is written in Python or SQL. The contract is declared in a comment block at the top of each file, and Weaver provides the staging, comparison, rejection, logging and bookmarks that follow from it.
+
+Why Fabric? I work with many government data sources. Public data arrives with unpredictable problems. Feeds may be published at irregular intervals, or sometimes reissued, and hand-entered data may contain duplicate records. I needed loads that set these problems aside or stop, before they reach a report. I also needed Python ingestion and SQL transforms in one pipeline, because the growing list of ingestion notebooks would become impossible to manage. My clients happen to use Fabric, and so I do.
+
+## Isn't this what dbt does?
+
+Mostly. dbt does a great deal. It brought version control, modular SQL, dependency management, testing and documentation to analytics, and much of the contract builds on the practices it made common.
+
+However, as the [survey](/contract/survey/dbt/) shows, some important expectations are still missing. The engineer is left to reject bad rows before the write, guard against a truncated extract, and record where each load reached.
+
+Two of these compound: errors can get into the table, but there is no record of a safe point to resume from.
+
+The community has filled many of these gaps with macros, custom materialisations and packages, written in Jinja around the SQL. Each adds a layer of complexity.
+
+dbt is also improving. Its [microbatch](https://docs.getdbt.com/docs/build/incremental-microbatch) strategy processes an incremental model in batches of event time, a datetime in the data: "dbt will process batches according to the current timestamp and the configured `lookback`."
+
+I would like to see a simpler dbt model, so that I can focus on the business logic. One useful start would be an accessible resume point, a [bookmark](/contract/pipelines/#the-bookmark), that the model can select:
+
+```sql
+select *
+  from {{ ref('orders') }}
+ where row_updated_at > {{ bookmark() }}
+
+-- bookmark():     when this model's last clean load began
+-- row_updated_at: when the row last changed in orders
+```
+
+This would allow each load to pick up every row that changed since its last clean load began, however late it arrived. Much business data keeps changing for months or years after the date it records, such as an order refunded or a claim reopened, and each change would be picked up by the next load.
+
+Alongside it, `{{ bookmark(ref('orders')) }}` would say how far `orders` has loaded cleanly. Each load would then know where to start, and whether its ancestors are safe to start from. Incremental loads could then resume without loss.
+
+## Meeting the data engineering contract
+
+To demonstrate the data engineering contract working, I have implemented it on Fabric, as Weaver. Consider a table. It is an ordinary SQL file, or Python module, with a declaration in a comment block at the top. This one is a customer table, loaded from a CRM's daily extract:
+
+```sql
+/*
+Table ID: Sales.Customer
+
+Description: Customer information, including the unique segment each customer belongs to.
+
+Lineage: Daily customer load from CRM extract
+
+Primary key: Email
+
+Unique keys:
+  - Customer id
+
+Not null:
+  - Segment
+
+Comparison exclusions: Original source file
+
+History: versions
+*/
+
+select [Email]
+     , [Customer id]
+     , [Customer name]
+     , [Segment]
+     , [Original source file]
+  from [Staging].[CrmCustomerExtract]
+```
+
+The query returns the rows. Everything else follows from the declaration.
+
+The keys and `Not null` decide what is rejected. A customer whose email or customer id appears twice in the extract, or who has no segment, is set aside with the reason, and the rest of the day's customers load. The rows set aside are kept in `Sales.Customer_Reject`, in the same schema, with the table's columns and the reason, until the next load replaces them. The engineer reads them as they would read the table.
+
+The `Comparison exclusions` line decides what counts as a change. The CRM sends every customer, every day, and `Original source file` names that day's extract, so it differs for every row on every load. If it were compared, every customer would appear to change every day. Every `Row update datetime` would be today's. On a large table, the update threshold would stop every load. And `History: versions` would keep a new copy of every customer every day.
+
+Excluded from the comparison, it is written only when the customer actually changes, so it records the extract in which the current version first appeared. That is what anyone tracing a change wants to know. One line in the declaration is the difference between a history of real changes and a daily copy of the source.
+
+Some of what follows is not in the declaration at all, because the defaults apply. On a large customer table, if the CRM sends only half its customers one morning, a full load would delete the other half. That is more than the default delete threshold of 5%, so the load stops before the table is written, and yesterday's customers stay in place. The engineer finds out from the load log, before anyone reads a report. By default the thresholds apply to tables of a million rows or more, and `Stability row threshold` sets that size for each table.
+
+A table written in Python follows the same contract. Here is the order table, loaded incrementally from the CRM's daily order files:
+
+```python
+"""
+Table ID: Sales.Order
+
+Description: Confirmed customer orders, with their amount and status.
+
+Lineage: Daily order files from CRM
+
+Primary key: Order id
+
+Not null:
+  - Customer id
+
+Incremental: true
+
+Schema:
+  Order id: string
+  Customer id: string
+  Order date: date
+  Amount: decimal(18,2)
+  Order status: string
+"""
+
+from Files.Crm__OrderExtract import Crm__OrderExtract
+from weaver import Table
+
+
+class Sales__Order(Table):
+    def read(self):
+        extract = Crm__OrderExtract(self)
+        arrived = extract.files_since(self.bookmark())
+        if not arrived:
+            return self.empty_dataframe(), None
+
+        root = extract.spark_path()
+        rows = (
+            self.spark.read.option("header", True)
+            .csv([f"{root}/{path.name}" for path in sorted(arrived)])
+            .selectExpr(
+                "`Order id`",
+                "`Customer id`",
+                "cast(`Order date` as date) as `Order date`",
+                "cast(`Amount` as decimal(18,2)) as `Amount`",
+                "`Order status`",
+            )
+        )
+        cancelled = rows.where("`Order status` = 'cancelled'").select("`Order id`")
+        return rows.where("`Order status` <> 'cancelled'"), cancelled
+```
+
+The function reads only the files that arrived since the table's bookmark, and returns two things: the orders, and the ids of the orders cancelled in those files. The incremental read is one line:
+
+```python
+arrived = extract.files_since(self.bookmark())
+```
+
+It is accurate whatever happened in between: a missed run, a file that arrived late, or a file that was reissued.
+
+Everything else is the same as for the customer table. The framework stages the orders, rejects any with a duplicate order id or no customer id, compares the rest with the table, applies the cancellations as deletes, records the change datetimes, and moves the bookmark only if the load succeeds. If tonight's load fails, tomorrow's load reads both nights' files.
+
+From the declaration alone, Weaver stages each load, rejects the rows that break the keys, compares rows with the table, applies deletes, records change datetimes, keeps history where declared, stops a load that would change too much, and keeps the bookmark. It does this for every table, in every mode of load, whether the table is written in T-SQL, Spark SQL or Python.
+
+The authoring itself is unchanged. The table is written in the platform's own language, as a query or a Python function that returns rows. There is no template language, no macros and no generated code to read. A SQL file runs as written, and the declaration sits in a comment the engine ignores. An engineer who has never seen Weaver can read the file, and one who stops using Weaver keeps their SQL.
+
+Weaver's reference follows the contract's sheets: [Table documents](https://docs.weaverstack.dev/reference/weaver-documents/table/) for [Tables](/contract/tables/), [Folder documents](https://docs.weaverstack.dev/reference/weaver-documents/folder/) for [Files](/contract/files/), [Incremental loading](https://docs.weaverstack.dev/reference/incremental-loading/) and [Load behaviour](https://docs.weaverstack.dev/reference/operation-behaviour/load/) for [Pipelines](/contract/pipelines/), and [Test documents](https://docs.weaverstack.dev/reference/weaver-documents/test/) and [Assumption documents](https://docs.weaverstack.dev/reference/weaver-documents/assumption/) for [Tests and assumptions](/contract/tests/).
+
+## Invitation
+
+I wrote Weaver for Fabric because that was the platform my clients used. I needed robust data engineering automated, so that I could focus on the business logic in plain SQL and Python and leave the standard engineering machinery to the framework.
+
+It does not have to be Fabric, and the work does not have to be mine. The strength of a contract is that it does not depend on any framework. A primary key is declared the same way in every framework, and anyone who follows the contract gives the same guarantees. It also lets each implementation use the best of its platform. Change datetimes can come from SQL Server's temporal tables or Snowflake's row timestamps, and the framework builds them where a platform has no such feature. We spend less time on the tool and its edge cases, and more on the business problem.
+
+I invite others to take the contract and implement it on their own platforms. I have made Weaver open source to fast-track anyone who wants to. If my next client uses Databricks, that is what I will do too.

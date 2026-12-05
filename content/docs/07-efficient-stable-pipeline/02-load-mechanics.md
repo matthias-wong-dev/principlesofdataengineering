@@ -488,6 +488,8 @@ The value of the pattern grows with scale. On one table, the extra machinery may
 
 Investment in automation or appropriate technology ensures that this logic can be applied by default, without requiring the data engineer to handcraft every part for every table.
 
+These are not optional refinements; they are expected. Once a table's primary key is declared, any data engineering framework should provide them mechanically, whatever the language or engine. Together, they form the core of a data engineering contract.
+
 > [!NOTE]
 > **Key ideas**
 >

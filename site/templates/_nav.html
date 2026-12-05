@@ -6,7 +6,11 @@
       <input id="pd-search-header" type="search" name="q" placeholder="Search the book" autocomplete="off">
     </form>
     <nav class="pd-nav" aria-label="Primary">
-      <a href="/"{% if current_url is defined and (current_url == '/' or current_url.startswith('/docs/')) %} aria-current="page"{% endif %}>Book</a>
+      <a href="/docs/about/the-book/"{% if current_url is defined and current_url.startswith('/docs/') %} aria-current="page"{% endif %}>Book</a>
+      <a href="/premise/"{% if current_url == '/premise/' %} aria-current="page"{% endif %}>Premise</a>
+      <a href="/theory/"{% if current_url == '/theory/' %} aria-current="page"{% endif %}>Theory</a>
+      <a href="/contract/"{% if current_url is defined and current_url.startswith('/contract/') %} aria-current="page"{% endif %}>Contract</a>
+      <a href="/open-source/"{% if current_url == '/open-source/' %} aria-current="page"{% endif %}>Open source</a>
     </nav>
   </div>
 </header>

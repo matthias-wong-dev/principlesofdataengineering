@@ -153,11 +153,11 @@
     const button = document.createElement("button");
     button.type = "button";
     button.className = "book-codeblock-wrap-toggle";
-    button.textContent = "Wrap";
-    button.setAttribute("aria-pressed", "false");
+    button.textContent = "No wrap";
+    button.setAttribute("aria-pressed", "true");
 
     button.addEventListener("click", function () {
-      const wrapped = block.classList.toggle("is-wrapped");
+      const wrapped = !block.classList.toggle("is-unwrapped");
       button.textContent = wrapped ? "No wrap" : "Wrap";
       button.setAttribute("aria-pressed", String(wrapped));
     });

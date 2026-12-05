@@ -5,12 +5,14 @@ A small standalone static-site builder, published by GitHub Pages:
     python site/build.py                       # writes ./public
     python site/build.py --out public --check  # also checks every internal link
 
-- ``site/pages/*.html`` are hand-authored Jinja pages. ``content/_index.md`` is the
-  home page at ``/``, unless ``site/pages/index.html`` exists.
+- ``site/pages/*.html`` are hand-authored Jinja pages (``index.html`` is ``/``,
+  the book's landing is part of ``/``). Without ``index.html``, ``content/_index.md`` is ``/``.
 - Every chapter under ``content/docs`` (the same Markdown ``book/book.py`` reads
   for the PDF and EPUB) is rendered with ``templates/chapter.html`` at the
   ``url:`` in its front matter, so existing ``/docs/...`` links keep working.
   Heading ids follow Hugo's rules, so existing ``#anchor`` links do too.
+- Essays under ``content/essays`` are rendered with ``templates/essay.html``
+  at the ``url:`` in their front matter, with redirects from any ``aliases``.
 - Part pages and ``/docs/`` are rendered as contents listings.
 - ``static/`` at the repository root (favicons, downloads, agent skill, robots)
   is copied to the site root; ``site/static`` adds this site's CSS and scripts.
@@ -39,6 +41,7 @@ SITE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SITE_DIR.parent
 CONTENT_DIR = REPO_ROOT / "content" / "docs"
 LANDING_SOURCE = REPO_ROOT / "content" / "_index.md"
+ESSAYS_DIR = REPO_ROOT / "content" / "essays"
 ROOT_STATIC_DIR = REPO_ROOT / "static"
 SITE_STATIC_DIR = SITE_DIR / "static"
 DEFAULT_BASE_URL = "https://principlesofdataengineering.org"
@@ -48,6 +51,18 @@ SVG_PLACEHOLDER = "<!--pd-svg-{}-->"
 ALERT_RE = re.compile(r"^\[!([A-Za-z]+)\]\s*$")
 ANY_SHORTCODE_RE = re.compile(r"\{\{[<%].*?[%>]\}\}")
 CUSTOM_ID_RE = re.compile(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$")
+
+# The essays, as cards on the home page and under each essay ("Read next").
+ESSAY_CARDS = [
+    {"url": "/premise/", "label": "01 · Premise", "title": "Premise",
+     "summary": "Data engineering lacks a theory and a contract."},
+    {"url": "/theory/", "label": "02 · Essay", "title": "Towards a theory of data engineering",
+     "summary": "An understanding of the field that outlasts its technology."},
+    {"url": "/contract/", "label": "03 · Open specification", "title": "The data engineering contract",
+     "summary": "What a framework must satisfy to be a data engineering framework, whatever the language or engine."},
+    {"url": "/open-source/", "label": "04 · Open source", "title": "Open-source implementation",
+     "summary": "An expectation for data engineering frameworks."},
+]
 
 PAGE_META = {
     "index.html": {
@@ -375,6 +390,7 @@ def build(out: Path, base_url: str) -> list[str]:
         {"title": p.title, "url": p.url, "chapters": [chapter_view(c) for c in p.chapters]} for p in parts
     ]
     shared = {
+        "essay_cards": ESSAY_CARDS,
         "book_parts": book_parts,
         "book_chapters": [c for p in book_parts for c in p["chapters"]],
     }
@@ -427,6 +443,99 @@ def build(out: Path, base_url: str) -> list[str]:
             )
             write_page(out, chapter.url, chapter_template.render(**context))
             urls.append(chapter.url)
+
+    # Essays: content/essays/*.md, each at the url in its front matter. The files in a
+    # subdirectory (content/essays/contract/) are one series: ordered by ``weight``, with
+    # their own contents and a pager, like a short book.
+    essay_template = env.get_template("essay.html")
+    groups: dict[Path, list[dict[str, Any]]] = {}
+    for path in sorted(ESSAYS_DIR.rglob("*.md")) if ESSAYS_DIR.exists() else []:
+        meta, body = split_front_matter(path)
+        if meta.get("draft"):
+            continue
+        url = str(meta["url"]).strip()
+        url = url if url.endswith("/") else f"{url}/"
+        if url in urls:
+            raise ValueError(f"{path} url {url} is already taken")
+        urls.append(url)
+        essay_html, essay_toc = render_chapter_markdown(body, path, markdown)
+        groups.setdefault(path.parent, []).append({
+            "title": str(meta["title"]),
+            "nav_title": str(meta.get("nav_title", meta["title"])),
+            "url": url,
+            "weight": int(meta.get("weight", 0)),
+            "lede": str(meta.get("lede", "")),
+            "label": str(meta.get("label", "Essay")),
+            "description": str(meta.get("description", meta.get("lede", ""))),
+            "aliases": meta.get("aliases") or [],
+            "series_order": int(meta.get("series_order", 0)),
+            "series_label": meta.get("series_label"),
+            "html": essay_html,
+            "toc": essay_toc,
+        })
+    # A series folder may hold a sub-series (content/essays/contract/survey/). Its pages
+    # and the parent's share one sidebar: the parent's contents, then each sub-series as
+    # a section below. The pager stays within each series.
+    series_by_folder: dict[Path, list[dict[str, Any]]] = {}
+    first_page: dict[Path, dict[str, Any]] = {}
+    for folder, essays in groups.items():
+        if folder != ESSAYS_DIR:
+            essays.sort(key=lambda e: (e["weight"], e["url"]))
+            first_page[folder] = essays[0]
+            series_by_folder[folder] = [
+                {"title": e["nav_title"], "url": e["url"], "label": e["label"]} for e in essays
+            ]
+
+    def sidebar_for(folder: Path) -> list[dict[str, Any]]:
+        root = folder.parent if folder.parent in series_by_folder else folder
+        # Sub-series follow the parent in the order their first page's ``series_order``
+        # gives, then by folder name. A first page may name its own sidebar label.
+        subs = sorted(
+            (f for f in series_by_folder if f.parent == root),
+            key=lambda f: (first_page[f]["series_order"], f.name),
+        )
+        sections = [root] + subs
+        return [
+            {
+                "title": series_by_folder[f][0]["title"],
+                "first_label": first_page[f]["series_label"]
+                or ("Introduction" if f == root else "Summary"),
+                "items": series_by_folder[f],
+            }
+            for f in sections
+        ]
+
+    for folder, essays in groups.items():
+        series = series_by_folder.get(folder)
+        sidebar = sidebar_for(folder) if series else None
+        if series:
+            for i, essay in enumerate(essays):
+                essay["prev"] = series[i - 1] if i > 0 else None
+                essay["next"] = series[i + 1] if i + 1 < len(series) else None
+        for essay in essays:
+            context = page_context(
+                essay["url"],
+                f"{essay['title']} • Principles of Data Engineering",
+                essay["description"],
+                og_type="article",
+                body_class="site-page essay-page",
+                essay=essay,
+                series=series,
+                sidebar=sidebar,
+                current_url=essay["url"],
+            )
+            write_page(out, essay["url"], essay_template.render(**context))
+            for alias in essay["aliases"]:
+                alias = alias if alias.endswith("/") else f"{alias}/"
+                write_page(
+                    out,
+                    alias,
+                    REDIRECT_PAGE.format(
+                        title=html_lib.escape(essay["title"]),
+                        target=essay["url"],
+                        canonical=f"{base_url}{essay['url']}",
+                    ),
+                )
 
     # Part pages and /docs/ (they existed on the Hugo site, so they keep a page).
     contents_template = env.get_template("contents.html")
