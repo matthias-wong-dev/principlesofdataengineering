@@ -34,7 +34,7 @@ Data representations that make reality visible. Data representations that surviv
 
 ## Read the opening essay
 
-> Glamorous data gives an organisation *something interesting to look at*, while unglamorous data gives it *eyes to see anything at all.*
+> Glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
 
 <p class="pd-cta"><a class="pd-button pd-button-solid" href="/docs/foundations/unglamorous-data/">Read Unglamorous data →</a></p>
 

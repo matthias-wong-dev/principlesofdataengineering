@@ -132,7 +132,7 @@ When an organisation has only 10 or 20 people, it is still possible for leadersh
 
 Leaders cannot govern what they cannot see. In this sense, data is the eyes and ears of modern organisations.
 
-From this perspective, glamorous data gives an organisation *something interesting to look at*, while unglamorous data gives it *eyes to see anything at all.*
+From this perspective, glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
 
 I call this unglamorous because, like ordinary eyesight, it is only noticed when it is failing—no one pays attention to their eyes unless something is wrong. In the same way, when unglamorous data is missing, staff complain about disjointed processes, duplication of effort, and siloed information. But when it is operative, people are no longer talking about the data—they are too busy getting the work done.
 
@@ -186,7 +186,7 @@ Data is the eyes and ears of modern organisations. At scale, it is the means by 
 
 ## The central premise {#docs-foundations-what-is-data-the-central-premise}
 
-Data engineering works with data. But what is data?
+The aim of data engineering is to create information—first for sight, then insight. However, the data engineer starts one step further back than information. Data engineering starts with data.
 
 Data is what is given before interpretation. It has no fixed meaning by itself, and is not yet information. More precisely:
 
@@ -11542,22 +11542,20 @@ The data engineering skill is one way to steer an agent.
 
 A skill is a folder of instructions that an AI agent loads when a task matches its purpose. Many agents, such as Claude Code, support skills written as a `SKILL.md` file with supporting files alongside it.
 
-The data engineering skill is at version 1.3.0.
+The data engineering skill is at version 1.1.0.
 
 - [Download the skill](https://principlesofdataengineering.org/downloads/data-engineering-skill.zip?utm_source=pde_book)
 - [Browse its files](https://principlesofdataengineering.org/agent-skill/data-engineering/SKILL.md?utm_source=pde_book)
 
 To install it, copy the `data-engineering` folder, including `roles/`, into the agent's skills directory. The skill's `README.md` lists the locations for common agents.
 
-The skill divides the work into five roles.
+The skill divides the work into three roles.
 
 | Role | Instructions | Runs as |
 |---|---|---|
 | Architect | `SKILL.md` | The main agent. |
 | Author | `roles/author.md` | Two independent subagents, or one. |
 | Reviewer | `roles/reviewer.md` | One fresh subagent for each chapter of this book. |
-| Simplifier | `roles/simplifier.md` | One fresh subagent, after the chapter reviews. |
-| Business reviewer | `roles/business-reviewer.md` | One fresh subagent, last. This is the final test. |
 
 A subagent is a separate worker that starts with a clean context. It knows only what it is given. This is what makes independent authoring and review possible.
 
@@ -11577,19 +11575,15 @@ By default, the author would still write source-in, source-out, defensive code. 
 
 The **reviewer** examines one chapter of this book against the implementation. It is read-only. An independent subagent is started for each relevant chapter, so the code is reviewed against that particular concern, whether it is metadata or fault tolerance. The architect collects these reviews for synthesis.
 
-Two more roles come at the end, once the chapter reviews are done: the **simplifier**, who proposes what to cut, and the **business reviewer**, who uses the model as a business user would. Both are described below.
-
 ## Three operational phases {#docs-judgement-under-ambiguity-steering-ai-agents-three-operational-phases}
 
 The skill arranges the chapters of this book into three groups. Each group is a phase of the work, reviewed against the chapters written for that phase.
 
 | Phase | Core artefact | Covers | Chapters drawn from |
 |---|---|---|---|
-| **ER** | Business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself. | Creating information, Affordance, and Quality & reliability, except Fault tolerance and CI/CD |
+| **ER** | Business information model | Entities, keys, relationships, reference data, names, and the quality of the information itself. | Creating information and Quality & reliability, except Fault tolerance |
 | **DAG** | Pipeline | Acquisition, loading, dependencies, failure, and change over time. | Efficient & stable pipeline, except Optimising Power BI load, with Fault tolerance |
-| **BUS** | Dimensional model and Power BI | Facts, dimensions, measures, and the semantic layer. | Presenting insights, including Affordance, with Optimising Power BI load |
-
-[Affordance](#docs-presenting-insights-affordance) is reviewed twice, in ER and in BUS. No other chapter reads the names together, and users meet a model through its names before anything else.
+| **BUS** | Dimensional model and Power BI | Facts, dimensions, measures, and the semantic layer. | Presenting insights, with Optimising Power BI load |
 
 ER and DAG always apply. It is preferable to settle the information model first, because the pipeline follows from the overall design and not the other way around. BUS applies only when there is a dimensional model or a Power BI consumer.
 
@@ -11598,8 +11592,6 @@ ER and DAG always apply. It is preferable to settle the information model first,
 Each chapter is reviewed by its own **fresh** reviewer. One reviewer never covers several chapters.
 
 Each reviewer is given the business intent, the source evidence, its one chapter in full, one fixed version of the implementation, and the MUSTs it is responsible for. No reviewer is given the author's self-assessment, earlier verdicts, other reviewers' findings, or anything from another candidate.
-
-Nor is a reviewer told what the architect suspects. A reviewer told where to look tends to find what it was told, and its agreement then means little.
 
 The chapter is a guide for the agent on what to look for: metadata, efficiency, and so on. This is why each chapter needs an independent agent. An agent covering multiple chapters will struggle to hold everything in context, and over time important review criteria will be missed.
 
@@ -11639,57 +11631,13 @@ Each candidate is reviewed on the ER phase separately. The architect then works 
 
 Only the selected candidate goes on to the DAG and BUS phases.
 
-## The simplification review {#docs-judgement-under-ambiguity-steering-ai-agents-the-simplification-review}
-
-Models tend to proliferate mechanisms.
-
-Each chapter review asks what is wrong, and the answer is usually something to add: a check, a status column, a guard against a case the reviewer could imagine. Each addition is reasonable on its own. Then the repairs need repairs of their own. After a few rounds the model works, but it carries machinery that no one would have designed from the start, and no chapter is responsible for the shape of the whole.
-
-This is overengineering for needless caution again, now arising in the review loop rather than the first draft.
-
-So after the chapter reviews, the architect commissions a **simplifier**: one fresh subagent, given a target such as "cut the model code by 30%". The target is a forcing function, not a pass mark. Asked only to simplify, an agent finds a few dead lines and declares the rest sound.
-
-The simplifier looks for:
-
-- overdefensiveness: checks and gates against failures that are not credible, or that another control already catches;
-- unclear rationale: objects or columns whose purpose cannot be stated in one sentence from the business intent;
-- entities that overlap, and could be merged or restructured;
-- incidental concerns that the business intent does not need.
-
-The simplifier is given the intent and the code, and none of the reviews. It judges the code as it stands, not the reasons it was written. Once a mechanism has been explained, it is hard to cut.
-
-Some things may not be cut: information that exists only in the model, keys and names, proportionate change, and tests that make critical failures visible. A proposal to restructure must also say how a likely change at the source, such as a renamed column, would be absorbed before and after.
-
-The proposed cuts go to the architect for synthesis, like any other finding. In one model of hospital funding, the simplification review removed 18% of the code with no change in the output.
-
-## The business review: the final test {#docs-judgement-under-ambiguity-steering-ai-agents-the-business-review-the-final-test}
-
-Every reviewer so far has read the code. That is both their strength and their blind spot. A reviewer who reads the SQL learns what a column means from the SQL, and so cannot tell whether a user, who sees only the name and its description, would learn the same.
-
-The last review is therefore done by a **business reviewer**: a subagent playing a business user with basic SQL. It never reads the code. It is given the data and a metadata file prepared by the architect, with names, descriptions, keys, relationships, and test descriptions, but no definitions.
-
-This is the spirit of a test once more: the same result reached by an independent route. The chapter reviewers check the model from the inside, by reading how it was built. The business reviewer checks it from the outside, by using it the way a user would, and seeing what a user would see.
-
-The business reviewer:
-
-- writes its questions from the business intent before opening the model, so the questions are not shaped by what happens to be easy to answer;
-- finds its way by the names first, and reads a description only when a name leads it there;
-- answers each question with a query, and records whether it was easy, hard, impossible, or a plausible answer that is wrong;
-- reproduces figures the publishers have printed, and explains any difference.
-
-If the meaning cannot be found in the metadata, that is the finding. A name that misled the reviewer is a finding even if the description set it right, because, as [Affordance](#docs-presenting-insights-affordance) explains, a user reads a description only when a name leads them to it.
-
-A trap, a plausible answer that is wrong, outranks any chapter finding. The architect has it repaired and runs the business review again until no material trap remains.
-
-In the hospital funding model, the business reviewer found the most important issue of the whole process. The state and national funding totals were $1.2 billion above the publisher's headline figure, with nothing in the metadata to explain why. Every chapter reviewer had read the SQL, found the arithmetic correct, and moved on. None had asked what a user would conclude.
-
 ## The hygiene gate {#docs-judgement-under-ambiguity-steering-ai-agents-the-hygiene-gate}
 
 Before any work reaches the user, and before review begins, the architect runs a **hygiene gate**. It is a mechanical count across every object the work adds or changes.
 
 | Check | What it asks |
 |---|---|
-| Names | Are business-facing names free of implementation-style names and abbreviations? Read together, does each name keep one meaning wherever it appears, and does each meaning have one name? |
+| Names | Are business-facing names free of implementation-style names and abbreviations? |
 | Relationships | Does every object relate to the business entities and reference data it describes? |
 | Keys | Does every object have a primary key that expresses identity and grain, with foreign keys that resolve? |
 | Ceremony | Are there hash or evidence columns the load does not actually need? |
@@ -11737,17 +11685,13 @@ Steered by an engineer who knows what good information looks like, an agent can 
 >
 > The data engineering skill applies the principles of this book to steer agents.
 >
-> The skill divides the work into five roles: architect, author, reviewer, simplifier, and business reviewer.
+> The skill divides the work into three roles: architect, author, and reviewer.
 >
 > The architect holds the business intent and works with the user to exercise judgement. It does not implement or review.
 >
 > The author implements the code, with an index to the relevant chapters of patterns. Dual authors are recommended.
 >
 > The reviewer takes a relevant chapter of the book and reviews the author's code accordingly. A fresh agent is started for each chapter. Their reviews go to the architect to synthesise before implementation.
->
-> Models tend to proliferate mechanisms. The simplifier is given a target and proposes what to cut, without seeing the reviews that justified each mechanism.
->
-> The business reviewer never reads the code. It uses the model as a business user would, from the names, descriptions and data. This is the final test.
 >
 > In the world of AI, the sound judgement of mature data engineers is more important than ever.
 

@@ -1,7 +1,7 @@
 ---
 title: "Opening essay: Unglamorous data"
 url: /docs/foundations/unglamorous-data/
-description: Data as a way of organisational seeing. Glamorous data gives an organisation something interesting to look at; unglamorous data gives it eyes to see anything at all.
+description: Data as a way of organisational seeing. Glamorous data is the ability to see interesting things; unglamorous data is the ability to see anything at all.
 lede: Data as a way of organisational seeing.
 weight: 1
 ---
@@ -18,7 +18,7 @@ When an organisation has only 10 or 20 people, it is still possible for leadersh
 
 Leaders cannot govern what they cannot see. In this sense, data is the eyes and ears of modern organisations.
 
-From this perspective, glamorous data gives an organisation *something interesting to look at*, while unglamorous data gives it *eyes to see anything at all.*
+From this perspective, glamorous data is the ability to *see interesting things*, while unglamorous data is the ability to *see anything at all.*
 
 I call this unglamorous because, like ordinary eyesight, it is only noticed when it is failing—no one pays attention to their eyes unless something is wrong. In the same way, when unglamorous data is missing, staff complain about disjointed processes, duplication of effort, and siloed information. But when it is operative, people are no longer talking about the data—they are too busy getting the work done.
 
