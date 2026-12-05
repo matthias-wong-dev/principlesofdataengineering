@@ -234,7 +234,7 @@ Assertions state what must be true of every row. The framework checks them on ev
 | `Incremental` | `false` | Whether keys absent from the logic's return are deleted. With `false`, the logic returns the whole table, and a key it no longer returns is deleted. With `true`, a key the logic does not return is kept; only explicit delete keys remove rows. Requires a primary key. |
 | `Comparison columns` | Every non-key column | The columns compared to decide whether a matched row has genuinely changed. Requires a primary key, and may not include key columns. |
 | `Comparison exclusions` | None | Columns left out of the comparison, such as a source's own update timestamp; every other non-key column is compared. An alternative to `Comparison columns`: a table declares one or neither, not both. Requires a primary key. |
-| `History` | `current` | What happens to the previous version of a row when it is updated or deleted: `current`, `versions` or `archive`. See [History](#history). `versions` and `archive` require a primary key. |
+| `History` | `current` | Whether earlier versions of a row are kept, including deleted rows: `current`, `versions` or `archive`. See [History](#history). `versions` and `archive` require a primary key. |
 
 ### Fault tolerance
 
@@ -284,7 +284,7 @@ The logic returns business columns only, never the columns the framework manages
 
 ### History
 
-`History` determines what happens to the previous version of a row when it is updated or deleted.
+`History` allows earlier versions of a row to be kept, including rows that have been deleted.
 
 | Value | The table holds | Previous versions | Comparable to |
 |---|---|---|---|
